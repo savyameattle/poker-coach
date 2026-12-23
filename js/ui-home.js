@@ -134,13 +134,19 @@
         </aside>
       </section>
 
-      <h2>How it works</h2>
+      ${first ? `<h2>How it works</h2>
       <div class="plan3">
         <div><span class="pn">1</span><b>Learn one idea</b><p>A 3-minute lesson you watch and tap through.</p></div>
         <div><span class="pn">2</span><b>Use it at the table</b><p>Play real hands. On every turn, Chip says what to do and why.</p></div>
         <div><span class="pn">3</span><b>Review and practise</b><p>After each session, the review shows which decisions cost you chips. Short drills practise those situations.</p></div>
       </div>
-      <p class="faint" style="font-size:13.5px;margin-top:10px">Each stage is a few short lessons and a lot of playing. Reading a stage's lessons switches it on and opens the next one, so the coach never uses an idea you haven't been taught.</p>
+      <p class="faint" style="font-size:13.5px;margin-top:10px">Each stage is a few short lessons and a lot of playing. Reading a stage's lessons switches it on and opens the next one, so the coach never uses an idea you haven't been taught.</p>` : `<details class="howworks"><summary>How the path works</summary>
+      <div class="plan3">
+        <div><span class="pn">1</span><b>Learn one idea</b><p>A 3-minute lesson you watch and tap through.</p></div>
+        <div><span class="pn">2</span><b>Use it at the table</b><p>Play real hands. On every turn, Chip says what to do and why.</p></div>
+        <div><span class="pn">3</span><b>Review and practise</b><p>After each session, the review shows which decisions cost you chips. Short drills practise those situations.</p></div>
+      </div>
+      <p class="faint" style="font-size:13.5px;margin-top:10px">Each stage is a few short lessons and a lot of playing. Reading a stage's lessons switches it on and opens the next one, so the coach never uses an idea you haven't been taught.</p></details>`}
 
       <h2>The roadmap</h2>
       <div class="path">

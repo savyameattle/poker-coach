@@ -157,7 +157,7 @@
       else {
         const r = G.session.reads[seat];
         tag.className = 'tag ' + (r ? 'guess' : 'read'); tag.style.background = '';
-        tag.textContent = r ? ARCH[r].label : 'Guess their type'; tag.title = r ? 'Your guess. Click to change it. The real types are revealed at the end of the session.' : 'Tag what kind of player you think this is. You\'ll find out at the end of the session.';
+        tag.textContent = r ? ARCH[r].label : 'Guess type'; tag.title = r ? 'Your guess. Click to change it. The real types are revealed at the end of the session.' : 'Tag what kind of player you think this is. You\'ll find out at the end of the session.';
       }
     }
     // last action label
@@ -588,7 +588,7 @@
     if (hp) {
       const info = C.classify(hp.hole, h.board);
       left = `<div class="myhand"><div class="cards">${hp.hole.map(c => U.cardHTML(c, 'lg' + (hp.folded ? ' dim' : '') + (G.view.best5.includes(c) ? ' win' : ''))).join('')}</div>
-        <div>${!real() && (coachOn || stage() >= 2) ? `<div class="hn">${esc(hp.folded ? 'Folded' : info.name)}</div><div class="hd">${esc(hp.folded ? 'Watching the rest of the hand' : (info.detail || ''))}</div>` : `<div class="hn">${hp.folded ? 'Folded' : 'Your cards'}</div>`}
+        <div>${!real() && (coachOn || stage() >= 2) ? `<div class="hn">${esc(hp.folded ? 'Folded' : h.board.length ? info.name : (info.detail || info.name))}</div><div class="hd">${esc(hp.folded ? 'Watching the rest of the hand' : h.board.length ? (info.detail || '') : 'Before the flop')}</div>` : `<div class="hn">${hp.folded ? 'Folded' : 'Your cards'}</div>`}
         <div class="hd num" style="margin-top:2px">Stack ${U.fmt(me.stack)}${h.pos[0] ? ` · <button class="seatchip" data-seatinfo="${h.pos[0]}" title="See the seat map">${esc(PK.Pos.name(h.pos[0]))} (${h.pos[0]})</button>` : ''}</div></div></div>`;
     } else left = `<div class="myhand"><div class="cards">${U.cardHTML(-1, 'lg')}${U.cardHTML(-1, 'lg')}</div><div><div class="hn">Stack ${U.fmt(me.stack)}</div></div></div>`;
     let right = '';
@@ -642,9 +642,9 @@
     return `<div class="actbtns">
         <button class="act fold" data-act="fold" ${L.canCheck ? 'disabled title="Checking costs nothing, so there is no reason to fold"' : ''}>Fold<small><kbd>F</kbd></small></button>
         <button class="act call" data-act="${L.canCheck ? 'check' : 'call'}">${L.canCheck ? 'Check' : `Call ${U.fmt(L.callAmt)}`}<small>${callAllIn ? 'all-in · ' : ''}${L.canCheck ? 'free · ' : !real() && stage() >= 3 && (L.street !== 'preflop' || callAllIn || L.callAmt >= L.stack * 0.45) ? 'must win ' + pct(L.callAmt / (L.pot + L.callAmt)) + ' · ' : ''}<kbd>C</kbd></small></button>
-        ${L.canRaise ? `<button class="act raise" data-act="raise">${onlyAllIn ? `All-in ${U.fmt(L.maxTo)}` : `${raiseWord} <span id="sizeLbl" class="num">${U.fmt(G.size)}</span>`}<small>${onlyAllIn ? '' : `<span id="sizeHint">${sizeHint(G.size, L)}</span> · adjust below`} <kbd>R</kbd></small></button>` : '<button class="act" disabled>Raise<small>not allowed</small></button>'}
+        ${L.canRaise ? `<button class="act raise" data-act="raise">${onlyAllIn ? `All-in ${U.fmt(L.maxTo)}` : `<span>${raiseWord} <span id="sizeLbl" class="num">${U.fmt(G.size)}</span></span>`}<small>${onlyAllIn ? '' : `<span id="sizeHint">${sizeHint(G.size, L)}</span>`} <kbd>R</kbd></small></button>` : '<button class="act" disabled>Raise<small>not allowed</small></button>'}
       </div>
-      ${L.canRaise && !onlyAllIn ? `<div class="sizer"><div style="display:grid;gap:8px"><div class="presets">${ps.map(p => `<button data-to="${p.to}">${p.label}</button>`).join('')}</div>
+      ${L.canRaise && !onlyAllIn ? `<div class="sizer"><div style="display:grid;gap:8px"><div class="presets">${ps.map((p, i) => `<button data-to="${p.to}" title="Key ${i + 1}">${p.label}<kbd>${i + 1}</kbd></button>`).join('')}</div>
         <input type="range" id="sizeR" min="${L.minTo}" max="${L.maxTo}" step="1" value="${G.size}" aria-label="Bet size"></div>
         <input type="number" id="sizeN" min="${L.minTo}" max="${L.maxTo}" value="${G.size}" aria-label="Bet amount"></div>` : ''}`;
   }
@@ -671,6 +671,14 @@
     const ff = $('#ffbtn', dock); if (ff) ff.onclick = () => { G.ff = true; renderDock(); };
     dock.querySelectorAll('[data-seatinfo]').forEach(b => b.onclick = () => U.seatModal(b.dataset.seatinfo, G.g.hand ? G.g.hand.order.length : G.g.players.length));
   }
+  function keysModal() {
+    const row = (k, t) => `<div class="keyrow"><span>${k.map(x => `<kbd>${x}</kbd>`).join(' ')}</span><span>${t}</span></div>`;
+    U.modal(`<h2 style="margin-top:0">Keyboard</h2><div class="keys">
+      ${row(['F'], 'Fold')}${row(['C'], 'Check or call')}${row(['R'], 'Bet or raise the amount shown')}
+      ${row(['1', '2', '3', '4'], 'Pick a bet size')}${row(['↑', '↓'], 'Bet size up or down by one big blind')}
+      ${row(['Space'], 'Next hand, or carry on after a pause')}${row(['?'], 'This list')}</div>
+      <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" data-close="ok">Got it</button></div>`);
+  }
   function keyHandler(e) {
     if (!G || !G.mounted) return;
     if (e.target.closest && e.target.closest('input, textarea, select')) return;
@@ -678,8 +686,10 @@
     const k = e.key.toLowerCase();
     if (G.needNext && (k === ' ' || k === 'enter' || k === 'n')) { e.preventDefault(); G.waitNext && G.waitNext(); return; }
     if (G.waitAck && (k === ' ' || k === 'enter')) { e.preventDefault(); G.waitAck(); return; }
+    if (e.key === '?') { e.preventDefault(); keysModal(); return; }
     if (!G.waitHuman) return;
     const L = E.legal(G.g); if (!L) return;
+    if (/^[1-6]$/.test(k) && L.canRaise) { const b = G.dom.dock.querySelectorAll('[data-to]')[+k - 1]; if (b) { e.preventDefault(); setSize(+b.dataset.to); } return; }
     if (k === 'f' && !L.canCheck) doAction('fold');
     else if (k === 'c' || k === 'k') doAction(L.canCheck ? 'check' : 'call');
     else if (k === 'r' || k === 'b') { if (L.canRaise) doAction('raise', G.size || L.minTo); }
@@ -784,7 +794,7 @@
       const why = (a.why || []).filter(w => w.s <= st);
       out.push(`<div class="cc sugg"><h5>Coach suggests</h5><div class="reveal ${c.revealed ? '' : 'hide'}"><div class="inner">
         <div class="head">${esc(a.headline || '')}</div>
-        <ul>${why.map(w => `<li class="${w.tag ? 'tag-' + w.tag : ''}">${md(w.html)}</li>`).join('')}</ul>
+        <ul>${why.slice(0, 2).map(w => `<li class="${w.tag ? 'tag-' + w.tag : ''}">${md(w.html)}</li>`).join('')}</ul>${why.length > 2 ? `<details class="morewhy"><summary>${why.length - 2} more reason${why.length === 3 ? '' : 's'}</summary><ul>${why.slice(2).map(w => `<li class="${w.tag ? 'tag-' + w.tag : ''}">${md(w.html)}</li>`).join('')}</ul></details>` : ''}
         ${c.revealed && a.ladder ? U.ladderHTML(Object.assign({ seatsLine: a.spot === 'open' || a.spot === 'vs-limp' }, a.ladder), { open: a.ladder.p != null && a.ladder.thr != null && PK.Coach.close(a.ladder.p, a.ladder.thr) }) : ''}</div>
         ${c.revealed ? '' : '<div class="peek"><button class="btn sm primary" id="peek">' + icon('eye').replace('<svg', '<svg width="15" height="15"') + ' Think first, then peek</button></div>'}</div></div>`);
       const earlier = (G.handDecisions || []).slice().reverse();

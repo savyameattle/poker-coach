@@ -214,12 +214,12 @@
   /* ================= seat plan: hands per seat change, raise size doesn't ================= */
   KINDS.seatplan = (box, o, ctx) => {
     const Pos = PK.Pos, seats = o.seats || ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
-    box.innerHTML = `<div class="sp"><div class="sp-row sp-head"><span>Your seat</span><span>Hands you raise, out of 100</span><span>Raise to</span></div>
+    box.innerHTML = `<div class="sp-grid"><div class="sp-row sp-head"><span>Your seat</span><span>Hands you raise, out of 100</span><span>Raise to</span></div>
       ${seats.map((s, i) => { const p = Math.round(PK.Reads.rfiPct(s, 6) * 100), k = Pos.behind(s, 6); return `<div class="sp-row" style="--d:${i * 160}ms">
         <span class="sp-seat">${esc(Pos.name(s).replace(/^./, c => c.toUpperCase()))}<small>${k} still to act after you</small></span>
         <span class="sp-bar"><i style="--w:${p}%"></i><em>${p}</em></span>
         <span class="sp-raise"><i class="chipd"></i>${o.raise || 6}</span></div>`; }).join('')}</div>${o.cap ? `<div class="sc-cap">${md(o.cap)}</div>` : ''}`;
-    if (ctx.still) box.querySelector('.sp').classList.add('still');
+    if (ctx.still) box.querySelector('.sp-grid').classList.add('still');
   };
 
   /* ================= cards =================
@@ -387,7 +387,7 @@
     draw(!ctx.still);
   };
   function tries(box, o, ctx) {
-    box.innerHTML = `<div class="pt">${o.tries.map((t, i) => `<div class="pt-t ${t.v >= 0 ? 'win' : 'lose'}" data-i="${i}"><span class="pt-n">${esc(o.tryLabel || 'Try')} ${i + 1}</span><b>${esc(t.t)}</b><em>${signed(t.v)}</em></div>`).join('')}</div>
+    box.innerHTML = `<div class="pt-grid">${o.tries.map((t, i) => `<div class="pt-t ${t.v >= 0 ? 'win' : 'lose'}" data-i="${i}"><span class="pt-n">${esc(o.tryLabel || 'Try')} ${i + 1}</span><b>${esc(t.t)}</b><em>${signed(t.v)}</em></div>`).join('')}</div>
       <div class="pt-total"><span>Running total</span><b>0</b></div>${o.sum ? `<div class="pt-sum">${md(o.sum)}</div>` : ''}${ctx.still ? '' : replayBtn()}`;
     const tiles = [...box.querySelectorAll('.pt-t')], tot = box.querySelector('.pt-total b'), sum = box.querySelector('.pt-sum');
     const go = () => {
