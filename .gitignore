@@ -1,0 +1,17 @@
+# macOS
+.DS_Store
+._*
+
+# Exported progress backups (personal play history)
+poker-coach-backup-*.json
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Editors and local tool settings
+.vscode/
+.idea/
+*.swp
+.*/settings.local.json
