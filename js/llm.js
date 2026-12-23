@@ -153,11 +153,11 @@
 
   async function decide(g, seat, signal) {
     const me = g.players[seat], A = PK.Personas.ARCHETYPES[me.persona.archetype];
-    const P = PK.Bots.params(me, g), T = PK.Personas.aggro(g.cfg && g.cfg.aggro); // table temperament shifts the style
+    const P = PK.Bots.params(me, g), T = PK.Personas.aggro(g.cfg && g.cfg.aggro), K = PK.Personas.skill(g.cfg && g.cfg.skill); // table temperament and skill shift the style
     const ch = me.persona;
     const { text, L } = situation(g, seat);
     const system = `You are role-playing ${me.name}, a character at a poker table inside a poker-training game. ${ch.bio} You speak in a ${ch.voice} way.
-Your playing style is "${A.style}": ${A.short} ${strategyText(P)}${T.llm ? '\n' + T.llm + ' Keep your own personality while doing so.' : ''}
+Your playing style is "${A.style}": ${A.short} ${strategyText(P)}${T.llm ? '\n' + T.llm + ' Keep your own personality while doing so.' : ''}${K.llm ? '\n' + K.llm : ''}
 Stay in character and play the way this person would, including their typical mistakes. Do not reveal your cards or name your own style.
 Reply with JSON only: {"thought": one or two sentences of private reasoning in character, in plain words a complete beginner understands (a learner reads it later; no poker shorthand like "value", "range", "equity" or "steal" — say what happens to the chips and cards), "action": one of fold|check|call|bet|raise|allin, "amount": your total bet for this street when betting or raising (otherwise 0), "say": a short line of table talk, or "" — talk only now and then}.`;
     const model = PK.Settings.get('oppModel');
@@ -179,7 +179,7 @@ Reply with JSON only: {"thought": one or two sentences of private reasoning in c
   }
 
   async function reflect(summaryText, onText, signal) {
-    const system = `You are a poker coach writing a post-game review for a complete beginner, in second person. Be plain and specific: name the hand, the decision and the chips it won or cost. No praise words, pep talk, exclamation marks, em-dashes or closing moral. No poker shorthand: say what happened to the chips and cards. Use these headings exactly, each followed by 2-4 sentences: "The player you were today", "What went well", "What cost you", "Against each opponent", "One thing to practise next". Judge decisions, not luck. Under 380 words. No markdown other than the headings on their own lines.`;
+    const system = `You are a poker coach writing a post-game review for a complete beginner, in second person. Be plain and specific: name the hand, the decision and the chips it won or cost. No praise words, pep talk, exclamation marks, em-dashes or closing moral. No poker shorthand: say what happened to the chips and cards. Use these headings exactly, each followed by 2-4 sentences: "Where your chips went", "Since last session" (only if a previous session is given), "How you played", "What cost you", "What went well", "Against each opponent", "One thing to practise next". Refer to hands by their number ("hand #14") and name the cards. Separate luck from decisions: say when a big loss was a sound decision the cards beat. When a previous session is given, say whether its habit improved. Never repeat a sentence or a tip. Under 450 words. No markdown other than the headings on their own lines.`;
     return call({ model: PK.Settings.get('coachModel'), system, user: summaryText, maxTokens: 3000, effort: 'medium', onText, signal });
   }
 

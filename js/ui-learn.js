@@ -7,7 +7,7 @@
 
   // ---------- library ----------
   U.route('learn', view => {
-    const D = P.data, lvl = P.level();
+    const D = P.data, learned = P.learned();
     const L = PK.LESSONS || [];
     const done = L.filter(l => D.lessons[l.id] && D.lessons[l.id].done).length;
     const order = CU.PATH.flatMap(p => p.steps.filter(x => x.k === 'lesson').map(x => L.find(l => l.id === x.id))).filter(Boolean).concat(L);
@@ -15,12 +15,12 @@
     const grid = ls => `<div class="lesson-grid">${ls.map(l => { const i = L.indexOf(l); const isDone = D.lessons[l.id] && D.lessons[l.id].done;
         return `<button class="lcard" data-lesson="${l.id}" style="${next && next.id === l.id ? 'box-shadow:0 0 0 2px var(--accent)' : ''}">
           ${isDone ? `<span class="done">${icon('check').replace('<svg', '<svg width="13" height="13"')}</span>` : ''}
-          <span class="faint" style="font-size:12px;font-weight:650;letter-spacing:.02em">${l.minutes} MIN${isDone ? ' · DONE' : ''}</span>
+          <span class="faint" style="font-size:12px;font-weight:650;letter-spacing:.02em">${l.screens ? `${l.screens} SCREENS · ` : ''}${l.minutes} MIN${isDone ? ' · DONE' : ''}</span>
           <span class="t">${esc(l.title)}</span><span class="muted" style="font-size:13.5px">${esc(l.summary)}</span></button>`; }).join('')}</div>`;
     view.innerHTML = `<div class="page">
-      <h1>Lessons</h1><p class="lede">Short lessons, each with a few questions, grouped by the stages of <a href="#/home">your path</a>. Read one, then play: the coach uses the same ideas and words at the table.</p>
-      <div class="row" style="gap:16px;margin-bottom:24px"><div style="flex:1;max-width:420px"><div class="progressbar"><i style="width:${L.length ? done / L.length * 100 : 0}%"></i></div></div><span class="muted num" style="font-size:14px">${done} of ${L.length} complete · +${CU.XP.lesson} XP each</span></div>
-      ${CU.PATH.map(p => { const st = CU.STAGES[p.stage - 1]; const ids = p.steps.filter(x => x.k === 'lesson').map(x => x.id); const ls = ids.map(id => L.find(l => l.id === id)).filter(Boolean); return ls.length ? `<h2 style="margin-top:26px">Stage ${st.n} · ${esc(st.title)}</h2><p class="muted" style="margin:-6px 0 12px;font-size:14px">You'll be able to: ${esc(p.outcome.charAt(0).toLowerCase() + p.outcome.slice(1))}${lvl < st.unlock ? ` <span class="faint">(opens at level ${st.unlock}; you can read ahead now)</span>` : ''}</p>${grid(ls)}` : ''; }).join('')}
+      <h1>Lessons</h1><p class="lede">Short lessons you watch and tap through, grouped by the stages of <a href="#/home">your path</a>. Do one, then play: the coach uses the same ideas and words at the table.</p>
+      <div class="row" style="gap:16px;margin-bottom:24px"><div style="flex:1;max-width:420px"><div class="progressbar"><i style="width:${L.length ? done / L.length * 100 : 0}%"></i></div></div><span class="muted num" style="font-size:14px">${done} of ${L.length} complete</span></div>
+      ${CU.PATH.map(p => { const st = CU.STAGES[p.stage - 1]; const ids = p.steps.filter(x => x.k === 'lesson').map(x => x.id); const ls = ids.map(id => L.find(l => l.id === id)).filter(Boolean); return ls.length ? `<h2 style="margin-top:26px">Stage ${st.n} · ${esc(st.title)}</h2><p class="muted" style="margin:-6px 0 12px;font-size:14px">You'll be able to: ${esc(p.outcome.charAt(0).toLowerCase() + p.outcome.slice(1))}${st.n > learned + 1 ? ` <span class="faint">(opens after stage ${st.n - 1}'s lessons; you can read ahead now)</span>` : ''}</p>${grid(ls)}` : ''; }).join('')}
       ${(() => { const inPath = new Set(CU.PATH.flatMap(p => p.steps.filter(x => x.k === 'lesson').map(x => x.id))); const rest = L.filter(l => !inPath.has(l.id)); return rest.length ? `<h2 style="margin-top:26px">Extra reading</h2>${grid(rest)}` : ''; })()}
       <h2>Glossary</h2><p class="lede">Every word, searchable. <button class="btn sm" data-go="words/glossary">Open glossary</button></p>
     </div>`;
@@ -49,23 +49,134 @@
     }
     return '';
   }
-  U.route('lesson', (view, id) => {
+  // Marks a lesson read: up to 4 of its words into the review deck, and the drills it opened. Null if it was already done.
+  function completeLesson(l) {
+    const drillsBefore = (PK.Drills || []).filter(d => PK.DrillsInfo && PK.DrillsInfo.open(d)).map(d => d.id);
+    if (!P.lessonDone(l.id)) return null;
+    const terms = [...new Set((JSON.stringify(l.sections).match(/\[\[([a-z0-9-]+)/g) || []).map(x => x.slice(2)))].filter(t => U.GL[t] && !P.termKnown(t));
+    terms.slice(0, 4).forEach(t => P.introduce(t));
+    U.sound('level');
+    const opened = (PK.Drills || []).filter(d => PK.DrillsInfo && PK.DrillsInfo.open(d) && !drillsBefore.includes(d.id));
+    U.renderSidebar();
+    return { words: Math.min(4, terms.length), opened };
+  }
+
+  // ---------- step-by-step lessons: a picture, a line, often something to tap ----------
+  function player(view, l, idx) {
+    const steps = PK.STEPS[l.id], L = PK.LESSONS, nxt = L[idx + 1];
+    const lq = P.data.lessonQuiz = P.data.lessonQuiz || {};
+    const picks = {};
+    let i = 0, far = 0, stop = null;
+    const ico = (n, s = 15) => icon(n).replace('<svg', `<svg width="${s}" height="${s}"`);
+    view.innerHTML = `<div class="lx">
+      <div class="lx-top"><button class="btn ghost sm" data-go="learn">${ico('back')} Lessons</button>
+        <div class="lx-dots" aria-hidden="true">${steps.map((_, k) => `<i data-k="${k}"></i>`).join('')}<i class="end" data-k="${steps.length}"></i></div>
+        <a class="lx-text" href="#/lesson/${l.id}/text">Prefer reading? Text version</a></div>
+      <div class="lx-head"><span class="lx-kick">Lesson ${idx + 1} · ${esc(l.title)}</span><span class="faint num lx-count" style="font-size:13px"></span></div>
+      <div class="lx-card"><div class="lx-say"></div><div class="lx-vis"></div><div class="lx-try"></div></div>
+      <div class="lx-nav"><button class="btn" id="lx-back">${ico('back')} Back</button><button class="btn primary" id="lx-next">Next ${ico('arrow')}</button></div>
+    </div>`;
+    const card = $('.lx-card', view), vis = $('.lx-vis', view), say = $('.lx-say', view), tr = $('.lx-try', view);
+    const back = $('#lx-back', view), next = $('#lx-next', view);
+    const scene = still => {
+      if (stop) { stop(); stop = null; }
+      const s = steps[i];
+      let o = s;
+      if (s.try && picks[i] != null && s.try.reveal) o = Object.assign({}, s, s.try.reveal);
+      if (s.try && s.try.tap) o = Object.assign({}, o, { tap: true, answer: s.try.answer });
+      if (!o.v) { vis.innerHTML = ''; vis.className = 'lx-vis'; return; }
+      stop = PK.Scene.render(vis, o, { still, answered: picks[i], answer: v => answer(v) });
+    };
+    function drawTry() {
+      const t = steps[i].try;
+      if (!t) { tr.innerHTML = ''; return; }
+      const p = picks[i], ok = p === t.answer;
+      tr.innerHTML = `<div class="lx-q">${md(t.q)}</div>
+        ${t.tap ? (p == null ? '<div class="lx-hint">Tap a seat on the table.</div>' : '') : `<div class="lx-opts${p != null ? ' done' : ''}">${t.options.map((o, k) => `<button type="button" data-k="${k}" class="${p == null ? '' : k === t.answer ? 'right' : k === p ? 'wrong' : 'off'}">${md(o)}</button>`).join('')}</div>`}
+        ${p != null ? `<div class="lx-why ${ok ? 'ok' : 'no'}"><b>${ok ? 'Right.' : 'Not quite.'}</b> ${md(t.why)}</div>` : ''}`;
+      tr.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => answer(+b.dataset.k); });
+    }
+    function answer(v) {
+      const t = steps[i].try;
+      if (!t || picks[i] != null) return;
+      picks[i] = v;
+      const ok = v === t.answer, key = `${l.id}:s${i}`;
+      U.sound(ok ? 'right' : 'wrong');
+      if (ok && !lq[key]) lq[key] = 1;
+      if (t.reveal || t.tap || steps[i].bestOnReveal) scene(true);
+      drawTry(); nav();
+      next.focus({ preventScroll: true });
+    }
+    function nav() {
+      const end = i >= steps.length, s = steps[i];
+      back.disabled = i === 0;
+      next.hidden = end;
+      next.disabled = !end && !!(s.try && picks[i] == null);
+      next.innerHTML = `${i === steps.length - 1 ? 'Finish' : 'Next'} ${ico('arrow')}`;
+      $$('.lx-dots i', view).forEach(d => { const k = +d.dataset.k; d.className = `${k === steps.length ? 'end ' : ''}${k < i ? 'done' : k === i ? 'on' : ''}${k <= far ? ' seen' : ''}`; });
+      $('.lx-count', view).textContent = end ? 'Done' : `${i + 1} of ${steps.length}`;
+    }
+    function finish() {
+      if (stop) { stop(); stop = null; }
+      const res = completeLesson(l);
+      const drill = res && res.opened.length ? res.opened[0] : null;
+      vis.innerHTML = ''; vis.className = 'lx-vis'; tr.innerHTML = '';
+      say.innerHTML = `<div class="lx-end">${U.mascot('lx-chip', 'happy')}
+        <h2>${res ? 'Lesson complete' : 'You finished this one before'}</h2>
+        <p>${res ? ([res.words ? `${res.words} word${res.words === 1 ? '' : 's'} from it went into your review deck.` : '', drill ? `It opened the <b>${esc(drill.title)}</b> drill.` : ''].filter(Boolean).join(' ') || 'Try it out at the table.') : 'Go through it again any time, or open the text version to look something up.'}</p>
+        <div class="row">${drill ? `<button class="btn" data-go="drills/${drill.id}">Try the drill</button>` : ''}<button class="btn" data-go="play">Play a few hands</button>
+          ${nxt ? `<button class="btn primary" data-lesson="${nxt.id}">Next: ${esc(nxt.title)} ${ico('arrow')}</button>` : ''}</div>
+        <button class="btn ghost sm" id="lx-again">${ico('replay', 14)} Go through it again</button></div>`;
+      say.querySelectorAll('[data-go]').forEach(b => { b.onclick = () => U.go(b.dataset.go); });
+      say.querySelectorAll('[data-lesson]').forEach(b => { b.onclick = () => U.go('lesson/' + b.dataset.lesson); });
+      $('#lx-again', view).onclick = () => show(0);
+    }
+    function show(k) {
+      i = Math.max(0, Math.min(steps.length, k)); far = Math.max(far, i);
+      card.classList.remove('in'); void card.offsetWidth; card.classList.add('in');
+      nav();
+      if (i === steps.length) { finish(); return; }
+      const s = steps[i];
+      // the caption stays short; anything longer waits behind "Why?"
+      say.innerHTML = md(s.say || '') + (s.more ? `<button type="button" class="lx-more" aria-expanded="false">Why?</button><div class="lx-more-t" hidden>${md(s.more)}</div>` : '');
+      const mb = $('.lx-more', say);
+      if (mb) mb.onclick = () => { const t = $('.lx-more-t', say), open = t.hidden; t.hidden = !open; mb.textContent = open ? 'Hide' : 'Why?'; mb.setAttribute('aria-expanded', String(open)); };
+      scene(false); drawTry();
+    }
+    back.onclick = () => show(i - 1);
+    next.onclick = () => { if (!next.disabled) show(i + 1); };
+    $('.lx-dots', view).onclick = e => { const d = e.target.closest('i'); if (d && +d.dataset.k <= far) show(+d.dataset.k); };
+    $$('[data-go]', view).forEach(b => { b.onclick = () => U.go(b.dataset.go); });
+    const onKey = e => {
+      if (e.target.closest && e.target.closest('input, textarea, select, .modal')) return;
+      if (e.key === 'ArrowRight' || (e.key === 'Enter' && !(e.target.closest && e.target.closest('button, a')))) { if (!next.hidden && !next.disabled) { e.preventDefault(); show(i + 1); } }
+      else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); show(i - 1); }
+    };
+    document.addEventListener('keydown', onKey);
+    show(0);
+    return () => { document.removeEventListener('keydown', onKey); if (stop) stop(); };
+  }
+
+  U.route('lesson', (view, arg) => {
+    const [id, mode] = String(arg || '').split('/');
     const L = PK.LESSONS || [];
     const idx = L.findIndex(l => l.id === id);
     const l = L[idx];
     if (!l) { U.go('learn'); return; }
+    const visual = PK.STEPS && PK.STEPS[l.id] && PK.Scene;
+    if (visual && mode !== 'text') return player(view, l, idx);
     const done = P.data.lessons[l.id] && P.data.lessons[l.id].done;
     const quizzes = []; let qi = 0;
     const body = l.sections.map(s => { if (s.t === 'quiz') { quizzes.push(s); return section(s, idx, qi++); } return section(s, idx); }).join('');
     const nxt = L[idx + 1];
     view.innerHTML = `<div class="reader">
-      <button class="btn ghost sm" data-go="learn">${icon('back').replace('<svg', '<svg width="15" height="15"')} All lessons</button>
-      <div class="faint" style="font-size:12.5px;font-weight:650;margin-top:16px">LESSON ${idx + 1} · ${l.minutes} MIN READ</div>
+      <div class="row backvis"><button class="btn ghost sm" data-go="learn">${icon('back').replace('<svg', '<svg width="15" height="15"')} All lessons</button>${visual ? `<button class="btn sm" data-go="lesson/${l.id}">Back to the step-by-step version</button>` : ''}</div>
+      <div class="faint" style="font-size:12.5px;font-weight:650;margin-top:16px">LESSON ${idx + 1} · ${visual ? 'TEXT VERSION' : `${l.minutes} MIN READ`}</div>
       <h1>${esc(l.title)}</h1><p class="lede">${esc(l.summary)}</p>
       ${body}
       <div class="panel" style="margin-top:30px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
         ${U.mascot('', 'happy').replace('<svg class=""', '<svg style="width:46px;height:46px;flex:none"')}
-        <div style="flex:1;min-width:200px"><b>${done ? 'Lesson complete' : 'Finished reading?'}</b><div class="muted" style="font-size:14px">${done ? 'Come back any time to refresh.' : `Mark it complete for +${CU.XP.lesson} XP. Words from this lesson go into your review deck.`}</div></div>
+        <div style="flex:1;min-width:200px"><b>${done ? 'Lesson complete' : 'Finished reading?'}</b><div class="muted" style="font-size:14px">${done ? 'Come back any time to refresh.' : 'Mark it complete. Words from this lesson go into your review deck.'}</div></div>
         ${done ? '' : '<button class="btn primary" id="complete">Mark complete</button>'}
         ${nxt ? `<button class="btn" data-lesson="${nxt.id}">Next: ${esc(nxt.title)} ${icon('arrow').replace('<svg', '<svg width="15" height="15"')}</button>` : ''}
       </div></div>`;
@@ -82,27 +193,23 @@
         box.querySelectorAll('[data-i]').forEach(x => { const j = +x.dataset.i; if (j === q.answer) x.classList.add('right'); else if (j === i) x.classList.add('wrong'); });
         const ex = box.querySelector('.qx'); ex.hidden = false; ex.innerHTML = `<b style="color:${ok ? 'var(--great)' : 'var(--blunder)'}">${ok ? 'Correct.' : 'Not quite.'}</b> ${md(q.explain)}`;
         U.sound(ok ? 'right' : 'wrong');
-        if (ok && !lq[key]) { lq[key] = 1; P.addXP(CU.XP.lessonQuiz, 'Lesson question'); }
+        if (ok && !lq[key]) lq[key] = 1;
       });
     });
     $$('[data-widget]', view).forEach(w => { const f = WIDGETS[w.dataset.widget]; if (f) f(w); });
     const cb = $('#complete', view);
     if (cb) cb.onclick = () => {
-      const drillsBefore = (PK.Drills || []).filter(d => PK.DrillsInfo && PK.DrillsInfo.open(d)).map(d => d.id);
-      if (P.lessonDone(l.id)) {
-        const terms = [...new Set((JSON.stringify(l.sections).match(/\[\[([a-z0-9-]+)/g) || []).map(x => x.slice(2)))].filter(t => U.GL[t] && !P.termKnown(t));
-        terms.slice(0, 4).forEach(t => P.introduce(t));
-        U.sound('level');
-        // say what reading it opened, in the page itself (a toast is gone in seconds) — and keep the quiz answers on screen
-        const opened = (PK.Drills || []).filter(d => PK.DrillsInfo && PK.DrillsInfo.open(d) && !drillsBefore.includes(d.id));
+      const res = completeLesson(l);
+      if (res) {
+        // say what reading it opened, in the page itself (a toast is gone in seconds), and keep the quiz answers on screen
+        const { words, opened } = res;
         const panel = cb.closest('.panel');
         panel.innerHTML = `${U.mascot('', 'happy').replace('<svg class=""', '<svg style="width:46px;height:46px;flex:none"')}
-          <div style="flex:1;min-width:200px"><b>Lesson complete · +${CU.XP.lesson} XP</b><div class="muted" style="font-size:14px">${terms.length ? `${Math.min(4, terms.length)} word${Math.min(4, terms.length) === 1 ? '' : 's'} added to your review deck.` : 'Come back any time to refresh.'}${opened.length ? ` Unlocked: ${opened.map(d => `the <b>${esc(d.title)}</b> drill`).join(' and ')}.` : ''}</div></div>
+          <div style="flex:1;min-width:200px"><b>Lesson complete</b><div class="muted" style="font-size:14px">${words ? `${words} word${words === 1 ? '' : 's'} added to your review deck.` : 'Come back any time to refresh.'}${opened.length ? ` Unlocked: ${opened.map(d => `the <b>${esc(d.title)}</b> drill`).join(' and ')}.` : ''}</div></div>
           ${opened.length ? `<button class="btn" data-go="drills/${opened[0].id}">Try the drill</button>` : ''}${nxt ? `<button class="btn primary" data-lesson="${nxt.id}">Next: ${esc(nxt.title)} ${icon('arrow').replace('<svg', '<svg width="15" height="15"')}</button>` : ''}`;
         panel.querySelectorAll('[data-go]').forEach(b => b.onclick = () => U.go(b.dataset.go));
         panel.querySelectorAll('[data-lesson]').forEach(b => b.onclick = () => U.go('lesson/' + b.dataset.lesson));
       }
-      U.renderSidebar();
     };
   });
 

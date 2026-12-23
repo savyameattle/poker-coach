@@ -264,9 +264,7 @@
   // ---------- theme ----------
   function applyTheme() {
     const S = PK.Settings;
-    const lvl = PK.Progress.level();
-    let th = CU.THEMES.find(t => t.id === S.get('theme')) || CU.THEMES[0];
-    if (th.level > lvl) th = CU.THEMES[0];
+    const th = CU.THEMES.find(t => t.id === S.get('theme')) || CU.THEMES[0];
     const pref = S.get('dark');
     const dark = pref === 'dark' || (pref === 'system' && window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches);
     const root = document.documentElement;
@@ -318,22 +316,13 @@
   function renderSidebar() {
     const sb = $('#sidebar'); if (!sb) return;
     const P = PK.Progress, D = P.data;
-    const lp = CU.levelProgress(D.xp);
     const due = P.dueTerms(99).length;
-    const daily = P.ensureDaily();
     const active = current === 'lesson' ? 'learn' : current === 'review' ? 'history' : current;
     const nx = PK.Path ? PK.Path.state().next : null;
     sb.innerHTML = `
       <div class="brand">${logo()}<div>Poker Coach<small>Texas Hold'em trainer</small></div></div>
       <nav class="nav">${NAV.map(n => n.h ? `<div class="nav-h">${n.h}</div>` : `<button class="${active === n.id ? 'on' : ''}" data-go="${n.id}" title="${esc(n.tip)}">${icon(n.icon)}<span>${n.label}</span>${n.id === 'words' && due ? `<span class="badge">${due}</span>` : ''}${n.id === 'play' && PK.Play && PK.Play.live() ? '<span class="badge" style="background:#e0603f">Live</span>' : ''}</button>`).join('')}</nav>
-      ${nx && current !== 'home' ? `<button class="side-block nextup" data-go="home" title="Open your path"><h4>Next step</h4><div class="nl">${esc(nx.label)}</div><span class="faint" style="font-size:12px">See your path →</span></button>` : ''}
-      <div class="side-block goals"><h4>Today's goals</h4>${daily.goals.map(g => `<div class="goal ${g.done ? 'done' : ''}"><span class="ring">${ring(g.have / g.n, 18, 3, g.done ? 'var(--great)' : 'var(--accent)')}</span><span>${esc(g.label)} <span class="faint num">${g.have}/${g.n}</span></span></div>`).join('')}</div>
-      <div class="side-block me">
-        <div class="lv">${ring(lp.into)}<b class="serif">${lp.level}</b></div>
-        <div><div class="rank">${esc(CU.RANKS[lp.level - 1])}</div>
-          <div class="xpline num">${lp.need ? `${fmt(lp.cur)} / ${fmt(lp.need)} XP` : `${fmt(D.xp)} XP · max level`}</div>
-          <div class="streak" title="Days in a row you've practised">${icon('flame')}<span>${D.streak.count && P.streakAlive() ? `${D.streak.count}-day streak` : 'Start a streak today'}</span></div></div>
-      </div>`;
+      ${nx && current !== 'home' ? `<button class="side-block nextup" data-go="home" title="Open your path"><h4>Next step</h4><div class="nl">${esc(nx.label)}</div><span class="faint" style="font-size:12px">See your path →</span></button>` : ''}`;
     sb.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
   }
   function logo() {

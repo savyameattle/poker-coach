@@ -69,12 +69,12 @@
     return { level: l, into: (xp - lo) / (hi - lo), cur: xp - lo, need: hi - lo };
   }
   function stageFor(level) { let s = 1; for (const st of STAGES) if (level >= st.unlock) s = st.n; return s; }
-  // Levels open a stage; its lessons switch it on. The table coach, new words and drills only use a stage's ideas
-  // once you've read the lessons that teach them, so nothing shows up before it has been explained.
+  // Reading a stage's lessons switches it on (and opens the next stage). The table coach, new words and drills only use
+  // a stage's ideas once you've read the lessons that teach them, so nothing shows up before it has been explained.
   const STAGE_NEEDS = { 1: [], 2: ['position', 'starting-hands'], 3: ['outs-and-draws', 'pot-odds'], 4: ['expected-value', 'board-texture'], 5: ['player-types'] };
   function learnedStage(level, isDone) {
     let s = 1;
-    for (const st of STAGES) { if (st.n === 1) continue; if (level >= st.unlock && STAGE_NEEDS[st.n].every(isDone)) s = st.n; else break; }
+    for (const st of STAGES) { if (st.n === 1) continue; if (STAGE_NEEDS[st.n].every(isDone)) s = st.n; else break; }
     return s;
   }
 
@@ -91,8 +91,6 @@
     { id: 'flush-win', title: 'Flushed with success', desc: 'Win by showing a flush or better at the end.', icon: 'suit' },
     { id: 'hands-100', title: 'Century', desc: 'Play 100 hands in total.', icon: 'hundred' },
     { id: 'hands-500', title: 'Regular', desc: 'Play 500 hands in total.', icon: 'hundred' },
-    { id: 'streak-3', title: 'Habit forming', desc: 'Keep a 3-day streak.', icon: 'flame' },
-    { id: 'streak-7', title: 'Week on felt', desc: 'Keep a 7-day streak.', icon: 'flame' },
     { id: 'words-10', title: 'Speaking poker', desc: 'Learn 10 words.', icon: 'book' },
     { id: 'words-50', title: 'Fluent', desc: 'Learn 50 words.', icon: 'book' },
     { id: 'words-mastered-25', title: 'Locked in', desc: 'Master 25 words: get each one right in 4 reviews in a row.', icon: 'star' },
@@ -103,9 +101,7 @@
     { id: 'drills-50', title: 'Drilled', desc: 'Get 50 drill answers right.', icon: 'bolt' },
     { id: 'beat-maniac', title: 'Tamed the chaos', desc: 'End a session with more chips than you started, with a Maniac (a wild raiser and bluffer) at the table.', icon: 'crown' },
     { id: 'beat-shark', title: 'Shark hunter', desc: 'End a session with more chips than you started, with a Shark (a strong, careful player) at the table.', icon: 'crown' },
-    { id: 'comeback', title: 'Comeback', desc: 'Fall below a third of your starting chips, then end the session with more than you started.', icon: 'arrow' },
-    { id: 'level-5', title: 'Odds unlocked', desc: 'Reach level 5.', icon: 'star' },
-    { id: 'level-10', title: 'Shark', desc: 'Reach level 10.', icon: 'crown' }
+    { id: 'comeback', title: 'Comeback', desc: 'Fall below a third of your starting chips, then end the session with more than you started.', icon: 'arrow' }
   ];
 
   const GOAL_POOL = [
@@ -120,10 +116,10 @@
   const THEMES = [
     // every theme is charcoal plus one accent colour; the felt takes a deep shade of it
     { id: 'ultramarine', name: 'Ultramarine', level: 1, accent: '#5a6cff', accentL: '#3043d0', felt: '#1a2150', felt2: '#0c102a' },
-    { id: 'jade', name: 'Jade', level: 3, accent: '#35b88f', accentL: '#167f63', felt: '#143f35', felt2: '#0b2620' },
-    { id: 'vermilion', name: 'Vermilion', level: 5, accent: '#ee6a44', accentL: '#c4461f', felt: '#4d211d', felt2: '#2e1310' },
-    { id: 'slate', name: 'Slate', level: 7, accent: '#8da2c0', accentL: '#4c6283', felt: '#283140', felt2: '#171c25' },
-    { id: 'brass', name: 'Brass', level: 10, accent: '#d4aa52', accentL: '#9a7218', felt: '#2b281f', felt2: '#191712' }
+    { id: 'jade', name: 'Jade', level: 1, accent: '#35b88f', accentL: '#167f63', felt: '#143f35', felt2: '#0b2620' },
+    { id: 'vermilion', name: 'Vermilion', level: 1, accent: '#ee6a44', accentL: '#c4461f', felt: '#4d211d', felt2: '#2e1310' },
+    { id: 'slate', name: 'Slate', level: 1, accent: '#8da2c0', accentL: '#4c6283', felt: '#283140', felt2: '#171c25' },
+    { id: 'brass', name: 'Brass', level: 1, accent: '#d4aa52', accentL: '#9a7218', felt: '#2b281f', felt2: '#191712' }
   ];
 
   PK.Curriculum = { STAGES, PATH, GRADUATION, TERM_STAGE, RANKS, LEVEL_XP, levelFor, levelProgress, stageFor, STAGE_NEEDS, learnedStage, XP, ACHIEVEMENTS, GOAL_POOL, THEMES };

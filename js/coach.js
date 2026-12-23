@@ -130,7 +130,7 @@
     const nOpp = opps.length;
     const info = C.classify(hole, board);
     const obs = PK.Stats.observedBySeat(g);
-    const field = R.equityVsField(h, seat, hole, obs, { iters: 2600, maxMs: 110, breakdown: true });
+    const field = R.equityVsField(h, seat, hole, obs, { iters: 6000, maxMs: 110, breakdown: true });
     const eq = field.equity;
     const eqRand = board.length ? EQ.vsRandom(hole, board, nOpp, { iters: 1500, maxMs: 50 }).equity : EQ.preflopEq(C.handClass(hole[0], hole[1]), nOpp);
     const toCall = L.callAmt, pot = L.pot - (L.toCall - L.callAmt); // short stack: the uncallable part goes back to them

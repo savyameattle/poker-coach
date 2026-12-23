@@ -5,23 +5,29 @@
   const ARCH = PK.Personas.ARCHETYPES;
   const { $, $$, esc, icon } = U;
 
-  const DEF = { n: 5, mix: 'mix', types: ['shark', 'station', 'rock', 'maniac', 'newbie', 'lag', 'trapper', 'random'], stack: 200, mode: 'cash', brain: 'builtin', hideTypes: true, aggro: 3 };
+  const DEF = { n: 5, mix: 'mix', types: ['shark', 'station', 'rock', 'maniac', 'newbie', 'lag', 'trapper', 'random'], stack: 200, mode: 'cash', brain: 'builtin', hideTypes: true, aggro: 3, skill: 'regulars' };
+  // how much help at the table: training wheels only when chosen; Real table turns everything off for the session
+  const helpMode = () => S.get('help') === 'real' ? 'real' : (S.get('confirmMistakes') || S.get('pauseOnMistakes')) ? 'full' : 'coach';
+  const HELP = {
+    full: 'The coach, plus two training wheels: an “are you sure?” before a clear blunder, and a pause after each costly decision so you read why.',
+    coach: 'The coach explains your hand and its play when you look. No warnings, no pauses.',
+    real: 'No coach, no hand names, no odds on the buttons, no player stats, no warnings: like a real game. Every decision is still graded, and your review shows how you did.'
+  };
 
   function render(view, saved) {
     const st = Object.assign({}, DEF, S.get('lastSetup') || {}, { hideTypes: S.get('hideTypes') });
-    const D = P.data, lvl = P.level(), stage = P.stage();
+    const D = P.data, stage = P.stage();
     const first = D.counters.hands === 0;
     const name = S.get('playerName');
     const llm = PK.LLM.mode();
     const nextLesson = (PK.LESSONS || []).find(l => !(D.lessons[l.id] && D.lessons[l.id].done));
     const due = P.dueTerms(99).length;
     const ws = P.wordStats();
-    const daily = P.ensureDaily();
 
     view.innerHTML = `<div class="page">
       <div class="setup-hero">
         <div>
-          <div class="chip-tag" style="margin-bottom:14px">${icon('sparkle').replace('<svg', '<svg width="13" height="13"')} ${(() => { const ps = PK.Path && PK.Path.state(); const n = ps && ps.nextStage ? ps.nextStage.n : stage; return `Your path · stage ${n} of 5 · level ${lvl}`; })()}</div>
+          <div class="chip-tag" style="margin-bottom:14px">${icon('sparkle').replace('<svg', '<svg width="13" height="13"')} ${(() => { const ps = PK.Path && PK.Path.state(); const n = ps && ps.nextStage ? ps.nextStage.n : stage; return `Your path · stage ${n} of 5`; })()}</div>
           <h1>${first ? 'Take a seat.' : `Welcome back${name && name !== 'You' ? ', ' + esc(name) : ''}.`}</h1>
           <p class="lede">${first ? 'You don\'t need to know anything yet. Chip, your coach, explains every decision as it comes up and teaches new words one at a time.' : `You've played ${U.fmt(D.counters.hands)} hands and learned ${ws.learned} words. ${due ? `${due} word${due === 1 ? ' is' : 's are'} ready for review.` : 'No words are due for review.'}`}</p>
           ${saved ? `<div class="panel" style="margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap">
@@ -29,7 +35,15 @@
               <button class="btn ghost" id="endSaved">End & review</button><button class="btn primary" id="contSaved">Continue ${icon('arrow').replace('<svg', '<svg width="16" height="16"')}</button></div>` : ''}
           <div class="opt-group"><label>How many opponents?</label>
             <div class="row"><div class="stepper"><button id="nMinus" aria-label="Fewer">${icon('minus').replace('<svg', '<svg width="16" height="16"')}</button><span id="nVal" class="num">${st.n}</span><button id="nPlus" aria-label="More">${icon('plus').replace('<svg', '<svg width="16" height="16"')}</button></div>
-            <span class="faint" id="nHint" style="font-size:13px"></span></div></div>
+            <span class="faint" id="nHint" style="font-size:13px"></span></div>
+            <div class="row" style="gap:10px;margin-top:10px;flex-wrap:wrap"><span style="font-size:13.5px;color:var(--ink-2)">The table you'll play in real life:</span><div class="seg" id="sizeSeg"><button data-v="6">6 seats (online)</button><button data-v="9">9 seats (casino or home)</button></div></div>
+            <div class="faint" id="sizeHint" style="font-size:12.5px;margin-top:6px"></div></div>
+          <div class="opt-group"><label>How good are the players?</label>
+            <div class="seg" id="skillSeg">${PK.Personas.SKILL.map(k => `<button data-v="${k.id}">${esc(k.label)}</button>`).join('')}</div>
+            <div class="faint" id="skillHint" style="font-size:13px;margin-top:6px"></div></div>
+          <div class="opt-group"><label>Help while you play</label>
+            <div class="seg" id="helpSeg"><button data-v="full">Coach + training wheels</button><button data-v="coach">Coach</button><button data-v="real">Real table</button></div>
+            <div class="faint" id="helpHint" style="font-size:13px;margin-top:6px"></div></div>
           <div class="opt-group"><label for="aggro">How aggressive is the table?</label>
             <div class="aggro"><input type="range" id="aggro" min="1" max="5" step="1" value="${st.aggro}" aria-describedby="aggroHint">
               <div class="aggro-ticks">${PK.Personas.AGGRO.map(l => `<button type="button" data-lv="${l.id}">${l.label}</button>`).join('')}</div></div>
@@ -56,9 +70,17 @@
     </div>`;
 
     const state = st;
-    const save = () => S.set('lastSetup', { n: state.n, mix: state.mix, types: state.types, stack: state.stack, mode: state.mode, brain: state.brain, aggro: state.aggro });
+    const save = () => S.set('lastSetup', { n: state.n, mix: state.mix, types: state.types, stack: state.stack, mode: state.mode, brain: state.brain, aggro: state.aggro, skill: state.skill });
     const segs = () => {
-      [['#mixSeg', 'mix'], ['#modeSeg', 'mode'], ['#stackSeg', 'stack'], ['#brainSeg', 'brain']].forEach(([sel, k]) => $$(sel + ' button', view).forEach(b => b.classList.toggle('on', String(state[k]) === b.dataset.v)));
+      [['#mixSeg', 'mix'], ['#modeSeg', 'mode'], ['#stackSeg', 'stack'], ['#brainSeg', 'brain'], ['#skillSeg', 'skill']].forEach(([sel, k]) => $$(sel + ' button', view).forEach(b => b.classList.toggle('on', String(state[k]) === b.dataset.v)));
+      const hm = helpMode(), rs = +S.get('realSize') || 0, seats = state.n + 1;
+      $$('#helpSeg button', view).forEach(b => b.classList.toggle('on', b.dataset.v === hm));
+      $('#helpHint', view).textContent = HELP[hm];
+      $$('#sizeSeg button', view).forEach(b => b.classList.toggle('on', +b.dataset.v === rs));
+      $('#sizeHint', view).textContent = !rs ? 'Which hands are worth playing changes with table size, so practise mostly at the size you will play.'
+        : rs === seats ? `Practising at ${rs} seats, the size you will play.`
+        : `This table has ${seats} seats; you said you will play at ${rs}. ${seats < rs ? 'With fewer seats more hands are worth playing, so you will play looser here than you should there.' : 'With more seats fewer hands are worth playing.'}`;
+      $('#skillHint', view).textContent = PK.Personas.skill(state.skill).desc;
       $('#typePick', view).hidden = state.mix !== 'pick';
       $('#modeHint', view).textContent = state.mode === 'cash' ? 'Play as long as you like. Opponents who run out of chips buy back in.' : 'The blinds go up every 10 hands. The last player with chips wins.';
       $('#hideLbl', view).innerHTML = state.hideTypes ? '<b>Hidden</b>, like a real table. Guess each player\'s style from how they play; your review reveals who was who.' : '<b>Shown</b>: each player\'s style is labelled. Easier while you learn the types.';
@@ -83,11 +105,13 @@
         const A = t && ARCH[t];
         return `<div class="pseat" style="left:${x}%;top:${y}%;${i === 0 ? 'box-shadow:0 0 0 3px var(--accent), var(--shadow)' : ''}">${i === 0 ? U.avatar(S.get('playerName') || 'You', { me: true }) : (A && !state.hideTypes ? `<span style="width:100%;height:100%;display:grid;place-items:center;background:${A.color};color:#fff;font-size:10px;font-weight:700">${A.label.slice(0, 4)}</span>` : `<span style="width:100%;height:100%;display:grid;place-items:center;background:var(--card-2);color:var(--ink-3);font-weight:700">?</span>`)}</div>`;
       }).join('');
-      $('#prevCap', view).textContent = `You + ${state.n} ${state.n === 1 ? 'opponent' : 'opponents'} · ${PK.Personas.aggro(state.aggro).label.toLowerCase()} table · ${state.mode === 'cash' ? 'cash game' : 'tournament'} · starting with ${state.stack / 2} big blinds`;
+      $('#prevCap', view).textContent = `You + ${state.n} ${state.n === 1 ? 'opponent' : 'opponents'} · ${PK.Personas.skill(state.skill).label} · ${PK.Personas.aggro(state.aggro).label.toLowerCase()} table · ${state.mode === 'cash' ? 'cash game' : 'tournament'} · starting with ${state.stack / 2} big blinds`;
     };
     $('#nMinus', view).onclick = () => { state.n = Math.max(1, state.n - 1); save(); segs(); };
     $('#nPlus', view).onclick = () => { state.n = Math.min(8, state.n + 1); save(); segs(); };
-    [['#mixSeg', 'mix', String], ['#modeSeg', 'mode', String], ['#stackSeg', 'stack', Number], ['#brainSeg', 'brain', String]].forEach(([sel, k, cast]) =>
+    $$('#helpSeg button', view).forEach(b => b.onclick = () => { const v = b.dataset.v; S.set('help', v); if (v !== 'real') { S.set('confirmMistakes', v === 'full'); S.set('pauseOnMistakes', v === 'full'); } segs(); });
+    $$('#sizeSeg button', view).forEach(b => b.onclick = () => { const v = +b.dataset.v; S.set('realSize', v); state.n = v - 1; save(); segs(); });
+    [['#mixSeg', 'mix', String], ['#modeSeg', 'mode', String], ['#stackSeg', 'stack', Number], ['#brainSeg', 'brain', String], ['#skillSeg', 'skill', String]].forEach(([sel, k, cast]) =>
       $$(sel + ' button', view).forEach(b => b.onclick = () => { state[k] = cast(b.dataset.v); save(); segs(); }));
     $('#aggro', view).oninput = e => { state.aggro = +e.target.value; save(); segs(); };
     $$('.aggro-ticks button', view).forEach(b => b.onclick = () => { state.aggro = +b.dataset.lv; save(); segs(); });
@@ -98,7 +122,7 @@
     segs();
     $('#deal', view).onclick = () => {
       if (saved) PK.Play.clearSaved();
-      PK.Play.start({ n: state.n, types: state.mix === 'pick' ? state.types.slice(0, state.n) : 'mix', stack: state.stack, mode: state.mode, brain: state.brain, hideTypes: state.hideTypes, aggro: state.aggro });
+      PK.Play.start({ n: state.n, types: state.mix === 'pick' ? state.types.slice(0, state.n) : 'mix', stack: state.stack, mode: state.mode, brain: state.brain, hideTypes: state.hideTypes, aggro: state.aggro, skill: state.skill, real: helpMode() === 'real' });
     };
     const l1 = $('#lesson1', view); if (l1) l1.onclick = () => U.go('lesson/how-a-hand-works');
     if (saved) {

@@ -22,14 +22,14 @@
   function newSession(opts, g) {
     return {
       id: 's' + Date.now().toString(36), start: Date.now(), mode: opts.mode, bb: g.bb, startStack: opts.stack, buyins: opts.stack,
-      hideTypes: !!opts.hideTypes, brain: opts.brain, aggro: opts.aggro || 3, coachOn: S.get('coachOn'), hands: 0, decisions: [], stack: [opts.stack], minStack: opts.stack,
+      hideTypes: !!opts.hideTypes || !!opts.real, brain: opts.brain, aggro: opts.aggro || 3, skill: opts.skill || 'regulars', real: !!opts.real, coachOn: S.get('coachOn') && !opts.real, hands: 0, decisions: [], stack: [opts.stack], minStack: opts.stack,
       reads: {}, readAt: {}, words: [], checks: { r: 0, w: 0 }, vsArch: {}, thoughts: {}, rebuys: 0, biggestPot: 0, place: null, n: g.players.length
     };
   }
   function start(opts) {
-    const chars = PK.Personas.pickTable(opts.n, opts.types, opts.aggro);
+    const chars = PK.Personas.pickTable(opts.n, opts.types, opts.aggro, opts.skill);
     const players = [{ name: S.get('playerName') || 'You', isHuman: true }].concat(chars.map(c => ({ name: c.name, persona: c })));
-    const g = E.createGame({ players, sb: 1, bb: 2, startStack: opts.stack, mode: opts.mode, blindUpEvery: opts.mode === 'tournament' ? 10 : 0, botRebuy: opts.mode === 'cash', aggro: opts.aggro || 3 });
+    const g = E.createGame({ players, sb: 1, bb: 2, startStack: opts.stack, mode: opts.mode, blindUpEvery: opts.mode === 'tournament' ? 10 : 0, botRebuy: opts.mode === 'cash', aggro: opts.aggro || 3, skill: opts.skill || 'regulars' });
     attach(g, newSession(opts, g));
     saveGame();
     U.go('play');
@@ -39,6 +39,9 @@
       handDecisions: [], handWords: 0, handChecks: 0, ff: false, tab: 'coach', autoNext: !!S.get('autoDeal'), llmOff: false, pendingBot: null, lastFeedback: null, log: [] };
   }
   function resume() { const s = savedGame(); if (!s) return false; attach(s.g, s.session); if (s.g.hand && !s.g.hand.done) s.g.hand = null; return true; }
+  // Real table: no coach, no hand names, no odds on the buttons, no player stats, no warnings or pauses; the review still grades every decision
+  const real = () => !!(G && G.session && G.session.real);
+  const coachOnNow = () => !!S.get('coachOn') && !real();
   function freshView() { return { bets: {}, pot: 0, shown: {}, last: {}, board: 0, winners: [], best5: [] }; }
 
   // ---------- geometry ----------
@@ -52,14 +55,14 @@
   // ---------- view ----------
   function mount(view) {
     G.mounted = true;
-    const coachOn = S.get('coachOn');
+    const coachOn = coachOnNow();
     view.innerHTML = `<div class="play ${coachOn ? '' : 'nocoach'}">
       <div class="tablecol">
         <div class="topbar">
           <span class="title" id="tb-title"></span><span class="chip-tag" id="tb-mode"></span>
           <span class="sp"></span>
           <label class="row" style="gap:8px;font-size:13px;color:var(--ink-2)" title="Deal the next hand automatically">Auto-deal <button class="switch ${G.autoNext ? 'on' : ''}" id="tb-auto" aria-label="Auto-deal"></button></label>
-          <label class="row" style="gap:8px;font-size:13px;color:var(--ink-2)">Coach <button class="switch ${coachOn ? 'on' : ''}" id="tb-coach" aria-label="Coach on or off"></button></label>
+          ${real() ? '<span class="chip-tag" title="No coach this session. Your review grades every decision.">Real table</span>' : `<label class="row" style="gap:8px;font-size:13px;color:var(--ink-2)">Coach <button class="switch ${coachOn ? 'on' : ''}" id="tb-coach" aria-label="Coach on or off"></button></label>`}
           <button class="btn sm" id="tb-end">${icon('stop').replace('<svg', '<svg width="14" height="14"')} End session</button>
         </div>
         <div class="arena" id="arena"><div class="felt"><div class="logo">Poker Coach</div></div><div class="board" id="board"></div><div class="pot" id="pot"><div class="amt" hidden></div><div class="potside"></div></div><div class="dealer" id="dealer">D</div><div id="fx"></div></div>
@@ -75,7 +78,7 @@
     G.dom = { arena: $('#arena', view), board: $('#board', view), pot: $('#pot', view), dealer: $('#dealer', view), dock: $('#dock', view), side: $('#sidebody', view), ask: $('#ask', view), fx: $('#fx', view) };
     buildSeats();
     $('#tb-end', view).onclick = endPrompt;
-    $('#tb-coach', view).onclick = e => { const on = !S.get('coachOn'); S.set('coachOn', on); e.currentTarget.classList.toggle('on', on); $('.play', view).classList.toggle('nocoach', !on); renderSide(); };
+    if ($('#tb-coach', view)) $('#tb-coach', view).onclick = e => { const on = !S.get('coachOn'); S.set('coachOn', on); e.currentTarget.classList.toggle('on', on); $('.play', view).classList.toggle('nocoach', !on); renderSide(); };
     $('#tb-auto', view).onclick = e => { G.autoNext = !G.autoNext; S.set('autoDeal', G.autoNext); e.currentTarget.classList.toggle('on', G.autoNext); if (G.needNext) { if (G.autoNext && !G.nextHeld) startCountdown(); else { G.nextAt = 0; renderDock(); } } };
     $$('#tabs button', view).forEach(b => b.onclick = () => { G.tab = b.dataset.tab; renderSide(); });
     renderAll();
@@ -117,7 +120,7 @@
   function renderTop() {
     const g = G.g; const t = $('#tb-title'); if (!t) return;
     t.textContent = g.hand ? `Hand ${g.handNo}` : 'Waiting to deal';
-    $('#tb-mode').textContent = `${g.mode === 'tournament' || g.cfg.mode === 'tournament' ? `Tournament · level ${g.level}` : 'Cash game'} · blinds ${g.sb}/${g.bb} · ${PK.Personas.aggro(g.cfg.aggro).label} table · ${useLLM() ? 'AI opponents' : 'built-in opponents'}`;
+    $('#tb-mode').textContent = `${g.mode === 'tournament' || g.cfg.mode === 'tournament' ? `Tournament · level ${g.level}` : 'Cash game'} · blinds ${g.sb}/${g.bb} · ${PK.Personas.skill(g.cfg.skill).label} · ${PK.Personas.aggro(g.cfg.aggro).label.toLowerCase()} table · ${useLLM() ? 'AI opponents' : 'built-in opponents'}`;
   }
   function chipsHTML(amount) {
     const bb = G.g.bb, n = Math.min(4, Math.max(1, Math.ceil(Math.log2(1 + amount / bb))));
@@ -480,7 +483,7 @@
     const key = `${g.handNo}:${g.hand.actions.length}`;
     if (!G.cur || G.cur.key !== key) {
       const a = PK.Coach.analyze(g, seat);
-      const coachOn = S.get('coachOn');
+      const coachOn = coachOnNow();
       const st = stage();
       let check = null;
       if (coachOn && S.get('quizzes') && G.handChecks < 1 && Math.random() < (S.get('quizRate') || 0.35)) {
@@ -497,7 +500,7 @@
       G.cur = { key, a, check, checkDone: !check, word, revealed: !thinkFirst || st === 1, autoShown: !thinkFirst || st === 1, peekClicked: false, confirmed: false };
     }
     const wait = new Promise(res => { G.waitHuman = res; });
-    if (G.tab === 'log' && S.get('coachOn')) G.tab = 'coach';
+    if (G.tab === 'log' && coachOnNow()) G.tab = 'coach';
     renderSeat(seat); renderDock(); renderSide(); U.sound('turn');
     return wait.then(async action => {
       G.waitHuman = null;
@@ -506,10 +509,11 @@
       const gr = PK.Coach.grade(a, action);
       const r = E.act(g, action);
       const rec = r.record;
+      if (rec.type === 'fold' && S.get('skipFolded') !== false) G.ff = true; // nothing left to decide: play the rest out quickly
       const dec = { handId: a.handId, street: a.street, spot: a.spot, skill: a.skill, posGroup: a.posGroup, inPos: a.inPos, nOpp: a.nOpp, bucket: a.handBucket,
         archs: a.oppArchs, aggressorArch: a.aggressorArch, action: rec.type, amount: rec.to, rec: a.rec.type, recTo: a.rec.to, grade: gr.grade, evLoss: gr.evLoss || 0,
         eq: a.eq, required: a.required, hole: a.hole, board: a.board, pot: a.pot, toCall: a.toCall, note: gr.note, better: gr.better || a.headline,
-        headline: a.headline, pos: a.pos, coachOn: S.get('coachOn'), peeked: G.cur.peekClicked, shown: G.cur.revealed, at: Date.now(),
+        headline: a.headline, pos: a.pos, coachOn: coachOnNow(), peeked: G.cur.peekClicked, shown: G.cur.revealed, at: Date.now(),
         estimate: !!gr.estimate, spotLine: a.spotLine || '', exploit: a.exploit ? a.exploit.why : '' };
       const lv = stage();
       G.lastLadder = a.ladder || null;
@@ -525,7 +529,7 @@
       renderDock(); renderSide();
       await processEvents(r.events);
       // a costly decision: hold the table until the learner has read why (the hand recap already waits for "Next hand")
-      if (G && S.get('coachOn') && S.get('pauseOnMistakes') !== false && dec.grade !== 'great' && dec.grade !== 'good' && g.hand && !g.hand.done) {
+      if (G && coachOnNow() && S.get('pauseOnMistakes') && dec.grade !== 'great' && dec.grade !== 'good' && g.hand && !g.hand.done) {
         G.holding = true; if (G.tab !== 'coach') G.tab = 'coach'; // the note lives on the Coach tab
         await new Promise(res => { G.waitAck = () => { G.waitAck = null; if (G) G.holding = false; res(); }; renderDock(); renderSide();
           if (sideBelow()) { const fbc = G.dom.side.querySelector('[data-ack]'); ((fbc && fbc.closest('.feedback')) || G.dom.side).scrollIntoView({ behavior: 'smooth', block: 'center' }); } });
@@ -539,7 +543,7 @@
     const L = E.legal(G.g); if (!L) return;
     const action = { type, to };
     if (type === 'raise' || type === 'bet') { action.type = L.isBet ? 'bet' : 'raise'; action.to = Math.max(L.minTo, Math.min(L.maxTo, Math.round(to))); }
-    if (S.get('confirmMistakes') && !G.cur.confirmed) {
+    if (S.get('confirmMistakes') && !real() && !G.cur.confirmed) {
       const gr = PK.Coach.grade(G.cur.a, action);
       if (gr.grade === 'blunder') {
         G.cur.confirmed = true;
@@ -579,12 +583,12 @@
     if (!G || !G.dom) return;
     const g = G.g, h = g.hand, dock = G.dom.dock;
     const me = g.players[0], hp = h && h.players[0];
-    const coachOn = S.get('coachOn');
+    const coachOn = coachOnNow();
     let left = '';
     if (hp) {
       const info = C.classify(hp.hole, h.board);
       left = `<div class="myhand"><div class="cards">${hp.hole.map(c => U.cardHTML(c, 'lg' + (hp.folded ? ' dim' : '') + (G.view.best5.includes(c) ? ' win' : ''))).join('')}</div>
-        <div>${coachOn || stage() >= 2 ? `<div class="hn">${esc(hp.folded ? 'Folded' : info.name)}</div><div class="hd">${esc(hp.folded ? 'Watching the rest of the hand' : (info.detail || ''))}</div>` : `<div class="hn">${hp.folded ? 'Folded' : 'Your cards'}</div>`}
+        <div>${!real() && (coachOn || stage() >= 2) ? `<div class="hn">${esc(hp.folded ? 'Folded' : info.name)}</div><div class="hd">${esc(hp.folded ? 'Watching the rest of the hand' : (info.detail || ''))}</div>` : `<div class="hn">${hp.folded ? 'Folded' : 'Your cards'}</div>`}
         <div class="hd num" style="margin-top:2px">Stack ${U.fmt(me.stack)}${h.pos[0] ? ` · <button class="seatchip" data-seatinfo="${h.pos[0]}" title="See the seat map">${esc(PK.Pos.name(h.pos[0]))} (${h.pos[0]})</button>` : ''}</div></div></div>`;
     } else left = `<div class="myhand"><div class="cards">${U.cardHTML(-1, 'lg')}${U.cardHTML(-1, 'lg')}</div><div><div class="hn">Stack ${U.fmt(me.stack)}</div></div></div>`;
     let right = '';
@@ -637,7 +641,7 @@
     const onlyAllIn = L.canRaise && L.maxTo <= L.minTo;
     return `<div class="actbtns">
         <button class="act fold" data-act="fold" ${L.canCheck ? 'disabled title="Checking costs nothing, so there is no reason to fold"' : ''}>Fold<small><kbd>F</kbd></small></button>
-        <button class="act call" data-act="${L.canCheck ? 'check' : 'call'}">${L.canCheck ? 'Check' : `Call ${U.fmt(L.callAmt)}`}<small>${callAllIn ? 'all-in · ' : ''}${L.canCheck ? 'free · ' : stage() >= 3 && (L.street !== 'preflop' || callAllIn || L.callAmt >= L.stack * 0.45) ? 'must win ' + pct(L.callAmt / (L.pot + L.callAmt)) + ' · ' : ''}<kbd>C</kbd></small></button>
+        <button class="act call" data-act="${L.canCheck ? 'check' : 'call'}">${L.canCheck ? 'Check' : `Call ${U.fmt(L.callAmt)}`}<small>${callAllIn ? 'all-in · ' : ''}${L.canCheck ? 'free · ' : !real() && stage() >= 3 && (L.street !== 'preflop' || callAllIn || L.callAmt >= L.stack * 0.45) ? 'must win ' + pct(L.callAmt / (L.pot + L.callAmt)) + ' · ' : ''}<kbd>C</kbd></small></button>
         ${L.canRaise ? `<button class="act raise" data-act="raise">${onlyAllIn ? `All-in ${U.fmt(L.maxTo)}` : `${raiseWord} <span id="sizeLbl" class="num">${U.fmt(G.size)}</span>`}<small>${onlyAllIn ? '' : `<span id="sizeHint">${sizeHint(G.size, L)}</span> · adjust below`} <kbd>R</kbd></small></button>` : '<button class="act" disabled>Raise<small>not allowed</small></button>'}
       </div>
       ${L.canRaise && !onlyAllIn ? `<div class="sizer"><div style="display:grid;gap:8px"><div class="presets">${ps.map(p => `<button data-to="${p.to}">${p.label}</button>`).join('')}</div>
@@ -689,7 +693,7 @@
     $$('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === G.tab));
     const body = G.dom.side;
     const html = G.tab === 'log' ? logHTML() : G.tab === 'table' ? tableHTML() : coachHTML();
-    G.dom.ask.hidden = G.tab !== 'coach' || !S.get('coachOn');
+    G.dom.ask.hidden = G.tab !== 'coach' || !coachOnNow();
     // Redrawing on every opponent action used to snap open "why" sections shut and jump to the top. Now: same content → leave it alone;
     // same spot with new content → keep which sections are open and where you'd scrolled to.
     const spotKey = G.tab + '|' + (G.cur ? G.cur.key : G.lastFeedback ? 'fb' + G.lastFeedback.at : 'none') + '|' + (G.g.hand ? G.g.hand.id : '');
@@ -723,7 +727,7 @@
         <div class="seat-ava" style="width:44px;height:44px;border-radius:50%;overflow:hidden">${U.avatar(p.name)}</div>
         <div><div class="row" style="justify-content:space-between"><b>${esc(p.name)}</b><span class="num faint">${p.status === 'out' ? 'out' : U.fmt(p.stack)}</span></div>
           ${known && A ? `<div style="margin:4px 0"><span class="tag" style="position:static;background:${A.color};color:#fff;font-size:11px;font-weight:650;padding:2px 8px;border-radius:99px">${A.label}</span> <span class="faint" style="font-size:12.5px">${esc(A.short)}</span></div>` : ''}
-          <div style="font-size:13px;color:var(--ink-2);margin-top:4px">${plainRates(obs[p.seat])}</div>
+          <div style="font-size:13px;color:var(--ink-2);margin-top:4px">${real() ? '<span class="faint">At a real table you track this yourself: watch how often they play and bet.</span>' : plainRates(obs[p.seat])}</div>
           ${!known ? `<div class="row" style="margin-top:8px;gap:6px"><select data-read="${p.seat}" style="min-height:34px;font-size:13px;padding:4px 8px"><option value="">Your guess: not sure yet</option>${Object.values(ARCH).map(x => `<option value="${x.id}" ${r === x.id ? 'selected' : ''}>${x.label} — ${esc(x.plain || x.style)}</option>`).join('')}</select></div>` : ''}
         </div></div>`;
     }).join('');
@@ -732,7 +736,9 @@
   }
   function meterN(w) { return { 'very strong': 5, strong: 4, medium: 3, playable: 3, marginal: 2, 'a drawing hand': 2, weak: 1 }[w] || 2; }
   function coachHTML() {
-    const coachOn = S.get('coachOn');
+    const coachOn = coachOnNow();
+    if (real()) return `<div class="cc" style="text-align:center">${U.mascot('mascot', 'hmm').replace('class="mascot"', 'style="width:54px;height:54px"')}<div class="big serif" style="font-size:24px;margin:6px 0">Real table</div>
+      <div class="muted" style="font-size:13.5px">No coach, no hand names, no odds and no player stats: just you, like a real game. Every decision is still graded quietly, and your review shows how you did.</div></div>`;
     if (!coachOn) return `<div class="cc" style="text-align:center">${U.mascot('mascot', 'hmm').replace('class="mascot"', 'style="width:54px;height:54px"')}<div class="big serif" style="font-size:24px;margin:6px 0">Coach is off</div>
       <div class="muted" style="font-size:13.5px">You're on your own. Every decision is still graded quietly so your session review can show where you're strong and where you lose chips.</div>
       <button class="btn sm" style="margin-top:12px" id="coachOnBtn">Turn the coach on</button></div>` + (G.lastFeedback ? '' : '');
@@ -742,7 +748,7 @@
     if (G.cur && G.waitHuman) {
       const c = G.cur, a = c.a;
       if (c.check && !c.checkDone) {
-        out.push(`<div class="cc check"><h5>${icon('target').replace('<svg', '<svg width="14" height="14"')} Quick check · +${CU.XP.check} XP</h5><div class="q">${md(c.check.q)}</div>
+        out.push(`<div class="cc check"><h5>${icon('target').replace('<svg', '<svg width="14" height="14"')} Quick check</h5><div class="q">${md(c.check.q)}</div>
           <div class="opts">${c.check.options.map((o, i) => `<button data-ans="${i}">${md(o)}</button>`).join('')}</div>
           <div class="row" style="justify-content:flex-end;margin-top:8px"><button class="btn ghost sm" data-ans="-1">Skip</button></div></div>`);
         return out.join('');
@@ -786,7 +792,7 @@
       if (earlier.length) out.push(`<details class="prevfb"><summary>Earlier this hand: ${earlier.map(d => `${esc(streetName(d.street))} <span class="grade ${d.grade}">${d.grade}</span>`).join(' · ')} <span class="faint">— tap to reread</span></summary>${earlier.map(d => feedbackHTML(d)).join('')}</details>`);
       if (c.word) {
         const g = U.GL[c.word];
-        out.push(`<div class="cc newword"><h5>${icon('sparkle').replace('<svg', '<svg width="14" height="14"')} New word · +${CU.XP.newWord} XP</h5><div class="w">${esc(g.term)}</div><div style="font-size:13.5px;margin-top:4px">${esc(g.short)}</div>${g.example ? `<div class="faint" style="font-size:12.5px;margin-top:6px">${esc(g.example)}</div>` : ''}</div>`);
+        out.push(`<div class="cc newword"><h5>${icon('sparkle').replace('<svg', '<svg width="14" height="14"')} New word</h5><div class="w">${esc(g.term)}</div><div style="font-size:13.5px;margin-top:4px">${esc(g.short)}</div>${g.example ? `<div class="faint" style="font-size:12.5px;margin-top:6px">${esc(g.example)}</div>` : ''}</div>`);
       }
       return out.join('');
     }

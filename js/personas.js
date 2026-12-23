@@ -59,6 +59,8 @@
   const CHARACTERS = [
     { name: 'Mara Voss', archetype: 'shark', bio: 'Former options trader. Quiet, precise, always counting.', voice: 'cool, terse, a little dry' },
     { name: 'Theo Lindqvist', archetype: 'shark', bio: 'Swedish player who plays online for a living and live for fun.', voice: 'polite, understated, analytical' },
+    { name: 'Ingrid Halvorsen', archetype: 'shark', bio: 'Statistician who reviews every session in a spreadsheet.', voice: 'measured, dry, exact' },
+    { name: 'Kenji Mori', archetype: 'shark', bio: 'Former tournament champion. Says little, misses nothing.', voice: 'quiet, courteous, brief' },
     { name: 'Harold Pemberton', archetype: 'rock', bio: 'Retired accountant. Has folded 40 hands in a row and is happy about it.', voice: 'fussy, cautious, old-fashioned' },
     { name: 'Agnes Wu', archetype: 'rock', bio: 'Librarian who plays every Thursday and never gets rattled.', voice: 'calm, quiet, precise' },
     { name: 'Benny Russo', archetype: 'station', bio: 'Runs a deli. Came to see cards and have a good time.', voice: 'warm, chatty, jokey' },
@@ -67,10 +69,22 @@
     { name: 'Jazz Okafor', archetype: 'maniac', bio: 'DJ who treats every hand like a drop.', voice: 'hype, playful, fast' },
     { name: 'Nico Valente', archetype: 'lag', bio: 'Charming tournament pro who loves a big, scary bet.', voice: 'confident, smooth, teasing' },
     { name: 'Priya Sandhu', archetype: 'lag', bio: 'Chess master turned poker player. Thinks three moves ahead.', voice: 'sharp, witty, competitive' },
+    { name: 'Dario Esposito', archetype: 'lag', bio: 'High-stakes regular who loves putting people to a decision.', voice: 'relaxed, playful, needling' },
+    { name: 'Amara Nwosu', archetype: 'lag', bio: 'Software engineer who plays a fast, fearless game.', voice: 'upbeat, precise, cheeky' },
     { name: 'Toby Marsh', archetype: 'newbie', bio: 'Watched one poker movie last week. Very excited.', voice: 'nervous, enthusiastic, asks questions' },
     { name: 'Lena Park', archetype: 'newbie', bio: 'Grad student learning the game with friends.', voice: 'friendly, unsure, self-deprecating' },
     { name: 'Silas Crane', archetype: 'trapper', bio: 'Magician by trade. Loves misdirection.', voice: 'mysterious, theatrical, sly' },
-    { name: 'Odette Moreau', archetype: 'trapper', bio: 'Patient sommelier who lets hands breathe.', voice: 'elegant, wry, unhurried' }
+    { name: 'Odette Moreau', archetype: 'trapper', bio: 'Patient sommelier who lets hands breathe.', voice: 'elegant, wry, unhurried' },
+    // more of the common types, so a Home game or a 9-seat table can seat them without running out of characters
+    { name: 'Gus Abernathy', archetype: 'station', bio: 'Retired bus driver. Calls because folding feels like giving up.', voice: 'easygoing, talkative, stubborn' },
+    { name: 'Rosa Delgado', archetype: 'station', bio: 'Nurse on her night off. Hates being bluffed, so she calls everything.', voice: 'friendly, suspicious, teasing' },
+    { name: 'Marty Feld', archetype: 'station', bio: 'Car salesman who always wants to see what you had.', voice: 'chummy, curious, upbeat' },
+    { name: 'Chloe Bennett', archetype: 'newbie', bio: 'Learned the rules on the drive over.', voice: 'eager, chatty, apologetic' },
+    { name: 'Sam Adeyemi', archetype: 'newbie', bio: 'Plays online for fun. First time at a real table.', voice: 'polite, nervous, curious' },
+    { name: 'Ravi Menon', archetype: 'newbie', bio: 'Engineer at his first home game. Still checks the hand-rankings card.', voice: 'earnest, careful, chatty' },
+    { name: 'Margaret Ellis', archetype: 'rock', bio: 'Retired judge. Waits for a strong hand and doesn\'t apologise for it.', voice: 'dry, formal, unflappable' },
+    { name: 'Doug Brenner', archetype: 'rock', bio: 'Dentist who treats his chips like his savings.', voice: 'mild, careful, dry humour' },
+    { name: 'Yusuf Kaya', archetype: 'trapper', bio: 'Chess club regular. Checks his best hands and waits for you to bet.', voice: 'quiet, patient, faintly amused' }
   ];
 
   const TALK = {
@@ -131,16 +145,16 @@
   // g (gamble) scales bet sizes, all-in shoves and how lightly they call big bets;
   // w weights which kinds of players get seated when the table is a random mix.
   const AGGRO = [
-    { id: 1, label: 'Gentle', f: 0.6, g: 0.85, desc: 'A friendly home game: lots of calling, small raises, no wild players.',
+    { id: 1, label: 'Gentle', f: 0.6, g: 0.85, desc: 'Lots of checking and calling, small raises, few bluffs, no wild players.',
       llm: 'Tonight the table is gentle and friendly: lean toward checking and calling, keep raises small, raise only with genuinely strong hands, and rarely bluff.',
       w: { station: 3, newbie: 3, rock: 2, trapper: 1, shark: 1, lag: 0, maniac: 0 } },
-    { id: 2, label: 'Relaxed', f: 0.8, g: 0.92, desc: 'Mostly easy-going players, with the odd tough one.',
+    { id: 2, label: 'Relaxed', f: 0.8, g: 0.92, desc: 'A little calmer than usual: fewer raises and bluffs.',
       llm: 'Tonight the table is relaxed: play a little less aggressively than you normally would.',
       w: { station: 2, newbie: 2, rock: 1.5, trapper: 1, shark: 1, lag: 0.4, maniac: 0.2 } },
-    { id: 3, label: 'Mixed', f: 1, g: 1, desc: 'Every kind of player, equally likely. A good default.',
+    { id: 3, label: 'Normal', f: 1, g: 1, desc: 'Everyone plays their own style, with no push either way. A good default.',
       llm: '',
       w: { station: 1, newbie: 1, rock: 1, trapper: 1, shark: 1, lag: 1, maniac: 1 } },
-    { id: 4, label: 'Tough', f: 1.2, g: 1.1, desc: 'More skilled players who raise often, so you face big bets a lot.',
+    { id: 4, label: 'Tough', f: 1.2, g: 1.1, desc: 'Everyone raises and bets more often, with bigger bets, so you face big bets a lot.',
       llm: 'Tonight the table is tough: play more aggressively than you normally would — raise and bet more often, with slightly bigger bets.',
       w: { station: 0.5, newbie: 0.5, rock: 0.7, trapper: 1, shark: 1.5, lag: 1.5, maniac: 1 } },
     { id: 5, label: 'Wild', f: 1.4, g: 1.7, desc: 'Constant raises, bluffs and all-ins. Players go broke and buy back in often, and someone usually builds a huge stack.',
@@ -148,6 +162,19 @@
       w: { station: 0.3, newbie: 0.3, rock: 0.2, trapper: 0.8, shark: 1, lag: 2, maniac: 2 } }
   ];
   const aggro = lv => AGGRO[Math.max(1, Math.min(5, Math.round(lv || 3))) - 1];
+
+  // How good the table is: who sits down, and at Pros, how well everyone plays.
+  // Regulars is weighted like a real low-stakes casino game: mostly careful players and loose callers, a few strong ones, rarely a wild one.
+  const SKILL = [
+    { id: 'home', label: 'Home game', desc: 'Friends who call a lot and play too many hands. You win by betting your good hands, not by bluffing.',
+      w: { station: 3, newbie: 3, rock: 1.5, trapper: 0.6, shark: 0.3, lag: 0.2, maniac: 0.3 } },
+    { id: 'regulars', label: 'Casino regulars', desc: 'Like a real casino game: careful players, some loose callers, a few strong players, rarely a wild one.',
+      w: { rock: 2, shark: 1.6, station: 1.4, newbie: 1.2, trapper: 0.8, lag: 0.7, maniac: 0.25 } },
+    { id: 'pros', label: 'Pros', desc: 'The hardest table: only skilled players. They adapt to you, bluff in sensible amounts, call often enough that bluffing them rarely works, and give nothing away. Breaking even here over many hands is a real achievement.',
+      w: { shark: 1.3, lag: 1, trapper: 0.4 }, pro: true,
+      llm: 'Everyone at this table is a strong professional, you included. Play at that level: hard to read, bluff in sensible amounts, call often enough that you cannot be bluffed off every hand, and adjust to how the others play.' }
+  ];
+  const skill = id => SKILL.find(s => s.id === id) || SKILL[1];
 
   function weighted(list, w) {
     const wt = c => (w && w[c.archetype] != null ? w[c.archetype] : 1);
@@ -158,9 +185,10 @@
     return list[list.length - 1];
   }
 
-  function pickTable(n, choice, level) {
-    // choice: array of archetype ids or 'mix'; level: table temperament 1..5
-    const W = aggro(level).w;
+  function pickTable(n, choice, level, skillId, tries) {
+    // choice: array of archetype ids or 'mix'; level: table temperament 1..5; skillId: who sits down
+    const A = aggro(level).w, K = skill(skillId).w, W = {};
+    for (const k in ARCHETYPES) W[k] = (K[k] || 0) * (A[k] != null ? A[k] : 1); // a type the skill level leaves out never sits
     const out = [], used = new Set();
     for (let i = 0; i < n; i++) {
       let want = Array.isArray(choice) ? choice[i % choice.length] : null;
@@ -171,12 +199,12 @@
       used.add(c.name);
       out.push(c);
     }
-    if (!Array.isArray(choice)) { // ensure a mix of types
-      const types = new Set(out.map(c => c.archetype));
-      if (types.size < Math.min(n, 3)) return pickTable(n, choice, level);
+    if (!Array.isArray(choice) && (tries || 0) < 20) { // ensure a mix of the types this table can seat
+      const types = new Set(out.map(c => c.archetype)), avail = Object.keys(W).filter(k => W[k] > 0).length;
+      if (types.size < Math.min(n, 3, avail)) return pickTable(n, choice, level, skillId, (tries || 0) + 1);
     }
     return out;
   }
 
-  PK.Personas = { ARCHETYPES, CHARACTERS, TALK, AGGRO, aggro, talk, hash, seeded, pickTable };
+  PK.Personas = { ARCHETYPES, CHARACTERS, TALK, AGGRO, aggro, SKILL, skill, talk, hash, seeded, pickTable };
 })();

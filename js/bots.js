@@ -7,6 +7,7 @@
   const POS_FACTOR = { 'UTG': 0.55, 'UTG+1': 0.6, 'UTG+2': 0.66, 'LJ': 0.72, 'HJ': 0.85, 'CO': 1.05, 'BTN': 1.4, 'SB': 0.95, 'BB': 1.0 };
   const rnd = Math.random;
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  const proTable = g => !!(g && g.cfg && PK.Personas.skill && PK.Personas.skill(g.cfg.skill).pro);
 
   function params(player, g) {
     const A = PK.Personas.ARCHETYPES[player.persona && player.persona.archetype] || PK.Personas.ARCHETYPES.shark; // the human has no persona: read them as a solid regular
@@ -31,9 +32,11 @@
       p.sizeVar *= f;
       if (f < 1) p.limps = true; // gentler tables limp the hands they'd no longer raise
     }
+    // Pros table: everyone plays near their best: little randomness, no limping, steady bet sizes
+    if (proTable(g)) { p.pro = true; p.noise *= 0.4; p.sizeVar = Math.min(p.sizeVar, 0.4); p.limps = false; }
     const tilt = player.tilt || 0;
     if (tilt > 0) {
-      const t = Math.min(1, tilt / 3);
+      const t = Math.min(1, tilt / 3) * (p.pro ? 0.3 : 1); // pros barely tilt
       p.vpip = Math.min(0.85, p.vpip * (1 + 0.5 * t)); p.pfr = Math.min(0.7, p.pfr * (1 + 0.6 * t));
       p.aggr = Math.min(0.95, p.aggr + 0.15 * t); p.bluff = Math.min(0.8, p.bluff + 0.2 * t); p.callDown = Math.min(0.95, p.callDown + 0.1 * t);
     }
@@ -52,7 +55,7 @@
     if (target == null || target < 0 || target === seat) return null;
     const me = g.players[seat], them = g.players[target];
     if (!me || !them) return null;
-    const ad = ADAPT[me.persona && me.persona.archetype] != null ? ADAPT[me.persona.archetype] : 1;
+    const ad = proTable(g) ? 1 : ADAPT[me.persona && me.persona.archetype] != null ? ADAPT[me.persona.archetype] : 1;
     const acc = g.obs && g.obs[target];
     const out = { seat: target, name: first(them.name), folds: 0, sticky: 0, aggro: 0, tight: 0, raisesLight: 0, caught: 0, why: {} };
     if (acc) {
@@ -118,7 +121,7 @@
     }
     // how long they think. Weak players give it away (snap folds, long thinks on close calls, quick when strong);
     // good players take about the same time whatever they hold.
-    const tell = SIZE_TELL[P.id] || 0;
+    const tell = P.pro ? 0 : SIZE_TELL[P.id] || 0;
     let think = res.think || 1;
     if (res.type === 'fold' && h.street === 'preflop' && !h.raisesThisStreet) think = 0.45;
     else if (res.type === 'check' && !res.think) think = 0.7;
@@ -158,9 +161,10 @@
         bbRead = readOf(g, player.seat, bbSeat != null ? +bbSeat : -1);
         if (bbRead) steal = 1 + 0.45 * bbRead.tight - 0.15 * Math.max(0, bbRead.sticky);
       }
-      const openT = P.pfr * pf * noise * 1.3 * steal, limpT = P.vpip * pf * noise * 1.25;
+      const base = P.pro ? R.rfiPct(pos, n) * (P.id === 'lag' ? 1.15 : P.id === 'trapper' ? 0.9 : 1) * noise : P.pfr * pf * noise * 1.3;
+      const openT = base * steal, limpT = P.vpip * pf * noise * 1.25;
       if (hp <= openT) {
-        if (bbRead && bbRead.tight > 0.3 && hp > P.pfr * pf * noise * 1.3) {
+        if (bbRead && bbRead.tight > 0.3 && hp > base) {
           const size = (P.openSize + (rnd() - 0.5) * P.sizeVar + limpers) * bb;
           return { type: 'raise', to: Math.round(size), thought: `${name} is a bit weak to raise from ${pos}, but the big blind will probably fold.${readWhy(bbRead, 'tight')}` };
         }
@@ -168,7 +172,7 @@
         return { type: 'raise', to: Math.round(size), thought: `${name} is strong enough to raise first from ${pos}.` };
       }
       if (L.canCheck) return { type: 'check', thought: `${name}: I'm the big blind and nobody raised, so I see the flop for free.` };
-      if (hp <= limpT && (P.limps || pos === 'SB')) return { type: 'call', thought: `${name}: I'll just call the big blind and see the flop.` };
+      if (hp <= limpT && (P.limps || pos === 'SB') && !P.pro) return { type: 'call', thought: `${name}: I'll just call the big blind and see the flop.` };
       return { type: 'fold', thought: `${name} isn't worth playing from ${pos}.` };
     }
 
@@ -179,7 +183,7 @@
       const agg = h.lastAggressor;
       const aggP = agg >= 0 ? params(g.players[agg], g) : P;
       const shoveRange = EQ.rangeBetween(0, clamp(aggP.pfr * (raises >= 2 ? 0.45 : 0.9), 0.03, 0.6));
-      const r = EQ.simulate(hole, [], [{ range: shoveRange }], { iters: 700, maxMs: 30 });
+      const r = EQ.simulate(hole, [], [{ range: shoveRange }], { iters: 1500, maxMs: 40 });
       const need = required * (1.05 - P.callDown * 0.2) / P.callLoose;
       if (r.equity >= need) return { type: hp < 0.03 && L.canRaise ? 'allin' : 'call', to: L.maxTo, thought: `${name} wins about ${Math.round(r.equity * 100)}% of the time against the hands they'd likely do this with. I only need ${Math.round(required * 100)}% to break even, so I call.` };
       return { type: 'fold', thought: `${name} wins only about ${Math.round(r.equity * 100)}% against the hands they'd likely do this with. Calling needs ${Math.round(required * 100)}%. Fold.` };
@@ -223,7 +227,7 @@
     const info = C.classify(hole, h.board);
     const tex = C.texture(h.board);
     const obs = PK.Stats ? PK.Stats.observedBySeat(g) : null;
-    const eqR = R.equityVsField(h, seat, hole, obs, { iters: 450, maxMs: 22 });
+    const eqR = R.equityVsField(h, seat, hole, obs, { iters: 1500, maxMs: 40 });
     const eq = eqR.equity;
     const pct = Math.round(eq * 100);
     const street = h.street, river = street === 'river';
@@ -234,7 +238,7 @@
     const draw = info.drawLevel >= 2;
     const desc = info.detail.toLowerCase();
     const stackBB = L.stack / g.bb;
-    const tell = SIZE_TELL[P.id] || 0;
+    const tell = P.pro ? 0 : SIZE_TELL[P.id] || 0;
     // bet size: good players use one size whatever they hold; weak ones bet big when strong and small when not
     const sized = (frac, strength) => sizeTo(L, frac + tell * (strength === 'strong' ? 0.3 : strength === 'weak' ? -0.25 : -0.1));
 
@@ -254,6 +258,7 @@
       if (sticky > 0.35 && eq >= 0.45 && rnd() < sticky * ADAPT_OF(P)) return { type: 'bet', to: sized(0.45, 'medium'), thought: `${desc} (${pct}% to win): normally I'd check, but ${rd.name} calls with worse hands.` };
       if (draw && !river && rnd() < (P.bluff + 0.22 * P.f) * bluffMul) return { type: 'bet', to: sized(0.55 + rnd() * 0.15, 'weak'), thought: `I need one more card for a strong hand (${pct}% to win). Betting: they may fold now, or my card may come.${folds > 0.3 ? readWhy(rd, 'folds') : ''}` };
       if (wasAggressor && street === 'flop' && liveOpp <= 2 && rnd() < P.cbet * (tex.label === 'dry' ? 1.1 : 0.8) * clamp(1 + 0.5 * folds - 0.5 * sticky, 0.3, 1.5)) return { type: 'bet', to: sized(tex.label === 'dry' ? 0.33 : 0.5, eq >= 0.5 ? 'medium' : 'weak'), thought: `I raised before the flop, so I keep betting: they may fold${tex.label === 'dry' ? ', since cards this spread out rarely help anyone' : ''}.${folds > 0.3 ? readWhy(rd, 'folds') : ''}` };
+      if (P.pro && river && liveOpp === 1 && eq < 0.25 && rnd() < 0.38 * bluffMul) return { type: 'bet', to: sized(0.66 + rnd() * 0.15, 'weak'), thought: `Bluff: my hand can't win if they call, so a bet is my only way to win this pot. I bet the same size I bet strong hands with, so they can't tell which this is.${folds > 0.3 ? readWhy(rd, 'folds') : ''}` };
       if (eq < 0.3 && liveOpp === 1 && rnd() < P.bluff * 0.45 * noise * bluffMul) return { type: 'bet', to: sized(0.6 + rnd() * 0.25, 'weak'), thought: `Bluff: I win only ${pct}% if they call, but they might fold.${folds > 0.3 ? readWhy(rd, 'folds') : ''}` };
       return { type: 'check', thought: `${desc} (${pct}% to win): checking.${sticky > 0.4 && eq < 0.45 ? readWhy(rd, 'sticky') : ''}` };
     }
@@ -263,7 +268,7 @@
     const loosen = rd ? clamp(0.2 * rd.aggro + 0.15 * rd.caught, -0.2, 0.3) : 0; // >0: their bets mean less, so call more
     let threshold = required * (1.08 - P.callDown * 0.38) / P.callLoose * (1 - loosen);
     const base0 = threshold / (1 - loosen);
-    if (!draw) threshold *= street === 'flop' ? 1.18 : street === 'turn' ? 1.1 : 1.02; // more streets to pay off
+    if (!draw) threshold *= P.pro ? (street === 'flop' ? 1.06 : street === 'turn' ? 1.03 : 1) : street === 'flop' ? 1.18 : street === 'turn' ? 1.1 : 1.02; // more streets to pay off
     if (draw && !river && stackBB > 25) threshold -= 0.06; // implied odds
     if (L.toCall <= L.pot * 0.12) threshold *= 0.6;
     const canRaise = L.canRaise;
@@ -276,17 +281,21 @@
     if (canRaise && P.cr > 0 && hasChecked(h, seat) && eq >= 0.6 && rnd() < P.cr) {
       return { type: 'raise', to: Math.round(L.currentBet * 3), thought: `I checked ${desc} hoping they'd bet, and they did. Now I raise.` };
     }
+    if (P.pro && canRaise && hasChecked(h, seat) && liveOpp === 1 && !river && (draw ? rnd() < 0.3 : eq < 0.3 && rnd() < 0.08)) {
+      return { type: 'raise', to: Math.round(L.currentBet * 3), thought: draw ? 'Check-raising with a hand that needs one more card: they may fold now, and if not, my card may come.' : 'Check-raise bluff: if my check-raises always meant a strong hand, they could safely fold to every one.' };
+    }
     const close = Math.abs(eq - threshold) < 0.06 ? 1.7 : 1;
     if (eq >= threshold) {
       const note = eq < base0 && rd ? readWhy(rd, rd.caught > 0.3 ? 'caught' : 'aggro') : '';
       return { type: 'call', think: close, thought: `Calling pays off if I win ${Math.round(required * 100)}% of the time; with ${desc} I win about ${pct}%, so I call.${note}` };
     }
-    if (canRaise && liveOpp === 1 && !river && rnd() < P.bluff * 0.06 * (rd ? clamp(1 + rd.folds, 0.3, 2) : 1)) return { type: 'raise', to: Math.round(L.currentBet * 2.7), thought: `Bluff raise: acting strong so they fold.` };
+    if (P.pro && eq >= threshold * 0.72 && rnd() < 0.3) return { type: 'call', think: 1.4, thought: `${desc} wins about ${pct}%, a little short of the ${Math.round(required * 100)}% this call needs. But if I always folded here, they could bet with anything, so I call some of the time.` };
+    if (canRaise && liveOpp === 1 && (!river || P.pro) && rnd() < P.bluff * (P.pro ? 0.2 : 0.06) * (rd ? clamp(1 + rd.folds, 0.3, 2) : 1)) return { type: 'raise', to: Math.round(L.currentBet * 2.7), thought: `Bluff raise: acting strong so they fold.` };
     const note = eq >= base0 && rd ? readWhy(rd, 'passive') : '';
     return { type: 'fold', think: close, thought: `${desc} wins about ${pct}%, but calling needs ${Math.round(required * 100)}%. Folding.${note}` };
   }
 
-  function ADAPT_OF(P) { return ADAPT[P.id] != null ? ADAPT[P.id] : 1; }
+  function ADAPT_OF(P) { return P.pro ? 1 : ADAPT[P.id] != null ? ADAPT[P.id] : 1; }
   function hasChecked(h, seat) { return h.actions.some(a => a.street === h.street && a.seat === seat && a.type === 'check'); }
 
   // after a hand: update tilt and choose a line to say

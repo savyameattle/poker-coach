@@ -13,7 +13,7 @@
 
   // One step's status: what it is, how far along, and where its button goes.
   function stepInfo(st, step) {
-    const D = P.data, cur = CU.stageFor(P.level());
+    const D = P.data, cur = P.learned();
     switch (step.k) {
       case 'lesson': {
         const l = lessonById(step.id);
@@ -51,11 +51,11 @@
   }
 
   function state() {
-    const lvl = P.level(), cur = CU.stageFor(lvl);
+    const cur = P.learned();
     const stages = CU.PATH.map(p => {
       const st = CU.STAGES[p.stage - 1];
       const steps = p.steps.map(s => stepInfo(st, s)).filter(Boolean);
-      return { n: st.n, title: st.title, unlock: st.unlock, outcome: p.outcome, steps, unlocked: lvl >= st.unlock,
+      return { n: st.n, title: st.title, unlock: st.unlock, outcome: p.outcome, steps, unlocked: st.n <= cur + 1,
         done: steps.every(s => s.done), doneCount: steps.filter(s => s.done).length };
     });
     const grad = graduation();
@@ -67,14 +67,13 @@
     }
     if (!next) {
       const locked = stages.find(s => !s.unlocked);
-      const lp = CU.levelProgress(P.data.xp);
-      if (locked) next = { kind: 'Level up', label: `Reach level ${locked.unlock} to open stage ${locked.n}: ${locked.title}`,
-        sub: `You're level ${lvl}${lp.need ? `, ${U.fmt(lp.need - lp.cur)} XP from the next level` : ''}. Hands, good decisions, drill answers and word reviews all earn XP.`, go: 'play', cta: hasTable() ? 'Continue your table' : 'Go to the table' };
+      const need = locked ? (CU.STAGE_NEEDS[locked.n - 1] || []).find(id => !P.lessonRead(id)) : null;
+      if (need) { const l = lessonById(need); next = { kind: 'Learn', label: l ? l.title : need, sub: `Read it to open stage ${locked.n}: ${locked.title.toLowerCase()}.`, go: 'lesson/' + need, cta: 'Start the lesson' }; }
       else if (!grad.done) next = { kind: 'Graduate', label: 'Graduation: a session on your own',
         sub: `Turn off Live coach in Settings before you start a new table, then play ${grad.hands}+ hands in that session with a decision score of ${Math.round(grad.acc * 100)}% or more.`, go: 'play', cta: 'Go to the table' };
       else next = { kind: 'Keep practising', label: 'You finished the path', sub: 'Try the Tough and Wild tables, and keep your words fresh.', go: 'play', cta: 'Go to the table' };
     }
-    return { stages, cur, lvl, next, nextStage, grad };
+    return { stages, cur, next, nextStage, grad };
   }
 
   const bar = (have, need) => `<div class="progressbar sm"><i style="width:${need ? Math.min(100, have / need * 100) : 0}%"></i></div>`;
@@ -97,7 +96,7 @@
     return `<details class="pstage ${status}" ${isCur || (!S0.nextStage && st.n === S0.cur) ? 'open' : ''}>
       <summary>
         <span class="pnum">${st.done ? icon('check') : !st.unlocked ? icon('lock') : st.n}</span>
-        <div class="ph"><div class="faint eyebrow">STAGE ${st.n}${!st.unlocked ? ` · OPENS AT LEVEL ${st.unlock}` : st.done ? ' · DONE' : isCur ? ' · YOU ARE HERE' : ''}</div>
+        <div class="ph"><div class="faint eyebrow">STAGE ${st.n}${!st.unlocked ? ` · OPENS AFTER STAGE ${st.n - 1}'S LESSONS` : st.done ? ' · DONE' : isCur ? ' · YOU ARE HERE' : ''}</div>
           <div class="pt">${esc(st.title)}</div>
           <div class="muted" style="font-size:14px">You'll be able to: ${esc(st.outcome.charAt(0).toLowerCase() + st.outcome.slice(1))}</div></div>
         <span class="pcount num">${st.doneCount}/${st.steps.length}</span>
@@ -107,15 +106,15 @@
   }
 
   function render(view) {
-    const D = P.data, S0 = state(), lp = CU.levelProgress(D.xp);
+    const D = P.data, S0 = state();
     const first = D.counters.hands === 0 && !Object.keys(D.lessons).length;
-    const n = S0.next, daily = P.ensureDaily(), due = P.dueTerms(99).length, ws = P.wordStats();
+    const n = S0.next, due = P.dueTerms(99).length, ws = P.wordStats();
     const sv = PK.Play && PK.Play.savedGame();
     const grad = S0.grad;
     view.innerHTML = `<div class="page home">
       <section class="hero-path">
         <div>
-          <div class="chip-tag" style="margin-bottom:14px">${icon('map').replace('<svg', '<svg width="13" height="13"')} Your path · stage ${S0.nextStage ? S0.nextStage.n : S0.cur} of ${CU.STAGES.length} · level ${S0.lvl}</div>
+          <div class="chip-tag" style="margin-bottom:14px">${icon('map').replace('<svg', '<svg width="13" height="13"')} Your path · stage ${S0.nextStage ? S0.nextStage.n : S0.cur} of ${CU.STAGES.length}</div>
           <h1>${first ? 'Learn Hold\'em properly, one idea at a time.' : 'Welcome back. Here\'s your next step.'}</h1>
           <p class="lede">${first
             ? 'Poker looks like luck, but over many hands a few ideas decide who wins. You\'ll learn them one at a time and use each at the table straight away, with the reasons in plain words.'
@@ -132,17 +131,16 @@
         <aside class="guide">
           ${U.mascot('', 'happy').replace('<svg class=""', '<svg style="width:72px;height:72px"')}
           <p><b>I'm Chip, your coach.</b> I'll show you <i>why</i> each move is right, and add a new idea only once you've learned the ones before it.</p>
-          <div class="lvl">${U.ring(lp.into, 40, 4)}<div><b>Level ${lp.level}</b> · ${esc(CU.RANKS[lp.level - 1])}<div class="faint num" style="font-size:12.5px">${lp.need ? `${U.fmt(lp.cur)} / ${U.fmt(lp.need)} XP to level ${lp.level + 1}` : 'Max level'}</div></div></div>
         </aside>
       </section>
 
       <h2>How it works</h2>
       <div class="plan3">
-        <div><span class="pn">1</span><b>Learn one idea</b><p>A 6–10 minute lesson with a few questions.</p></div>
+        <div><span class="pn">1</span><b>Learn one idea</b><p>A 3-minute lesson you watch and tap through.</p></div>
         <div><span class="pn">2</span><b>Use it at the table</b><p>Play real hands. On every turn, Chip says what to do and why.</p></div>
         <div><span class="pn">3</span><b>Review and practise</b><p>After each session, the review shows which decisions cost you chips. Short drills practise those situations.</p></div>
       </div>
-      <p class="faint" style="font-size:13.5px;margin-top:10px">Each stage is a little reading and a lot of playing. Levelling up opens the next stage, and reading its lessons switches it on, so the coach never uses an idea you haven't been taught.</p>
+      <p class="faint" style="font-size:13.5px;margin-top:10px">Each stage is a few short lessons and a lot of playing. Reading a stage's lessons switches it on and opens the next one, so the coach never uses an idea you haven't been taught.</p>
 
       <h2>The roadmap</h2>
       <div class="path">
@@ -154,13 +152,10 @@
         </div></div>
       </div>
 
-      <h2>Today</h2>
-      <div class="grid3">
-        <div class="panel"><h3>Daily goals</h3>${daily.goals.map(g => `<div class="goal ${g.done ? 'done' : ''}" style="font-size:14px"><span class="ring">${U.ring(g.have / g.n, 18, 3, g.done ? 'var(--great)' : 'var(--accent)')}</span><span>${esc(g.label)} <span class="faint num">${g.have}/${g.n}</span></span></div>`).join('')}
-          <div class="faint" style="font-size:12.5px;margin-top:8px">+${CU.XP.goal} XP each · new goals every day</div></div>
+      <h2>Words</h2>
+      <div style="max-width:440px">
         <div class="panel"><h3>Word review</h3><div class="bigstat">${due}</div><div class="muted" style="font-size:14px;margin-bottom:12px">${due ? `${due === 1 ? 'word is' : 'words are'} due. Reviewing just before you'd forget is what makes words stick.` : ws.learned ? 'All caught up. Each word comes back just before you\'d forget it.' : 'No words yet. With the coach on, you meet them at the table.'}</div>
           <button class="btn sm" data-go="words" ${due ? '' : 'disabled'}>Review now</button></div>
-        <div class="panel"><h3>Your streak</h3><div class="bigstat">${D.streak.count && P.streakAlive() ? D.streak.count : 0}</div><div class="muted" style="font-size:14px">${D.streak.count && P.streakAlive() ? `${D.streak.count === 1 ? 'day' : 'days in a row'}. Practise anything each day to keep it going.` : 'Do a lesson, a drill or a few hands today to start one.'}</div></div>
       </div>
     </div>`;
     $$('[data-go]', view).forEach(b => b.onclick = e => { e.preventDefault(); U.go(b.dataset.go); });

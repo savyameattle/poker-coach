@@ -26,7 +26,7 @@
   // ---------- Your game ----------
   U.route('profile', view => {
     const pr = P.profile(), D = P.data, r = pr.rates;
-    const lp = CU.levelProgress(D.xp);
+    const lessonsFrac = (PK.LESSONS || []).length ? D.counters.lessonsDone / PK.LESSONS.length : 0;
     if (!D.counters.hands) {
       view.innerHTML = `<div class="page"><h1>Your game</h1><div class="empty">${U.mascot('', 'happy').replace('<svg class=""', '<svg')}<h2 class="serif">Nothing to show yet</h2><p>Play a few hands and this page shows your style, where you win and lose chips, and how you do against each kind of opponent.</p><button class="btn primary" data-go="play">Play your first hand</button></div></div>`;
       $$('[data-go]', view).forEach(b => b.onclick = () => U.go(b.dataset.go)); return;
@@ -41,8 +41,8 @@
         <div><div class="faint" style="font-size:13px;font-weight:650">YOUR STYLE · ${r.hands} HANDS</div>
           <h1 style="margin-top:6px">${pr.style.id === 'unknown' ? 'Still reading you' : stg() >= 5 ? `You play like a ${md(`[[${pr.style.term}|${esc(pr.style.label)}]]`)}` : `Your style: ${esc((pr.style.plain || pr.style.label).toLowerCase())}`}</h1>
           <p class="lede" style="margin-bottom:0">${esc(pr.style.desc)}</p></div>
-        <div class="panel" style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center"><div style="position:relative;width:86px;height:86px">${U.ring(lp.into, 86, 7)}<b class="serif" style="position:absolute;inset:0;display:grid;place-items:center;font-size:34px">${lp.level}</b></div>
-          <div><div style="font-weight:650;font-size:17px">${esc(CU.RANKS[lp.level - 1])}</div><div class="muted num" style="font-size:13.5px">${U.fmt(D.xp)} XP${lp.need ? ` · ${U.fmt(lp.need - lp.cur)} to level ${lp.level + 1}` : ''}</div><div class="muted" style="font-size:13.5px">Coach uses stage ${P.stage()}: ${esc(CU.STAGES[P.stage() - 1].title.toLowerCase())}</div><div class="muted" style="font-size:13.5px">Best streak: ${D.streak.best} day${D.streak.best === 1 ? '' : 's'}</div></div></div>
+        <div class="panel" style="display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center"><div style="position:relative;width:86px;height:86px">${U.ring(lessonsFrac, 86, 7)}<b class="serif" style="position:absolute;inset:0;display:grid;place-items:center;font-size:34px">${P.learned()}</b></div>
+          <div><div style="font-weight:650;font-size:17px">Stage ${P.learned()} of ${CU.STAGES.length}: ${esc(CU.STAGES[P.learned() - 1].title.toLowerCase())}</div><div class="muted num" style="font-size:13.5px">${D.counters.lessonsDone} of ${(PK.LESSONS || []).length} lessons read</div>${P.stage() !== P.learned() ? `<div class="muted" style="font-size:13.5px">Coach set to show stage ${P.stage()} ideas</div>` : ''}</div></div>
       </div>
       <div class="stats4" style="margin-top:20px">
         <div class="stat"><div class="v num">${U.fmt(D.counters.hands)}</div><div class="l">hands played</div></div>
@@ -69,7 +69,7 @@
         <div class="panel"><h3 style="color:var(--mistake)">Work on</h3>${pr.weaknesses.length ? skillRows(pr.weaknesses) : '<div class="faint" style="font-size:14px">Nothing weak yet. A skill shows here if it scores under 65% over at least 5 decisions.</div>'}
           ${pr.leaks.length ? `<h3 style="margin-top:16px">What costs you most</h3><div class="faint" style="font-size:12.5px;margin-bottom:4px">The kinds of situation that cost you most lately. The big-blind figure adds up what those plays lose on average (an estimate). “3 of 5 below good” means 3 of those 5 decisions were graded inaccuracy or worse.</div>${pr.leaks.map(l => { const x = l.example; const past = { fold: 'folded', check: 'checked', call: 'called', bet: 'bet', raise: 'raised', allin: 'went all in' };
             return `<details class="leak"><summary><span>${esc(l.label)}</span><span class="faint num">${l.ev.toFixed(1)} big blinds · ${l.bad} of ${l.n} below good</span></summary>
-              ${l.tip ? `<div style="font-size:13.5px;margin:6px 0">${md(l.tip)}</div>` : ''}
+              ${l.tip ? `<div style="font-size:13.5px;margin:6px 0">${l.habit ? `<b>${esc(l.habit)}.</b> ` : ''}${md(l.tip)}</div>` : ''}
               ${x ? `<div class="leakex"><div class="row" style="gap:6px;flex-wrap:nowrap">${U.minis(x.hole)}${x.board && x.board.length ? '<span class="faint">·</span>' + U.minis(x.board) : ''}</div><div style="font-size:13px;margin-top:4px">Example: you ${esc(past[x.action] || x.action)}; the coach would ${esc(String(x.better || '').replace(/^./, c => c.toLowerCase()))}. <span class="muted">${md(x.note || '')}</span></div></div>` : ''}</details>`; }).join('')}` : ''}</div>
       </div>
       <div class="panel" style="margin-top:16px"><h3>Every skill</h3>${skillRows(pr.skills) || '<div class="faint">No graded decisions yet.</div>'}<div class="faint" style="font-size:12px;margin-top:10px">The small number is how many decisions each score is based on. ${esc(scoreHelp())}</div></div>
@@ -97,7 +97,7 @@
     const sess = D.sessions.slice().reverse(), hands = D.hands.slice().reverse().slice(0, 80);
     view.innerHTML = `<div class="page"><h1>Past sessions</h1><p class="lede">Open a session to reread its review, or replay a recent hand step by step.</p>
       <h2>Sessions</h2>${sess.length ? `<div class="panel" style="padding:4px 16px">${sess.map(s => `<button class="row" data-s="${s.id}" style="width:100%;justify-content:space-between;border:0;background:none;padding:12px 0;border-bottom:1px solid var(--line);text-align:left">
-        <span><b>${new Date(s.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</b> <span class="faint" style="font-size:13px">· ${s.hands} hands · ${s.mode === 'tournament' ? 'tournament' : 'cash game'}</span></span>
+        <span><b>${new Date(s.start).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</b> <span class="faint" style="font-size:13px">· ${s.hands} hand${s.hands === 1 ? "" : "s"} · ${s.mode === 'tournament' ? 'tournament' : 'cash game'}</span></span>
         <span class="row" style="gap:16px"><span class="num" style="color:${s.netBB >= 0 ? 'var(--great)' : 'var(--blunder)'};font-weight:650">${s.netBB >= 0 ? '+' : ''}${s.netBB.toFixed(1)} big blinds</span><span class="num faint">decision score ${pct(s.accuracy)}</span>${icon('arrow').replace('<svg', '<svg width="15" height="15"')}</span></button>`).join('')}</div>` : '<div class="faint">No finished sessions yet. Press End session at the table to get your first review.</div>'}
       <h2>Recent hands</h2>${hands.length ? `<div class="panel" style="padding:4px 16px">${hands.map((h, i) => {
         const me = h.players.find(p => p.human); const net = h.result.net[me ? me.seat : 0] || 0;
@@ -157,9 +157,10 @@
     });
   }
 
+  PK.History = { replay };
+
   // ---------- settings ----------
   U.route('settings', view => {
-    const lvl = P.level();
     const seg = (key, opts) => `<div class="seg" data-seg="${key}">${opts.map(([v, l]) => `<button data-v="${v}" class="${String(S.get(key)) === String(v) ? 'on' : ''}">${l}</button>`).join('')}</div>`;
     const sw = (key, label, hint, inverted) => `<div class="row" style="justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:nowrap"><div><div style="font-weight:600;font-size:14.5px">${label}</div>${hint ? `<div class="faint" style="font-size:13px">${hint}</div>` : ''}</div><button class="switch ${(inverted ? S.get(key) === false : S.get(key) !== false) ? 'on' : ''}" data-sw="${key}" aria-label="${esc(label)}"></button></div>`;
     const key = S.get('apiKey');
@@ -173,12 +174,13 @@
         ${sw('thinkFirst', 'Think first', 'Hide the suggested play until you peek, so you decide first. Starts at stage 2.')}
         ${sw('quizzes', 'Quick checks', 'Short questions while you play: what\'s your hand, how many cards help you, is a call worth what it costs.')}
         <div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">How often</div>${seg('quizRate', [[0.15, 'Now and then'], [0.35, 'Regularly'], [0.6, 'A lot']])}</div>
-        ${sw('confirmMistakes', 'Training wheels', 'Before a blunder, ask “are you sure?” and show why.')}
-        ${sw('pauseOnMistakes', 'Pause to read', 'After an inaccuracy, mistake or blunder, the table waits until you press Continue.')}
+        ${sw('confirmMistakes', 'Training wheel: “are you sure?”', 'Off unless you turn it on. Before a clear blunder, asks you to confirm and shows why.')}
+        ${sw('pauseOnMistakes', 'Training wheel: pause to read', 'Off unless you turn it on. After a costly decision, the table waits until you press Continue.')}
       </div>
 
       <h2>Table</h2><div class="panel">
-        <div style="padding:6px 0 12px;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">Opponent speed</div>${seg('speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast']])}</div>
+        <div style="padding:6px 0 12px;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">Opponent speed</div>${seg('speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['instant', 'Very fast']])}</div>
+        ${sw('skipFolded', 'Skip ahead when I fold', 'Once you fold, the rest of the hand plays out quickly. You still see every card that gets shown.')}
         ${sw('hideTypes', 'Hide opponents\' styles', 'Like a real table: you don\'t know who\'s who. Guess each player\'s style; the review shows who was who.')}
         ${sw('fourColor', 'Four-colour deck', 'Diamonds blue and clubs green, so flushes are easier to see.')}
         ${sw('sound', 'Sounds', 'Soft chip and card sounds.')}
@@ -186,7 +188,7 @@
       </div>
 
       <h2>Look</h2><div class="panel"><div style="font-weight:600;font-size:14.5px;margin-bottom:10px">Theme</div>
-        <div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${CU.THEMES.map(t => { const locked = t.level > lvl; const on = S.get('theme') === t.id; return `<button data-theme="${t.id}" ${locked ? 'disabled' : ''} style="border:0;border-radius:14px;padding:0;overflow:hidden;background:var(--card-2);text-align:left;${on ? 'box-shadow:0 0 0 2px var(--accent)' : ''};${locked ? 'opacity:.55;cursor:not-allowed' : ''}">
+        <div class="grid3" style="grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px">${CU.THEMES.map(t => { const locked = false; const on = S.get('theme') === t.id; return `<button data-theme="${t.id}" ${locked ? 'disabled' : ''} style="border:0;border-radius:14px;padding:0;overflow:hidden;background:var(--card-2);text-align:left;${on ? 'box-shadow:0 0 0 2px var(--accent)' : ''};${locked ? 'opacity:.55;cursor:not-allowed' : ''}">
           <div style="height:62px;background:#141518;position:relative"><span style="position:absolute;left:12px;bottom:10px;width:46px;height:26px;border-radius:99px;background:radial-gradient(ellipse at 50% 35%,${t.felt},${t.felt2});box-shadow:0 0 0 3px #0a0a0b"></span><span style="position:absolute;right:12px;bottom:14px;width:18px;height:18px;border-radius:50%;background:${t.accent}"></span></div>
           <div style="padding:8px 10px;font-size:13px;font-weight:650">${t.name}${locked ? ` <span class="faint" style="font-weight:500">· level ${t.level}</span>` : ''}</div></button>`; }).join('')}</div>
         <div style="margin-top:16px;font-weight:600;font-size:14.5px;margin-bottom:6px">Appearance</div>${seg('dark', [['system', 'Match my Mac'], ['light', 'Light'], ['dark', 'Dark']])}</div>
@@ -231,6 +233,6 @@
       rd.onload = async () => { try { if (await U.confirmBox('Replace your progress?', 'Everything in this browser is replaced by the backup file. This can\'t be undone.', 'Replace')) { P.importJSON(rd.result); U.toast('Backup restored.'); U.applyTheme(); U.render(); } } catch (err) { U.toast(esc(err.message)); } };
       rd.readAsText(f);
     };
-    $('#rst', view).onclick = async () => { if (await U.confirmBox('Reset all progress?', 'This erases your XP, words, past sessions and player profile from this browser for good. Export a backup first if you might want them back.', 'Erase everything', 'Cancel', true)) { P.reset(); PK.Play.clearSaved(); U.applyTheme(); U.toast('Progress reset.'); U.render(); } };
+    $('#rst', view).onclick = async () => { if (await U.confirmBox('Reset all progress?', 'This erases your lessons, words, past sessions and player profile from this browser for good. Export a backup first if you might want them back.', 'Erase everything', 'Cancel', true)) { P.reset(); PK.Play.clearSaved(); U.applyTheme(); U.toast('Progress reset.'); U.render(); } };
   });
 })();

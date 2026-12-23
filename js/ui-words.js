@@ -32,7 +32,7 @@
     const nextDue = ids.length ? T[ids[0]].due : null;
     body.innerHTML = `<div class="stats4" style="margin-bottom:18px"><div class="stat"><div class="v">${ws.learned}</div><div class="l">words learned</div></div><div class="stat"><div class="v">${ws.mastered}</div><div class="l">mastered</div></div><div class="stat"><div class="v">${due.length}</div><div class="l">due now</div></div></div>
       <div class="panel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px">${U.mascot('', 'happy').replace('<svg class=""', '<svg style="width:46px;height:46px;flex:none"')}
-        <div style="flex:1;min-width:220px"><b>${due.length ? `${due.length} word${due.length === 1 ? '' : 's'} ready` : 'All caught up'}</b><div class="muted" style="font-size:14px">${due.length ? `About ${Math.max(1, Math.round(due.length * 0.25))} minute${Math.max(1, Math.round(due.length * 0.25)) === 1 ? '' : 's'}. +${CU.XP.review} XP per correct answer.` : `Next word is due ${when(nextDue)}.`}</div></div>
+        <div style="flex:1;min-width:220px"><b>${due.length ? `${due.length} word${due.length === 1 ? '' : 's'} ready` : 'All caught up'}</b><div class="muted" style="font-size:14px">${due.length ? `About ${Math.max(1, Math.round(due.length * 0.25))} minute${Math.max(1, Math.round(due.length * 0.25)) === 1 ? '' : 's'}.` : `Next word is due ${when(nextDue)}.`}</div></div>
         ${due.length ? '<button class="btn primary" id="start">Start review</button>' : '<button class="btn" id="practice">Practise anyway</button>'}</div>
       <h3>Your words</h3><div class="panel" style="padding:6px 16px">${ids.map(id => `<div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><button class="term" data-term="${id}" style="font-weight:600">${esc(U.GL[id].term)}</button><span class="row" style="gap:12px"><span class="faint" style="font-size:12.5px">${T[id].box >= 6 ? 'mastered' : 'due ' + when(T[id].due)}</span>${boxDots(T[id].box)}</span></div>`).join('')}</div>`;
     const st = $('#start', body); if (st) st.onclick = () => runReview(body, due, true);
@@ -76,7 +76,7 @@
     const done = () => {
       const gained = P.data.xp - xp0;
       body.innerHTML = `<div class="flash" style="text-align:center">${U.mascot('', right >= i * 0.7 ? 'happy' : 'hmm').replace('<svg class=""', '<svg style="width:80px;height:80px"')}<div class="q" style="margin-bottom:6px">${right} of ${i} right</div>
-        <p class="muted">${gained > 0 ? `+${gained} XP. ` : ''}${counts ? 'Words you missed come back in a few minutes; the ones you knew come back later.' : 'Practice rounds don\'t change your review schedule.'}</p>
+        <p class="muted">${counts ? 'Words you missed come back in a few minutes; the ones you knew come back later.' : 'Practice rounds don\'t change your review schedule.'}</p>
         <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" id="back">Back to words</button><button class="btn primary" data-go="play">Go play</button></div></div>`;
       $('#back', body).onclick = () => reviewHome(body);
       $$('[data-go]', body).forEach(b => b.onclick = () => U.go(b.dataset.go));
@@ -99,7 +99,7 @@
   }
 
   // ---------- drills ----------
-  // A drill opens once you've read the lessons it practises (not at an XP level): nothing is drilled before it's been taught.
+  // A drill opens once you've read the lessons it practises: nothing is drilled before it's been taught.
   const DRILLS = [
     { id: 'name', title: 'Name that hand', desc: 'Your two cards plus the board: what\'s the best five-card hand you can make?', needs: ['hand-rankings'], gen: genName,
       how: ['You see your two private cards and the shared cards in the middle (the board).',
@@ -239,7 +239,7 @@
     const d = DRILLS.find(x => x.id === arg);
     if (d && drillOpen(d)) return runDrill(view, d);
     const D = P.data;
-    view.innerHTML = `<div class="page"><h1>Drills</h1><p class="lede">Quick-fire practice, ten questions at a time. Each drill opens once you've read the lessons it practises, so you're never drilled on something you haven't been taught.</p>
+    view.innerHTML = `<div class="page"><h1>Drills</h1><p class="lede">Quick-fire practice, ten questions at a time. Each drill opens once you've done the lessons it practises, so you're never drilled on something you haven't been taught.</p>
       <div class="grid3">${DRILLS.map(x => { const s = D.drills[x.id]; const need = drillNeeds(x); const locked = need.length > 0;
         return `<button class="drillcard${locked ? ' locked' : ''}" data-d="${x.id}" ${locked ? `data-need="${need[0]}"` : ''}>
         <span class="faint" style="font-size:12px;font-weight:650">${locked ? `${icon('lock').replace('<svg', '<svg width="12" height="12" style="vertical-align:-1px"')} READ FIRST: ${need.map(id => esc(lessonTitle(id)).toUpperCase()).join(' + ')}` : s ? `${s.r} RIGHT · ${pct(s.r / Math.max(1, s.r + s.w))}` : 'NEW'}</span>
@@ -288,7 +288,7 @@
       });
     };
     const done = () => {
-      body.innerHTML = `<div style="text-align:center">${U.mascot('', right >= 7 ? 'happy' : 'hmm').replace('<svg class=""', '<svg style="width:80px;height:80px"')}<div class="q" style="margin-bottom:6px">${right} / ${N}</div><p class="muted">+${P.data.xp - xp0} XP${right === N ? ' · all correct' : ''}</p>
+      body.innerHTML = `<div style="text-align:center">${U.mascot('', right >= 7 ? 'happy' : 'hmm').replace('<svg class=""', '<svg style="width:80px;height:80px"')}<div class="q" style="margin-bottom:6px">${right} / ${N}</div>${right === N ? '<p class="muted">All correct.</p>' : ''}
         <div class="row" style="justify-content:center;margin-top:14px"><button class="btn" data-go="drills">All drills</button><button class="btn primary" id="again">Go again</button></div></div>`;
       if (right === N) U.sound('level');
       $$('[data-go]', body).forEach(b => b.onclick = () => U.go(b.dataset.go));

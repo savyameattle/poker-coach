@@ -1,4 +1,4 @@
-/* Your progress, saved locally in this browser (localStorage): XP, levels, streaks, words, decisions, player profile. */
+/* Your progress, saved locally in this browser (localStorage): lessons, words, decisions, sessions, player profile. */
 (function () {
   const G = typeof window !== 'undefined' ? window : globalThis;
   const PK = G.PK;
@@ -25,10 +25,9 @@
       if (raw) {
         const saved = JSON.parse(raw);
         D = Object.assign(fresh(), saved);
-        if (!saved.stageHands) D.stageHands = { [CU.stageFor(level())]: D.counters.hands }; // older saves: credit past hands to the current stage
+        if (!saved.stageHands) D.stageHands = { [learned()]: D.counters.hands }; // older saves: credit past hands to the current stage
       }
     } catch (e) { /* private mode etc. */ }
-    ensureDaily();
     return D;
   }
   let saveTimer = null;
@@ -45,66 +44,24 @@
   function on(fn) { listeners.push(fn); }
   function emit(type, data) { for (const f of listeners) try { f(type, data); } catch (e) { console.error(e); } }
 
-  // ---------- XP / levels ----------
-  function level() { return CU.levelFor(D.xp); }
+  // ---------- stages ----------
+  // No XP. level() survives only for older code that compares it with a stage's `unlock`: it answers so that
+  // the next stage counts as open once this one's lessons are read.
+  function level() { return CU.STAGES[Math.min(CU.STAGES.length, learned() + 1) - 1].unlock; }
   function stage() {
     const s = PK.Settings ? PK.Settings.get('coachDepth') : 'auto';
     if (s === 'full') return 5;
     if (s === 'simple') return 1;
-    return CU.learnedStage(level(), id => !!(D.lessons[id] && D.lessons[id].done));
+    return learned();
   }
-  const lessonRead = id => !!(D.lessons[id] && D.lessons[id].done);
-  function learned() { return CU.learnedStage(level(), lessonRead); }
-  function addXP(n, reason) {
-    if (!n) return;
-    const before = level(), stBefore = CU.stageFor(before), lBefore = learned();
-    D.xp += n;
-    const after = level();
-    emit('xp', { n, reason, xp: D.xp });
-    if (after > before) {
-      emit('level', { level: after, rank: CU.RANKS[after - 1] });
-      const stAfter = CU.stageFor(after);
-      if (stAfter > stBefore) emit(learned() > lBefore ? 'stage-on' : 'stage', CU.STAGES[stAfter - 1]);
-      const theme = CU.THEMES.find(t => t.level === after);
-      if (theme) emit('theme', theme);
-      if (after >= 5) unlock('level-5');
-      if (after >= 10) unlock('level-10');
-    }
-    touchStreak();
-    save();
-  }
-
-  function touchStreak() {
-    const t = today();
-    if (D.streak.last === t) return;
-    const y = today(new Date(Date.now() - DAY));
-    D.streak.count = D.streak.last === y ? D.streak.count + 1 : 1;
-    D.streak.last = t;
-    D.streak.best = Math.max(D.streak.best, D.streak.count);
-    emit('streak', D.streak);
-    if (D.streak.count >= 3) unlock('streak-3');
-    if (D.streak.count >= 7) unlock('streak-7');
-  }
-  function streakAlive() { return D.streak.last === today() || D.streak.last === today(new Date(Date.now() - DAY)); }
-
-  function ensureDaily() {
-    const t = today();
-    if (D.daily && D.daily.day === t) return D.daily;
-    const pool = CU.GOAL_POOL.slice().sort(() => Math.random() - 0.5);
-    const picks = [pool.find(g => g.id === 'hands')].concat(pool.filter(g => g.id !== 'hands').slice(0, 2));
-    D.daily = { day: t, goals: picks.map(g => { const n = g.n[Math.floor(Math.random() * g.n.length)]; return { id: g.id, n, label: g.label(n), have: 0, done: false }; }) };
-    save();
-    return D.daily;
-  }
-  function bumpGoal(id, k = 1) {
-    ensureDaily();
-    for (const g of D.daily.goals) {
-      if (g.id !== id || g.done) continue;
-      g.have = Math.min(g.n, g.have + k);
-      if (g.have >= g.n) { g.done = true; emit('goal', g); addXP(CU.XP.goal, 'Daily goal'); }
-    }
-    emit('goals', D.daily);
-  }
+  function lessonRead(id) { return !!(D.lessons[id] && D.lessons[id].done); }
+  function learned() { return CU.learnedStage(0, lessonRead); }
+  // XP, daily streaks and daily goals were removed. These stay as no-ops so older callers keep working.
+  function addXP() {}
+  function touchStreak() {}
+  function streakAlive() { return false; }
+  function ensureDaily() { return { goals: [] }; }
+  function bumpGoal() {}
 
   function unlock(id) {
     if (D.ach[id]) return false;
@@ -239,7 +196,7 @@
     const lBefore = learned();
     D.lessons[id] = { done: Date.now() };
     D.counters.lessonsDone = Object.values(D.lessons).filter(l => l.done).length;
-    const lAfter = learned(); // read before the XP below, so a level-up in the same moment doesn't announce twice
+    const lAfter = learned();
     if (lAfter > lBefore) emit('stage-on', CU.STAGES[lAfter - 1]);
     addXP(CU.XP.lesson, 'Lesson complete');
     bumpGoal('lesson');
@@ -315,7 +272,12 @@
       const [street, skill] = k.split('|'); const sl = (PK.Coach.SKILLS[skill] || {}).label || skill;
       const where = street === 'preflop' ? (/before the flop|starting/i.test(sl) ? '' : ' before the flop') : ' on the ' + street;
       const tip = PK.Review && PK.Review.SKILL_TIP[skill];
-      return { street, skill, label: sl + where, acc: accuracy(c), ev: c.ev, n: c.n, bad: c.n - c.great - c.good, example: worstOf[k] || null, tip: tip ? tip.tip : '' }; })
+      // which way the mistakes went (folding too much, calling too much, checking strong hands...), so the tip never points the wrong way
+      const hk = {};
+      if (PK.Review && PK.Review.habitKey) for (const d of D.recent) { if (`${d.street}|${d.skill}` !== k || d.grade === 'great' || d.grade === 'good') continue; const h = PK.Review.habitKey(d); if (h) hk[h] = (hk[h] || 0) + (d.evLoss || 0) + 0.01; }
+      const topH = Object.entries(hk).sort((a, b) => b[1] - a[1])[0], H = topH && PK.Review.HABITS[topH[0]];
+      return { street, skill, label: sl + where, acc: accuracy(c), ev: c.ev, n: c.n, bad: c.n - c.great - c.good, example: worstOf[k] || null,
+        habit: H ? H.label : '', tip: H ? `${H.why} ${H.rule}` : tip ? tip.tip : '' }; })
       .sort((a, b) => b.ev - a.ev).slice(0, 4);
     const trend = D.sessions.slice(-12).map(s => ({ at: s.start, acc: s.accuracy, netBB: s.netBB, hands: s.hands }));
     const overall = blankGrades();
@@ -360,7 +322,7 @@
   function exportJSON() { return JSON.stringify(D, null, 1); }
   function readsOff() { const style = PK.Settings ? PK.Settings.get('coachStyle') : 'auto'; return style === 'fundamentals' || (style !== 'exploit' && stage() < 5); }
   function importJSON(txt) { let raw; try { raw = JSON.parse(txt); } catch (e) { raw = null; } const o = raw && clean(raw, 0); if (!o || o.v !== 1) throw new Error('That file isn\'t a Poker Coach backup. Choose one made with Export backup.'); D = Object.assign(fresh(), o); save(true); emit('reset'); }
-  function reset() { D = fresh(); ensureDaily(); save(true); emit('reset'); }
+  function reset() { D = fresh(); save(true); emit('reset'); }
 
   PK.Progress = { load, save, on, get data() { return D; }, level, stage, learned, lessonRead, addXP, touchStreak, streakAlive, ensureDaily, bumpGoal, unlock,
     termKnown, introduce, dueTerms, review, wordStats, recordDecision, recordHand, recordCheck, weakChecks, recordDrill, lessonDone,
