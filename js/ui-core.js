@@ -473,12 +473,26 @@
     return `<figure class="rbfig">${s}${key ? `<figcaption>${key}</figcaption>` : ''}</figure>`;
   }
   // the "follow the logic" steps behind a number, with a picture where one helps
+  // small pictures for the at-the-table estimate: the cards that help you, their likely hands sorted, and your chance against the price
+  function estViz(st) {
+    const d = st.d || {}, P100 = x => Math.round(x * 100);
+    if (st.viz === 'outs' && d.groups) return `<figure class="lzfig"><div class="lz-outs">${Object.entries(d.groups).map(([k, cs]) => `<div><span class="lz-k">${esc((PK.Coach.OUT_LABEL || {})[k] || k)}</span><span class="lz-cards">${cs.map(miniCard).join('')}</span></div>`).join('')}</div></figure>`;
+    if (st.viz === 'split' && d.k) {
+      const [A, D, B] = d.k, seg = (n, cls) => n ? `<i class="${cls}" style="flex:${n}">${n}</i>` : '';
+      return `<figure class="lzfig"><div class="lz-bar">${seg(A, 'bad')}${seg(D, 'mid')}${seg(B, 'good')}</div><figcaption>${A ? '<span class="sw bad"></span> beat you ' : ''}${D ? '<span class="sw mid"></span> worse, but drawing ' : ''}${B ? '<span class="sw good"></span> you beat' : ''} <span class="faint">(out of 10 hands they'd play this way)</span></figcaption></figure>`;
+    }
+    if (st.viz === 'compare' && d.est != null) {
+      const ok = d.need == null || d.est >= d.need;
+      return `<figure class="lzfig"><div class="eqbar lz-cmp"><div class="fill${ok ? '' : ' short'}" style="width:${P100(d.est)}%"></div>${d.sim != null && Math.abs(d.sim - d.est) >= 0.02 ? `<div class="sim" style="left:${P100(d.sim)}%" title="simulation"></div>` : ''}${d.need != null ? `<div class="need" style="left:${P100(d.need)}%"><span>need ${P100(d.need)}%</span></div>` : ''}</div><figcaption><span class="sw ${ok ? 'good' : 'bad'}"></span> your estimate ${P100(d.est)}%${d.sim != null && Math.abs(d.sim - d.est) >= 0.02 ? ` &nbsp; <span class="sw tick"></span> simulation ${P100(d.sim)}%` : ''}</figcaption></figure>`;
+    }
+    return '';
+  }
   function ladderHTML(L, opts = {}) {
     if (!L || !L.steps || !L.steps.length) return '';
     const viz = st => st.viz === 'seats' && L.pos && L.n ? seatMap(L.n, L.pos)
       : st.viz === 'rank' && L.p != null ? rangeBar(L.p, null, { noLine: true })
-      : st.viz === 'line' && L.p != null ? rangeBar(L.p, L.thr, { seats: L.seatsLine ? L.n : 0, you: L.pos }) : '';
-    return `<details class="logic"${opts.open ? ' open' : ''}><summary>${esc(L.title || 'Why? Follow the logic')}</summary><ol>${L.steps.map(st => `<li><div class="lq">${esc(st.q)}</div><div class="la">${md(st.a)}</div>${viz(st)}</li>`).join('')}</ol></details>`;
+      : st.viz === 'line' && L.p != null ? rangeBar(L.p, L.thr, { seats: L.seatsLine ? L.n : 0, you: L.pos }) : estViz(st);
+    return `<details class="logic${L.post ? ' est' : ''}"${opts.open || L.open ? ' open' : ''}><summary>${esc(L.title || 'Why? Follow the logic')}</summary><ol>${L.steps.map(st => `<li><div class="lq">${esc(st.q)}</div><div class="la">${md(st.a)}</div>${viz(st)}</li>`).join('')}</ol></details>`;
   }
 
   PK.UI = { $, $$, esc, el, sleep, pct, fmt, GL, cardHTML, miniCard, minis, md, avatar, icon, mascot, ring, showTerm, closePop, toast, xpToast,

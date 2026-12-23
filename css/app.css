@@ -1109,3 +1109,23 @@ input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 
 .hg-sw.off { background: var(--card-2); box-shadow: inset 0 0 0 1px var(--line); }
 .sr-hands { max-width: 340px; margin: 14px auto 0; }
 .sr-hands .sr-grid { max-width: none; }
+
+/* coach: the at-the-table estimate pictures (cards that help, their hands sorted, your chance against the price) */
+.logic.est ol { gap: 14px; }
+.lzfig { margin: 8px 0 2px; }
+.lzfig figcaption { font-size: 11.5px; color: var(--ink-3); margin-top: 4px; line-height: 1.6; }
+.lzfig .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: -1px; margin-right: 2px; }
+.lzfig .sw.good, .lz-bar i.good { background: var(--great); }
+.lzfig .sw.bad, .lz-bar i.bad { background: var(--blunder); }
+.lzfig .sw.mid, .lz-bar i.mid { background: var(--gold); }
+.lzfig .sw.tick { width: 3px; background: var(--ink-2); }
+.lz-bar { display: flex; gap: 2px; height: 18px; border-radius: 6px; overflow: hidden; max-width: 340px; }
+.lz-bar i { display: grid; place-items: center; font: 650 11px var(--mono); font-style: normal; color: #fff; min-width: 14px; }
+.lz-outs { display: grid; gap: 4px; }
+.lz-outs > div { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lz-k { font-size: 11.5px; color: var(--ink-3); min-width: 96px; }
+.lz-cards { display: flex; flex-wrap: wrap; gap: 3px; }
+.lz-cmp { max-width: 340px; margin: 6px 0 20px; }
+.lz-cmp .fill.short { background: linear-gradient(90deg, color-mix(in srgb, var(--blunder) 45%, var(--card)), var(--blunder)); }
+.lz-cmp .fill { background: linear-gradient(90deg, color-mix(in srgb, var(--great) 45%, var(--card)), var(--great)); }
+.lz-cmp .sim { position: absolute; top: -3px; bottom: -3px; width: 3px; border-radius: 2px; background: var(--ink-2); }

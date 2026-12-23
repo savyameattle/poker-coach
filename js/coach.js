@@ -152,6 +152,11 @@
       opps: field.opps.map(o => ({ seat: o.seat, line: o.line, name: g.players[o.seat].name, rangePct: o.range ? EQ.rangeSize(o.range) : 1 }))
     };
     a.nSeats = h.order.length;
+    if (nOpp > 1 && nOpp <= 4 && board.length >= 3) {
+      const ord = field.opps.slice().sort((x, y) => (y.seat === aggressorSeat) - (x.seat === aggressorSeat));
+      a.vsEach = ord.map(o => { const r = EQ.simulate(hole, board, [o], { iters: 1600, maxMs: 30, breakdown: true }); return { seat: o.seat, name: first(g.players[o.seat].name), eq: r.equity, groups: r.groups }; });
+    }
+    Object.defineProperty(a, 'rangeOf', { value: s => { const o = field.opps.find(x => x.seat === s); return o ? o.range : null; }, enumerable: false });
     a.oppWord = nOpp > 1 ? 'they' : (a.opps[0] ? first(a.opps[0].name) : 'they');
     a.strength = board.length ? strengthWord(info, eq, board.length === 5) : preWord(EQ.percentile(C.handClass(hole[0], hole[1])));
     if (board.length === 0) recPre(g, h, a); else recPost(g, h, a);
@@ -228,6 +233,7 @@
       // the read changed the play: drop the reasons for the old play so nothing contradicts the new one
       a.why = a.why.filter(w => w.tag !== 'verdict' && w.tag !== 'size' && w.tag !== 'balanced' && w.tag !== 'trap');
       if (line) a.why.push({ s: 1, tag: 'exploit', html: line });
+      if (line && a.ladder && a.ladder.post) { const L2 = a.ladder.steps; L2[L2.length - 1] = { q: 'So what do you do?', a: line }; }
       a.headline = headlineFor(a.rec, a);
     }
   }
@@ -380,15 +386,30 @@
       const ag = (a.opps || []).find(o => o.seat === aggr);
       const agGroup = ag && ag.rangePct < 0.999 ? ` (about the ${top(ag.rangePct)} of hands)` : '';
       why.push({ s: 1, tag: 'act', html: `${what}. Calling ${a.toCall >= L.stack ? `puts all your chips in (${chips(a.toCall)})` : `costs ${chips(a.toCall)} (${pct(a.toCall / Math.max(1, L.stack))} of your stack)`}; to break even you must win <b>${needW(a.required)}</b> (${pct(a.required)}).` });
-      why.push({ s: 1, tag: 'verdict', html: `Against the hands people ${facingAllIn ? 'go all in' : 'raise like this'} with${agGroup}, ${a.clsName} wins ${friendly(a.eq)} (${pct(a.eq)}): ${ok ? 'enough: <b>call</b>.' : `not enough: <b>fold</b>${p <= 0.3 ? `, even though it's ${preWord(p)} in general` : ''}.`}` });
+      const verb = facingAllIn ? 'go all in' : 'raise this big';
+      let pe = preEstimate(a, a.rangeOf(aggr), ag ? ag.rangePct : 0.15, verb);
+      if (pe && a.nOpp > 1) {
+        const others = (a.opps || []).filter(o => o.seat !== aggr).map(o => ({ o, e: preEstimate(a, a.rangeOf(o.seat), o.rangePct, 'call') }));
+        if (others.every(x => x.e)) {
+          const v = others.reduce((p, x) => p * x.e.v, pe.v);
+          pe = { kind: 'multi', v, short: 'the matchup numbers against each player, multiplied', steps: [pe.steps[0],
+            { q: 'Do the same for the others', a: others.map(x => `${first(x.o.name)} is in too, with about the ${top(x.o.rangePct)} of hands: you win about <b>${pct(x.e.v)}</b> against those.`).join(' ') },
+            { q: 'Put it together: you have to beat all of them', a: `${MULTI_RULE} ${[pe.v].concat(others.map(x => x.e.v)).map(pct).join(' × ')} ≈ <b>${pct(v)}</b>.` }] };
+        } else pe = null;
+      }
+      const same = pe ? (pe.v >= a.required) === ok : true;
+      a.est = pe ? pe.v : null; a.estShort = pe ? pe.short : '';
+      why.push({ s: 1, tag: 'verdict', html: pe
+        ? `By the matchup numbers, ${a.clsName} wins about <b>${pct(pe.v)}</b> against the hands people ${verb} with${agGroup}; the simulation says ${pct(a.eq)}. ${same ? (ok ? 'Enough: <b>call</b>.' : `Not enough: <b>fold</b>${p <= 0.3 ? `, even though it's ${preWord(p)} in general` : ''}.`) : `The two land on opposite sides of the ${pct(a.required)} you need, so it's close; the coach goes with the simulation: <b>${ok ? 'call' : 'fold'}</b>.`}`
+        : `Against the hands people ${verb} with${agGroup}, ${a.clsName} wins ${friendly(a.eq)} (${pct(a.eq)}): ${ok ? 'enough: <b>call</b>.' : `not enough: <b>fold</b>${p <= 0.3 ? `, even though it's ${preWord(p)} in general` : ''}.`}` });
       math.push(`To break even: ${chips(a.toCall)} ÷ (${chips(a.pot)} + ${chips(a.toCall)}) = ${pct(a.required)} needed`, `You win ≈ ${pct(a.eq)} against their likely hands`, ok ? '→ more than you need: call' : '→ less than you need: fold');
       how.push(...potOddsHow(a.toCall, a.pot, a.required), equityHow(a.eq, aggrName, true, agGroup));
-      a.spotLine = `${facingAllIn ? `${aggrName} is all in` : `${aggrName} raised big`}: you must win ${pct(a.required)} to break even, you'd win ${pct(a.eq)} → ${ok ? 'call' : 'fold'}`;
-      a.ladder = { title: 'Why? Follow the logic', steps: [
-        { q: 'Why is this only about the cost of calling?', a: `With no more betting to come, you either pay ${chips(a.toCall)} to see all five cards or you fold. The only question: do you win often enough to pay for it?` },
-        { q: `Why ${pct(a.required)}?`, a: potOddsHow(a.toCall, a.pot, a.required).join(' ') },
-        { q: `Where does "you win ${pct(a.eq)}" come from?`, a: equityHow(a.eq, aggrName, true, agGroup) },
-        { q: 'So call or fold?', a: ok ? `${pct(a.eq)} beats the ${pct(a.required)} you need: <b>call</b>. You'll lose some of these, but over many you end up with more chips.` : `${pct(a.eq)} is below the ${pct(a.required)} you need: <b>fold</b>. Calling loses chips over time, even when it sometimes wins.` }] };
+      a.spotLine = `${facingAllIn ? `${aggrName} is all in` : `${aggrName} raised big`}: you must win ${pct(a.required)} to break even; ${pe ? `the matchups say about ${pct(pe.v)} (simulation ${pct(a.eq)})` : `you'd win ${pct(a.eq)}`} → ${ok ? 'call' : 'fold'}`;
+      const num = pe && same ? `About ${pct(pe.v)}` : pct(a.eq);
+      a.ladder = { title: 'Work it out like you would at the table', post: true, open: true, steps: [
+        { q: 'What does the call cost?', a: `With no more betting to come, you either pay ${chips(a.toCall)} to see all five cards or you fold. ${potOddsHow(a.toCall, a.pot, a.required).join(' ')}` },
+        ...(pe ? [...pe.steps, ...(Math.abs(pe.v - a.eq) <= 0.05 ? [] : [checkStep(a, pe, a.eq)])] : [{ q: `Where does "you win ${pct(a.eq)}" come from?`, a: equityHow(a.eq, aggrName, true, agGroup) }]),
+        Object.assign({ q: 'So call or fold?', a: ok ? `${num} beats the ${pct(a.required)} you need: <b>call</b>. You'll lose some of these, but over many you end up with more chips.` : `${num} is below the ${pct(a.required)} you need: <b>fold</b>. Calling loses chips over time, even when it sometimes wins.` }, compareViz(pe ? pe.v : a.eq, a.eq, a.required))] };
     } else if (raises === 0) {
       a.spot = limpers ? 'vs-limp' : 'open'; a.skill = 'preflop-open';
       const thr = limpers ? rfi * 0.8 : rfi;
@@ -508,6 +529,173 @@
     a.headline = headlineFor(rec, a);
   }
 
+  // ---------- the estimate you can make at the table ----------
+  // After the flop, and for all-ins before it, the coach first works the spot out the way you could in your head:
+  // the price from the bet size, then your chance from your outs or from sorting the hands they likely hold.
+  // The simulation comes last, as a check on the estimate, never as the reason.
+  const OUT_WORDS = { 'Straight flush': 'a straight flush', 'Full house or better': 'a full house or better', 'Flush': 'a flush', 'Weak flush': 'a flush that a higher flush could beat', 'Straight': 'a straight', 'Set': 'three of a kind', 'Trips': 'three of a kind', 'Two pair': 'two pair', 'Overcard to top pair': 'a pair higher than every board card' };
+  const OUT_LABEL = { 'Straight flush': 'Straight flush', 'Full house or better': 'Full house', 'Flush': 'Flush', 'Weak flush': 'Flush (a higher one could beat it)', 'Straight': 'Straight', 'Set': 'Three of a kind', 'Trips': 'Three of a kind', 'Two pair': 'Two pair', 'Overcard to top pair': 'Higher pair' };
+  const capF = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+  // the bet sizes worth knowing by heart, and the share of the time a call must win against each
+  const LANDMARKS = [[1 / 3, 20, 'a third of the pot', 'a bet of a third of the pot'], [0.5, 25, 'half the pot', 'a half-pot bet'], [2 / 3, 29, 'two-thirds of the pot', 'a bet of two-thirds of the pot'], [0.75, 30, 'three-quarters of the pot', 'a bet of three-quarters of the pot'], [1, 33, 'the size of the pot', 'a bet the size of the pot'], [2, 40, 'twice the pot', 'a bet of twice the pot']];
+  function priceStep(a) {
+    const f = a.toCall / Math.max(1, a.pot - a.toCall);
+    const lm = a.spot === 'facing-bet' ? LANDMARKS.find(([x]) => Math.abs(f - x) <= x * 0.12) : null;
+    const exact = `${chips(a.toCall)} ÷ (${chips(a.pot)} + ${chips(a.toCall)}) = ${pct(a.required)}`;
+    return { q: 'What does the call cost?',
+      a: lm
+        ? `The bet is about ${lm[2]}. Learn the common sizes by heart: against ${lm[3]}, a call must win about <b>${lm[1]}%</b> of the time to break even. (Exactly: ${exact}.)`
+        : `You put in ${chips(a.toCall)}. If you win, you take the ${chips(a.pot)} already in the middle and get your ${chips(a.toCall)} back, so your call is a share of the final pot: ${exact}. A call must win about <b>${pct(a.required)}</b> of the time to break even.` };
+  }
+  // what their betting says about their hand, in rules of thumb you can carry to any table
+  function readAction(a, h) {
+    const opp = a.oppWord, they = opp === 'they', s = h.street;
+    const now = h.actions.filter(x => x.street === s && x.seat !== a.seat);
+    const earlier = h.actions.some(x => x.street !== 'preflop' && x.street !== s && x.seat !== a.seat && (x.type === 'bet' || x.type === 'raise'));
+    if (a.toCall > 0) {
+      if (h.raisesThisStreet >= 2) return `${capF(opp)} raised. A raise after the flop is one of the strongest things a player does: it's mostly hands that beat one pair, plus a few bluffs.`;
+      const f = a.toCall / Math.max(1, a.pot - a.toCall);
+      if (s === 'river') return f >= 0.66 ? 'A big bet on the river comes mostly from hands that are already strong, plus some bluffs: no cards are left to draw to.' : 'A small bet on the river often comes from a medium hand hoping a worse one pays it off.';
+      return f >= 0.9 ? 'A big bet leans toward strong hands and big draws.' : f >= 0.45 ? `A medium bet usually means a decent hand or a draw, and sometimes a bluff${earlier ? `; ${they ? 'they' : opp} bet earlier too, which leans a little stronger` : ''}.` : 'A small bet comes from a wide mix: good hands, draws and bluffs.';
+    }
+    if (now.some(x => x.type === 'check')) return `${capF(opp)} checked. Most players bet their strong hands, so a check takes many of those away.`;
+    return `Nobody has bet yet this round, so ${they ? 'their' : opp + "'s"} hands are still everything ${they ? 'they' : opp} played this far.`;
+  }
+  // estimate from outs: count the cards that help, then ×2 or ×4
+  function outsChance(o, mult) { let v = o.count * mult; if (mult === 4 && o.count > 8) v -= o.count - 8; return Math.max(1, Math.min(95, v)); }
+  function outsEst(a, o, mult, dirty, vsAhead) {
+    const v = outsChance(o, mult);
+    const word = taught('outs') ? 'outs' : 'helping cards';
+    const groups = listWords(Object.entries(o.groups).map(([k, c]) => `${c.length} give${c.length === 1 ? 's' : ''} ${OUT_WORDS[k] || lower(k)}`));
+    const rule = mult === 4 ? `Two cards are still to come, so multiply by 4: ${o.count} × 4${o.count > 8 ? ` − ${o.count - 8} (with more than 8, ×4 counts too high)` : ''} ≈ <b>${v}%</b>.`
+      : a.street === 'turn' ? `One card is left, so multiply by 2: ${o.count} × 2 ≈ <b>${v}%</b>.`
+      : `Two cards are still to come, but if the turn misses, expect another bet, so this call only pays for one card. Multiply by 2: ${o.count} × 2 ≈ <b>${v}%</b>.`;
+    return { kind: 'outs', v: v / 100, short: `${o.count} ${word} × ${mult}`,
+      steps: [{ q: vsAhead ? `Against the hands that beat you: count your ${word}` : `How often do you win? Count your ${word}`, viz: 'outs', d: { groups: o.groups },
+        a: `${o.count} of the cards you can't see would likely make you the best hand (${groups}). Each one is worth about 2% for every card still to come. ${rule}${dirty ? ' Some of these cards also help them (a bigger flush, or a full house on a paired board), so shade your number down a little.' : ''}${!vsAhead && a.info.cat === 1 ? ' Your pair can also win without help now and then, so the true chance is a bit higher.' : ''}` }] };
+  }
+  // sorting one opponent's likely hands: in tens, adding up to 10, plus your chance against them
+  function sortOf(a, g, pass) {
+    if (!g) return null;
+    const tot = g.ahead.n + g.draw.n + g.behind.n; if (tot < 250) return null;
+    const river = a.street === 'river', flop = a.street === 'flop';
+    const A = g.ahead.n / tot, D = g.draw.n / tot, B = g.behind.n / tot;
+    const k = [A, D, B].map(x => Math.round(x * 10)); { const diff = 10 - k[0] - k[1] - k[2]; const i = [A, D, B].indexOf(Math.max(A, D, B)); k[i] += diff; }
+    const keep = river ? 1 : flop ? 0.85 : 0.92;                                     // worse hands that stay worse
+    const p = pass != null ? pass : river ? 0 : flop ? 0.12 : 0.06;                  // your chance against hands that beat you
+    const v = Math.max(0.05, Math.min(0.95, Math.round((B * keep + D * (flop ? 0.65 : 0.8) + A * p) * 20) / 20));
+    let topCat = -1, topN = 0; for (const c in g.ahead.cats) if (g.ahead.cats[c] > topN) { topN = g.ahead.cats[c]; topCat = +c; }
+    const myCat = a.info.cat;
+    const what = topCat < 0 ? '' : topCat === myCat ? (myCat === 0 ? ', mostly higher cards than yours' : myCat === 1 ? ', mostly a bigger pair or the same pair with a higher side card' : `, mostly ${CAT_PHRASE[topCat]} with higher cards`) : `, mostly ${CAT_PHRASE[topCat]}`;
+    const rows = [];
+    if (k[0]) rows.push(`<li><b>${k[0]} in 10</b> beat you already${what}.</li>`);
+    if (k[1]) rows.push(`<li><b>${k[1]} in 10</b> are worse but one card from a flush or straight.</li>`);
+    if (k[2]) rows.push(`<li><b>${k[2]} in 10</b> are worse${river ? '' : flop ? ' (a few will still catch up with two cards to come)' : ''}.</li>`);
+    return { k, v, rows: `<ul class="eqsplit">${rows.join('')}</ul>`, catchUp: !!(k[1] || (!river && k[2])) };
+  }
+  // estimate from sorting their likely hands into ones you beat and ones that beat you (one opponent)
+  function splitEst(a, h, oe) {
+    if (a.nOpp !== 1) return null;
+    const c = sortOf(a, a.split, oe ? oe.v : null); if (!c) return null;
+    const { k, v: ev } = c, river = a.street === 'river', they = a.oppWord === 'they';
+    const adj = [c.catchUp ? 'take off a little for the worse hands that will catch up' : '', k[0] && !river && !oe ? 'add a little for the times a later card passes the hands that beat you' : ''].filter(Boolean);
+    const sortStep = { q: `What does ${they ? 'their' : a.oppWord + "'s"} play say about their hand?`, viz: 'split', d: { k },
+      a: `${readAction(a, h)} Picture the hands ${they ? 'they' : a.oppWord} would play this way, and sort them into ones that beat you and ones you beat:${c.rows}` };
+    if (oe) return { kind: 'split', v: ev, short: `the hands you beat, plus your ${taught('outs') ? 'outs' : 'helping cards'} against the rest`,
+      steps: [sortStep, ...oe.steps, { q: 'Put it together', a: `You win most of the ${k[1] + k[2]} in 10 you already beat${c.catchUp ? ' (a few catch up)' : ''}, and about ${pct(oe.v)} of the ${k[0]} in 10 that beat you. Together: about <b>${pct(ev)}</b>.` }] };
+    return { kind: 'split', v: ev, short: 'sorting their likely hands',
+      steps: [sortStep,
+        { q: 'So how often do you win?', a: `Start from the hands you beat (${k[2]} in 10)${adj.length ? `, then ${listWords(adj)}` : ''}: about <b>${pct(ev)}</b>. A rough sort is enough; you only need to know which side of the line you're on.` }] };
+  }
+  // what one player did this round, in a few words
+  function didWhat(h, seat, name) {
+    const acts = h.actions.filter(x => x.street === h.street && x.seat === seat), last = acts[acts.length - 1];
+    if (!last) return `${name} hasn't acted yet this round`;
+    return ({ bet: `${name} bet`, raise: `${name} raised`, call: `${name} called`, check: `${name} checked`, allin: `${name} went all in` })[last.type] || `${name} acted`;
+  }
+  // several players: beat each one, so estimate each and multiply
+  const MULTI_RULE = 'To win the pot your hand has to beat every player still in, so multiply your chances against each.';
+  function multiEst(a, h, oe) {
+    const each = (a.vsEach || []).map(x => { const c = sortOf(a, x.groups, oe ? oe.v : null); return c ? Object.assign({ name: x.name, seat: x.seat }, c) : null; });
+    if (each.length < 2 || each.some(x => !x)) return null;
+    const main = each[0], rest = each.slice(1);
+    const prod = each.reduce((p, x) => p * x.v, 1), ev = Math.max(0.03, Math.round(prod * 100) / 100);
+    const steps = [];
+    if (oe) steps.push(...oe.steps);
+    steps.push({ q: `Start with ${main.name}: what does their play say?`, viz: 'split', d: { k: main.k },
+      a: `${didWhat(h, main.seat, main.name)}. ${a.aggressorSeat === main.seat ? readAction(a, h).replace(/^They /, `${main.name} `) + ' ' : ''}Sort the hands ${main.name} ${h.actions.some(x => x.street === h.street && x.seat === main.seat) ? 'would play this way' : 'likely holds'}:${main.rows}So you beat ${main.name} about <b>${pct(main.v)}</b> of the time${oe ? ', counting your outs against their better hands' : ''}.` });
+    steps.push({ q: 'Do the same for the others', a: rest.map(x => `${didWhat(h, x.seat, x.name)}: you beat about <b>${pct(x.v)}</b> of their likely hands.`).join(' ') });
+    steps.push({ q: 'Put it together: you have to beat all of them', a: `${MULTI_RULE} ${each.map(x => pct(x.v)).join(' × ')} ≈ <b>${pct(ev)}</b>. That's why a hand that's fine against one player gets weak against several.` });
+    return { kind: 'multi', v: ev, short: `your chance against each player, multiplied`, steps };
+  }
+  // before the flop: the matchup numbers worth knowing by heart, weighed over the hands they go all in with
+  function matchup(h1, h2, v1, v2) {
+    const hp = h1 === h2, vp = v1 === v2;
+    if (hp && vp) return h1 > v1 ? ['a smaller pair', 0.81] : h1 < v1 ? ['a bigger pair', 0.19] : ['the same pair', 0.5];
+    if (hp) { const over = (v1 > h1) + (v2 > h1); return over === 2 ? ['two cards higher than your pair', 0.55] : over === 1 ? ['one card higher than your pair', 0.7] : ['two cards lower than your pair', 0.85]; }
+    if (vp) { const over = (h1 > v1) + (h2 > v1); return over === 2 ? ['a pair lower than both your cards', 0.45] : over === 1 ? ['a pair between your two cards', 0.3] : ['a pair higher than both your cards', 0.15]; }
+    if (h1 === v1 && h2 === v2) return ['the same two cards', 0.5];
+    if (h1 === v1 || h1 === v2 || h2 === v1 || h2 === v2) {
+      const mine = h1 === v1 || h1 === v2 ? h2 : h1, theirs = v1 === h1 || v1 === h2 ? v2 : v1;
+      return mine > theirs ? ['one of your cards with a smaller second card', 0.73] : ['one of your cards with a bigger second card', 0.27];
+    }
+    if (h2 > v1) return ['two cards lower than both of yours', 0.63];
+    if (v2 > h1) return ['two cards higher than both of yours', 0.37];
+    return h1 > v1 ? ['a mix, with your top card the highest', 0.57] : ['a mix, with their top card the highest', 0.43];
+  }
+  function preEstimate(a, range, rangePct, verb) {
+    if (!range || !range.combos || !range.total) return null;
+    const hr = a.hole.map(C.rankOf).sort((x, y) => y - x), mine = new Set(a.hole);
+    const bins = {}; let tot = 0;
+    for (const e of range.combos) {
+      if (mine.has(e.a) || mine.has(e.b)) continue;
+      const vr = [C.rankOf(e.a), C.rankOf(e.b)].sort((x, y) => y - x);
+      const [lab, w] = matchup(hr[0], hr[1], vr[0], vr[1]);
+      (bins[lab] = bins[lab] || { w: 0, p: w }).w += e.w; tot += e.w;
+    }
+    if (!tot) return null;
+    const list = Object.entries(bins).map(([lab, b]) => ({ lab, share: b.w / tot, p: b.p })).sort((x, y) => y.share - x.share);
+    const v = list.reduce((s, x) => s + x.share * x.p, 0);
+    const shown = list.filter(x => x.share >= 0.06).slice(0, 4);
+    const rows = shown.map(x => `<li><b>${Math.max(1, Math.round(x.share * 10))} in 10</b> hold ${x.lab}: you win about ${pct(x.p)}.</li>`).join('');
+    return { kind: 'matchups', v, short: 'the matchup numbers',
+      steps: [{ q: 'How often do you win? Use the matchup numbers', a: `People ${verb} with about the ${top(rangePct)} of hands: mostly pairs and high cards. Against ${a.clsName}, those hands split up like this:<ul class="eqsplit">${rows}</ul>Weigh them together: about <b>${pct(v)}</b>. The numbers worth knowing by heart: a bigger pair beats a smaller one about 4 times in 5; a pair against two higher cards is close to even (55%); one shared card with a smaller second card leaves you about 1 in 4.` }] };
+  }
+  // the check step: the simulation, and why your estimate came out higher or lower
+  function checkStep(a, est, sim) {
+    const d = est.v - sim, they = a.oppWord === 'they';
+    const off = Math.abs(d) <= 0.05 ? 'close enough to decide on, which is all you need at a real table.'
+      : d > 0 ? (est.kind === 'outs' ? 'a bit high: some of the cards that help you also help them, or they already have a better hand when your card comes.' : est.kind === 'split' ? 'a bit high: some hands you beat now still catch up.' : est.kind === 'multi' ? 'a bit high: with several players, one of them often catches up even when the others don\'t.' : 'a bit high: suits and straights shift these matchups a few points.')
+      : (est.kind === 'outs' ? 'a bit low: your hand also wins sometimes without help.' : est.kind === 'split' ? 'a bit low: some hands that beat you now get passed by a later card.' : est.kind === 'multi' ? 'a bit low: when you beat one player you often beat the others too, so multiplying counts a little short.' : 'a bit low: suits and straights shift these matchups a few points.');
+    return { q: 'Check it: what does the simulation say?', a: `The coach deals out the rest of the cards a few thousand times against the hands ${they ? 'they' : a.oppWord} likely ${they ? 'hold' : 'holds'}, and you win <b>${pct(sim)}</b>. Your estimate was ${pct(est.v)}: ${off}` };
+  }
+  function compareViz(est, sim, need) { return { viz: 'compare', d: { est, sim, need } }; }
+  // the whole walk-through after the flop: price, estimate, check, decision
+  function postLadder(a, x) {
+    const steps = [];
+    if (x.facing) steps.push(priceStep(a));
+    const agree = x.est && Math.abs(x.est.v - x.sim) <= 0.05;
+    if (x.est) steps.push(...x.est.steps, ...(agree ? [] : [checkStep(a, x.est, x.sim)]));
+    else steps.push({ q: 'How often do you win?', a: `${a.nOpp > 1 ? `With ${a.nOpp} players still in, sorting their hands one by one is hard, so judge the hand itself. Each extra player is one more chance that someone holds something better. ` : ''}Your ${a.info.name.toLowerCase()} is <b>${a.strength}</b> here. The simulation puts your chance at about <b>${pct(x.sim)}</b>.` });
+    const need = a.required, r = x.rec.type, estV = x.est ? x.est.v : null;
+    const num = estV != null && x.sameSide ? `About ${pct(estV)}` : capF(pct(x.sim));
+    let v;
+    if (x.facing) {
+      if (r === 'raise') v = `You win most of the time (${pct(x.sim)}), far more than the ${pct(need)} you need: <b>raise</b>, so more chips go in while you're ahead.`;
+      else if (r === 'call' && x.implied && x.sim < need) v = `Your chance is a little short of the ${pct(need)} you need. But ${chips(x.behind)} chips are still in the stacks, and when your card comes you can win some of them later. That makes up the gap: <b>call</b>.`;
+      else if (r === 'call') v = `${num} is more than the ${pct(need)} you need: <b>call</b>.`;
+      else v = `${num} is less than the ${pct(need)} you need: <b>fold</b>.`;
+      if (estV != null && !x.sameSide) v += ` Your estimate (${pct(estV)}) and the simulation (${pct(x.sim)}) land on opposite sides of the line, so this one is close, and close calls cost little either way.`;
+    } else {
+      const reason = a.betWhy || a.checkWhy || '';
+      v = `${r === 'bet' ? '<b>Bet</b>' : '<b>Check</b>'}${reason ? `: ${reason}` : ''}.`;
+    }
+    if (agree) v += ` <span class="faint">The simulation agrees: ${pct(x.sim)}.</span>`;
+    steps.push(Object.assign({ q: x.facing ? 'So call or fold?' : 'So bet or check?', a: v }, compareViz(estV != null ? estV : x.sim, x.sim, x.facing ? need : null)));
+    // open by default when there's a real decision; a weak hand checking stays one tap away
+    return { title: 'Work it out like you would at the table', steps, post: true, open: x.facing || a.handBucket !== 'weak' };
+  }
+
   // ---------- postflop ----------
   function recPost(g, h, a) {
     const L = a.L, st = stageNow();
@@ -528,7 +716,7 @@
     const looksBig = info.made >= 4 && !strong;
     const bucketWhat = { strong: 'likely the best hand right now', medium: 'often the best if few chips go in, but if a lot go in, someone usually holds a better hand', draw: 'not much yet, but several cards still to come would give you a strong hand', weak: river ? 'it rarely beats what they hold' : 'it rarely ends up the best hand once all the cards are out' }[a.handBucket];
     why.push({ s: 1, html: `Your hand: <b>${info.name.toLowerCase()}</b>${info.detail && info.detail !== info.name && info.cat > 0 ? `: ${info.detail.toLowerCase()}` : ''}. Here that's <b>${a.strength}</b>: ${bucketWhat}${looksBig ? `: it sounds big, but on this board${a.nOpp > 1 ? ` against ${a.nOpp} players` : ''} enough hands beat it` : ''}.` });
-    const eqLine = `Against the hands ${opp} likely ${a.nOpp > 1 ? 'have' : 'has'}, you win <b>${friendly(eq)}</b> (${pct(eq)}${river ? '' : ' by the end of the hand'}).`;
+    let eqLine = `Against the hands ${opp} likely ${a.nOpp > 1 ? 'have' : 'has'}, you win <b>${friendly(eq)}</b> (${pct(eq)}${river ? '' : ' by the end of the hand'}).`;
     // chips still behind after calling: what you can win later when your card comes (nothing if either player is all in)
     const behind = Math.max(0, a.eff - (L.myBet || 0) - a.toCall);
     const anyDraw = info.drawLevel >= 1 && info.made <= 1 && !river;
@@ -540,6 +728,17 @@
     const shortBy = eqUse > 0 ? Math.max(0, a.toCall / eqUse - (a.pot + a.toCall)) : Infinity;
     const implied = anyDraw && behind > 0 && shortBy <= behind * (dirty ? 0.1 : 0.2);
     a.impliedOk = implied; a.eqUse = eqUse;
+    // the estimate you could make at the table: outs for a draw, otherwise a sort of their likely hands
+    a.spot = facing ? (h.raisesThisStreet >= 2 ? 'facing-raise' : 'facing-bet') : (wasPFR && h.street === 'flop' ? 'cbet' : 'checked-to');
+    const mult = (h.street === 'turn' || turnOnly) ? 2 : 4;
+    const drawEst = anyDraw && o0 && o0.count && info.made <= 1;
+    const oeIn = drawEst ? outsEst(a, o0, mult, dirty, true) : null;
+    const est = (a.nOpp > 1 ? multiEst(a, h, oeIn) : splitEst(a, h, oeIn)) || (drawEst ? outsEst(a, o0, mult, dirty) : null);
+    const sim = facing ? eqUse : eq;
+    const sameSide = est && facing ? (est.v >= a.required) === (eqUse >= a.required) : true;
+    a.est = est ? est.v : null; a.estShort = est ? est.short : '';
+    if (est) eqLine = `Your estimate: you win about <b>${pct(est.v)}</b> (${est.short}). The coach's simulation says ${pct(sim)}.`;
+    const numTxt = x => est && sameSide ? `About ${pct(est.v)}` : pct(x);
     if (facing) {
       a.spot = h.raisesThisStreet >= 2 ? 'facing-raise' : 'facing-bet';
       a.skill = strong ? 'value' : draw ? 'draws' : medium ? 'bluff-catch' : 'discipline';
@@ -552,7 +751,7 @@
         why.push({ s: 1, tag: 'verdict', html: `You win 3 times in 4 or more: <b>raise</b> so more chips go in while you're the favorite.` });
       } else if (ok) {
         rec = { type: 'call' };
-        why.push({ s: 1, tag: 'verdict', html: `${pct(eqUse)} beats the ${pct(need)} you need: <b>call</b>.${turnOnly ? '' : ` Make this call many times and you'd gain about ${chipsN(ev)} each time, on average.`}` });
+        why.push({ s: 1, tag: 'verdict', html: `${numTxt(eqUse)} beats the ${pct(need)} you need: <b>call</b>.${turnOnly ? '' : ` Make this call many times and you'd gain about ${chipsN(ev)} each time, on average.`}` });
       } else if (implied) {
         rec = { type: 'call' };
         const short = Math.round(shortBy);
@@ -562,8 +761,9 @@
         const why2 = anyDraw && behind > 0 && shortBy < Infinity
           ? ` Hitting your card won't fix that: the pot is ${chipsN(Math.round(shortBy))} too small, and you'd rarely win that much more from the ${chips(behind)} chips left${dirty ? ', especially since some of your cards also help them' : ''}.`
           : anyDraw && behind === 0 ? ' No chips are left to win later, so only this pot counts.' : ` Make this call many times and you'd lose about ${chipsN(-ev)} each time, on average.`;
-        why.push({ s: 1, tag: 'verdict', html: `${pct(eqUse)} is less than the ${pct(need)} you need: <b>fold</b>.${why2}` });
+        why.push({ s: 1, tag: 'verdict', html: `${numTxt(eqUse)} is less than the ${pct(need)} you need: <b>fold</b>.${why2}` });
       }
+      if (est && !sameSide) why.push({ s: 1, tag: 'verdict', html: `Close call: your estimate (${pct(est.v)}) and the simulation (${pct(eqUse)}) land on opposite sides of the ${pct(need)} line. Close calls cost little either way.` });
       math.push(`Pot after you call: ${chips(a.pot)} + ${chips(a.toCall)} = ${chips(a.pot + a.toCall)}`);
       math.push(`Needed = ${chips(a.toCall)} ÷ ${chips(a.pot + a.toCall)} = ${pct(need)}`);
       how.push(...potOddsHow(a.toCall, a.pot, need));
@@ -610,12 +810,12 @@
       } else {
         rec = { type: 'check' };
         a.checkWhy = river ? 'your hand is weak and no cards are left, so a bet only gets called by better hands' : `your hand is weak${a.nOpp >= 2 ? ' and bluffing several players rarely works' : ''}, so check and see the next card without paying`;
-        why.push({ s: 1, tag: 'verdict', html: river ? `Your hand is weak (you win ${friendly(eq)}) and no cards are left: a bet only gets called by better hands. <b>Check</b>.` : `Not much yet (you win ${friendly(eq)}). <b>Check</b>: if nobody bets, you see the next card for free.${a.nOpp >= 2 ? ' Bluffing several players rarely works.' : ''}` });
+        why.push({ s: 1, tag: 'verdict', html: river ? `Your hand is weak (you win ${est ? 'about ' + pct(est.v) : friendly(eq)}) and no cards are left: a bet only gets called by better hands. <b>Check</b>.` : `Not much yet (you win ${est ? 'about ' + pct(est.v) : friendly(eq)}). <b>Check</b>: if nobody bets, you see the next card for free.${a.nOpp >= 2 ? ' Bluffing several players rarely works.' : ''}` });
       }
       how.push(equityHow(eq, a.nOpp > 1 ? 'they' : a.oppWord, false));
     }
     // outs: what you can hit, and which number to use for a call
-    if (a.outs && a.outs.count && (draw || info.made <= 2)) {
+    if (a.outs && a.outs.count && (draw || info.made <= 2) && !(est && est.kind === 'outs')) {
       const o = a.outs, flop = h.street === 'flop';
       const OUTW = { 'Straight flush': 'a straight flush', 'Full house or better': 'a full house or better', 'Flush': 'a flush', 'Weak flush': 'a flush that a higher flush could beat', 'Straight': 'a straight', 'Set': 'three of a kind', 'Trips': 'three of a kind', 'Two pair': 'two pair', 'Overcard to top pair': 'a pair higher than every board card' };
       const groups = Object.entries(o.groups).map(([k, v]) => `${v.length} give${v.length === 1 ? 's' : ''} ${OUTW[k] || lower(k)}`).join(', ');
@@ -629,8 +829,9 @@
     if (facing) how.push(equityHow(eq, a.nOpp > 1 ? 'they' : a.oppWord, false));
     if (a.tex) why.push({ s: 4, html: `Board: ${a.tex.label === 'wet' ? '[[wet-board|wet]]: many hands are one card from a flush or straight' : a.tex.label === 'dry' ? '[[dry-board|dry]]: few hands are close to a flush or straight' : 'in between: some hands are close to a flush or straight'}${a.tex.paired ? ', [[paired-board|paired]] (two cards of one rank)' : ''}${a.tex.suitTag === 'monotone' ? ', [[monotone|all one suit]]: a flush is already possible' : ''}.` });
     if (a.spr != null && a.spr < 3 && !river) why.push({ s: 4, html: `[[spr|Stack-to-pot ratio]] ${a.spr.toFixed(1)}: only about ${a.spr.toFixed(1)} pots' worth of chips are left to bet, so with a strong hand, plan to go all in.` });
-    { const sp = eqSplit(a, st); if (sp) { const i = why.findIndex(w => w.html.includes(eqLine)); if (i >= 0) why.splice(i + 1, 0, { s: 1, tag: 'split', html: sp }); } }
+    if (!(est && est.kind === 'split')) { const sp = eqSplit(a, st); if (sp) { const i = why.findIndex(w => w.html.includes(eqLine)); if (i >= 0) why.splice(i + 1, 0, { s: 1, tag: 'split', html: sp }); } }
     a.rec = rec; a.why = why; a.math = math; a.how = how;
+    a.ladder = postLadder(a, { est, sim, sameSide, rec, facing, implied, behind });
     a.headline = headlineFor(rec, a);
   }
 
@@ -888,5 +1089,5 @@
     return null;
   }
 
-  PK.Coach = { analyze, grade, makeCheck, SKILLS, GRADES, posTerm, friendly, preWord, openLadder, stepTop, stepSeat, lineWord, close, closeBand, potOddsHow, scale, trapNotes };
+  PK.Coach = { analyze, grade, makeCheck, SKILLS, GRADES, posTerm, friendly, preWord, openLadder, stepTop, stepSeat, lineWord, close, closeBand, potOddsHow, scale, trapNotes, OUT_LABEL };
 })();

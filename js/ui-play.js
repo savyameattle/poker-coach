@@ -767,7 +767,11 @@
       // hand card
       const pre = a.street === 'preflop';
       const F = PK.Coach.friendly;
-      const spotLine = pre ? (a.spotLine || '') : a.toCall ? `Calling must win ${F(a.required)} (${pct(a.required)}) to break even; you win ${F(a.eq)} (${pct(a.eq)}). On these numbers alone, calling ${a.eq >= a.required ? 'makes money' : 'loses chips'}` : `Against their likely hands you win ${F(a.eq)} (${pct(a.eq)})`;
+      // after the flop: the estimate you could make yourself comes first, the simulation second
+      const simEq = a.eqUse != null ? a.eqUse : a.eq;
+      const spotLine = pre ? (a.spotLine || '') : a.toCall
+        ? (a.est != null ? `Calling must win ${pct(a.required)} to break even. Your estimate: about ${pct(a.est)} (${a.estShort}); the simulation: ${pct(simEq)}` : `Calling must win ${F(a.required)} (${pct(a.required)}) to break even; you win ${F(simEq)} (${pct(simEq)}). On these numbers alone, calling ${simEq >= a.required ? 'makes money' : 'loses chips'}`)
+        : (a.est != null ? `Your estimate: you win about ${pct(a.est)} (${a.estShort}); the simulation: ${pct(a.eq)}` : `Against their likely hands you win ${F(a.eq)} (${pct(a.eq)})`);
       const hp1 = Math.max(1, Math.round((a.handPct || 0) * 100));
       const lineP = a.ladder && a.ladder.thr != null ? Math.max(1, Math.round(a.ladder.thr * 100)) : null;
       const nT = a.nSeats || G.g.hand.order.length;
@@ -782,7 +786,7 @@
       // math
       if (st >= 3 && (a.toCall > 0 || a.outs) && (a.street !== 'preflop' || a.spot === 'vs-allin')) {
         out.push(`<div class="cc"><h5>The math</h5>
-          <div class="kv"><span>How often you win (${md('[[equity|equity]]')})</span><b>${pct(a.eq)}</b>
+          <div class="kv">${a.est != null ? `<span>Your estimate (${esc(a.estShort)})</span><b>${pct(a.est)}</b>` : ''}<span>Simulated win chance (${md('[[equity|equity]]')})</span><b>${pct(a.eq)}</b>
           ${a.toCall ? `<span>How often calling needs to win (${md('[[pot-odds|pot odds]]')})</span><b>${pct(a.required)}</b>` : ''}
           ${a.outs && a.outs.count ? `<span>${md('[[outs|Outs]]')} · chance on the next card</span><b>${a.outs.count} · ${pct(a.outs.next)}</b>` : ''}
           ${st >= 4 && a.spr != null ? `<span>${md('[[spr|SPR]]')}</span><b>${a.spr.toFixed(1)}</b>` : ''}</div>
