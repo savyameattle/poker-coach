@@ -35,7 +35,7 @@
       terms: ['vpip', 'pfr', 'aggression-factor', 'player-type', 'tag', 'lag', 'nit', 'rock', 'maniac', 'fish', 'shark', 'tilt', 'table-image', 'tell', 'bad-beat',
         'cooler', 'suckout', 'bankroll', 'reg'] }
   ];
-  // The path: each stage is a short loop of learn → play → practise. Play counts are hands played while at that stage.
+  // The path: each stage is a short loop of learn → play → practice. Play counts are hands played while at that stage.
   const PATH = [
     { stage: 1, outcome: 'Follow any hand from the deal until the last players show their cards, and know what beats what.',
       steps: [{ k: 'lesson', id: 'how-a-hand-works' }, { k: 'play', n: 10, why: 'See the four betting rounds for real. Chip explains every choice you face.' },
@@ -43,16 +43,16 @@
         { k: 'review', why: 'It shows which decisions cost you chips, and why.' }, { k: 'words', n: 8 }] },
     { stage: 2, outcome: 'Choose which hands to play from each seat, and raise instead of just calling.',
       steps: [{ k: 'lesson', id: 'position' }, { k: 'lesson', id: 'starting-hands' }, { k: 'play', n: 15, why: 'Before each hand, ask yourself: is this hand good enough from my seat?' },
-        { k: 'drill', id: 'preflop', n: 10 }, { k: 'lesson', id: 'betting-basics' }, { k: 'play', n: 40, why: 'When no one has bet yet, raise or fold; don\'t just call. Watch how often the two blinds fold and leave you their chips.' }, { k: 'words', n: 10 }] },
+        { k: 'drill', id: 'preflop', n: 10 }, { k: 'lesson', id: 'betting-basics' }, { k: 'play', n: 40, why: 'When no one has bet yet, raise or fold; don\'t just call. A raise can take the pot at once if everyone folds, and a call can\'t. Watch how often the blinds fold and leave you their chips.' }, { k: 'words', n: 10 }] },
     { stage: 3, outcome: 'Count the cards that would win you the hand, and know in seconds whether a call is worth what it costs.',
       steps: [{ k: 'lesson', id: 'outs-and-draws' }, { k: 'drill', id: 'outs', n: 8 }, { k: 'lesson', id: 'pot-odds' }, { k: 'drill', id: 'potodds', n: 8 },
         { k: 'play', n: 40, why: 'Each time someone bets, compare what calling costs with your chance of winning before you act.' }, { k: 'lesson', id: 'probability-cheatsheet' }, { k: 'words', n: 10 }] },
     { stage: 4, outcome: 'Picture every hand an opponent could hold, judge each play by what it wins on average, and read what the board makes possible.',
-      steps: [{ k: 'lesson', id: 'expected-value' }, { k: 'lesson', id: 'board-texture' }, { k: 'play', n: 20, why: 'Judge each choice by what it wins on average, not by whether you won the hand.' },
+      steps: [{ k: 'lesson', id: 'expected-value' }, { k: 'lesson', id: 'board-texture' }, { k: 'play', n: 20, why: 'Judge each choice by what it wins on average. A good call still loses some hands to an unlucky card, and a bad one sometimes wins.' },
         { k: 'lesson', id: 'reading-hands' }, { k: 'play', n: 50, why: 'Guess what each opponent holds from how they bet, then check when the cards are shown.' }, { k: 'words', n: 10 }] },
     { stage: 5, outcome: 'Spot what kind of player each opponent is, and adjust to beat them.',
       steps: [{ k: 'lesson', id: 'player-types' }, { k: 'play', n: 30, why: 'With styles hidden, tap the tag under each opponent\'s name to guess their type. The review shows who you read right.' },
-        { k: 'lesson', id: 'bluffing' }, { k: 'lesson', id: 'mindset-and-bankroll' }, { k: 'play', n: 60, why: 'Try the Tough and Wild tables, and stay calm through the swings.' }, { k: 'words', n: 10 }] }
+        { k: 'lesson', id: 'bluffing' }, { k: 'lesson', id: 'mindset-and-bankroll' }, { k: 'play', n: 60, why: 'Try the Tough and Wild tables. Expect big swings in your chips: even good play loses for a session or two, so use the review to judge your decisions.' }, { k: 'words', n: 10 }] }
   ];
   const GRADUATION = { title: 'Graduation', outcome: 'Play a whole session without the coach and keep making good decisions.', hands: 50, acc: 0.75 };
 
@@ -114,7 +114,7 @@
   ];
 
   const THEMES = [
-    // every theme is charcoal plus one accent colour; the felt takes a deep shade of it
+    // every theme is charcoal plus one accent color; the felt takes a deep shade of it
     { id: 'ultramarine', name: 'Ultramarine', level: 1, accent: '#5a6cff', accentL: '#3043d0', felt: '#1a2150', felt2: '#0c102a' },
     { id: 'jade', name: 'Jade', level: 1, accent: '#35b88f', accentL: '#167f63', felt: '#143f35', felt2: '#0b2620' },
     { id: 'vermilion', name: 'Vermilion', level: 1, accent: '#ee6a44', accentL: '#c4461f', felt: '#4d211d', felt2: '#2e1310' },

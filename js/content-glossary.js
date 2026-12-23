@@ -44,8 +44,8 @@ PK.GLOSSARY = [
   {
     id: "preflop", term: "Preflop", cat: "basics",
     short: "The first betting round, after the hole cards and before any community cards.",
-    long: "You know only your two cards and how others acted. Choosing which hands to play here, and from which seat, matters more than anything else for a beginner.",
-    example: "You are dealt 7♣ 2♦ under the gun. Folding preflop costs you nothing.",
+    long: "You know only your two cards and how others acted. Choosing which hands to play here, and from which seat, matters most for a beginner: a weak hand you fold now can't cost you chips on later rounds.",
+    example: "You are dealt 7♣ 2♦ and are first to act. Folding preflop costs you nothing, because you haven't put any chips in.",
     related: ["street", "utg", "open-raise", "flop"]
   },
   {
@@ -72,7 +72,7 @@ PK.GLOSSARY = [
   {
     id: "postflop", term: "Postflop", cat: "basics",
     short: "Everything after the flop is dealt: the flop, turn and river betting.",
-    long: "Skill shows most here, because you can use the board, your seat and your opponent's actions. Position matters more, since the order of acting stays the same on the flop, turn and river.",
+    long: "Skill shows most here, because you can use the board, your seat and your opponent's actions. Acting last helps most here: the order stays the same on the flop, turn and river, so the last player sees what everyone else does on every round before deciding.",
     example: "You raised preflop with A♠ Q♠ and the button called. On a K♦ 7♣ 2♠ flop you're playing postflop and act before the button on every round.",
     related: ["preflop", "flop", "position", "c-bet"]
   },
@@ -93,14 +93,14 @@ PK.GLOSSARY = [
   {
     id: "showdown", term: "Showdown", cat: "basics",
     short: "Players still in show their cards after the final bet; the best hand wins.",
-    long: "It happens when two or more players remain after the river betting, or are all-in earlier. A beaten player may throw their cards away without showing them (muck). Showdowns show you exactly how opponents play.",
+    long: "It happens when two or more players remain after the river betting, or are all-in earlier. A beaten player may throw their cards away without showing them (muck). Each showdown also shows you which hands that player bets and calls with.",
     example: "River betting ends with a call. You show K♠ K♣: three kings, using the king on the board. Your opponent shows A♦ K♦: one pair of kings. You win.",
     related: ["river", "muck", "showdown-value", "hand-rankings"]
   },
   {
     id: "pot", term: "Pot", cat: "basics",
     short: "All the chips bet in the current hand, waiting in the middle to be won.",
-    long: "The winner takes it all. Bets are sized against it ('half pot'), so the maths works at any stake.",
+    long: "The winner takes it all. Bets are sized against it ('half pot'), so the math works at any stake.",
     example: "Blinds 1/2. A player raises to 6, you call on the button and the blinds fold: the pot is 6 + 6 + 1 + 2 = 15.",
     related: ["main-pot", "side-pot", "pot-odds", "bet-sizing"]
   },
@@ -128,7 +128,7 @@ PK.GLOSSARY = [
   {
     id: "small-blind", term: "Small blind", cat: "basics",
     short: "The smaller forced bet, usually half the big blind, put in by the player just left of the button.",
-    long: "You've already put in half a bet, but you'll act first on every round after the flop, a big handicap. Playing lots of hands from here loses money, so folding often is normal.",
+    long: "You've already put in half a bet, but you'll act first on every round after the flop, so you must decide before seeing what anyone else does. That handicap makes most hands lose money from here, so folding often is normal.",
     example: "Blinds 1/2. The small blind posts 1 and must add 1 more just to call.",
     related: ["blinds", "big-blind", "sb", "out-of-position"]
   },
@@ -142,7 +142,7 @@ PK.GLOSSARY = [
   {
     id: "ante", term: "Ante", cat: "basics",
     short: "A small forced bet from every player before the deal, used mostly in tournaments.",
-    long: "Antes make the starting pot bigger, which rewards playing more hands. Many tournaments have the big blind pay one ante for the whole table. Cash games, including this app's, don't use them.",
+    long: "Antes make the starting pot bigger, so a raise that makes everyone fold picks up more chips, which rewards playing more hands. Many tournaments have the big blind pay one ante for the whole table. Cash games, including this app's, don't use them.",
     example: "Blinds 100/200 with a 25-chip ante at 9 players: the pot starts at 100 + 200 + 225 = 525 chips.",
     related: ["blinds", "pot", "steal"]
   },
@@ -184,14 +184,14 @@ PK.GLOSSARY = [
   {
     id: "effective-stack", term: "Effective stack", cat: "basics",
     short: "The smaller of two stacks: the most either player can win or lose.",
-    long: "If you have 300 and your opponent 80, only 80 can change hands. Base plans like going all-in on the effective stack, and work it out against each opponent separately.",
+    long: "If you have 300 and your opponent 80, only 80 can change hands, because nobody can win more from someone than that player has. Plan big decisions, like going all-in, around this number, worked out against each opponent separately.",
     example: "You have 250 chips and your opponent has 120. The effective stack is 120 chips, which is 60 bb at 1/2.",
     related: ["stack", "spr", "all-in", "side-pot"]
   },
   {
     id: "buy-in", term: "Buy-in", cat: "basics",
     short: "The chips you sit down with; the standard is 100 big blinds.",
-    long: "Most strategy advice assumes 100 bb, and bankroll guides count in buy-ins ('have 20 or more'). Buying in shorter makes play simpler but caps what you can win in a hand.",
+    long: "Most strategy advice assumes 100 bb, and bankroll guides (how much money to set aside for poker) count in buy-ins: 'have 20 or more'. Buying in shorter makes play simpler but caps what you can win in a hand.",
     example: "At a 1/2 game, a 100 bb buy-in is 200 chips.",
     related: ["stack", "bankroll", "bb-unit"]
   },
@@ -212,7 +212,7 @@ PK.GLOSSARY = [
   {
     id: "split-pot", term: "Split pot", cat: "basics",
     short: "A tie with exactly the same best five cards: the players share the pot.",
-    long: "Ties happen most when the board makes a straight. Suits never break ties in Hold'em.",
+    long: "Ties happen most when the five board cards are everyone's best hand, as when the board makes a straight. Suits never break ties in Hold'em.",
     example: "Board A♠ K♦ Q♣ J♥ T♦. Everyone still in has the ace-high straight on the board, so they all split the pot.",
     related: ["kicker", "playing-the-board", "showdown"]
   },
@@ -247,15 +247,15 @@ PK.GLOSSARY = [
   {
     id: "six-max", term: "Six-max (6-max)", cat: "basics",
     short: "A table of at most six players, the most common online cash game.",
-    long: "Six-max is more aggressive than full ring: fewer players to get past, and the blinds cost more per hand. The seats are under the gun, hijack, cutoff, button, small blind and big blind.",
-    example: "Under the gun at six players has five players still to act, not eight, so this app opens about 15% there instead of 11%.",
+    long: "Six-max is more aggressive than full ring for two reasons. With fewer players still to act after you, it's less likely one of them holds a strong hand, and the blinds come round more often, so waiting costs more. The seats are under the gun, hijack, cutoff, button, small blind and big blind.",
+    example: "Under the gun at six players has five players still to act, not eight, so this app raises the top 15% of hands there (about 1 in 7) instead of 11% (about 1 in 9).",
     related: ["short-handed", "full-ring", "position"]
   },
   {
     id: "full-ring", term: "Full ring", cat: "basics",
     short: "A table with 9 or 10 players.",
     long: "With more players still to act after you, one of them is likelier to hold a strong hand, so play is tighter, especially from early seats. Folding more hands pays off, which suits beginners.",
-    example: "At nine players this app opens about the top 11% under the gun, against 15% at six. Very cautious players open even less: 77+, AJs+, KQs, AQo+ (about 7%).",
+    example: "At nine players this app raises the top 11% under the gun (about 1 hand in 9), against 15% at six. Very cautious players raise even less: sevens or better, A-J suited or better, K-Q suited, and A-Q or A-K (about 7%, 1 hand in 15).",
     related: ["six-max", "short-handed", "early-position"]
   },
   {
@@ -275,7 +275,7 @@ PK.GLOSSARY = [
   {
     id: "rake", term: "Rake", cat: "basics",
     short: "The house's fee from each pot, usually a small percentage up to a cap.",
-    long: "Rake turns many break-even players into losing ones. It takes the biggest share from small pots, which is another reason to play fewer hands. This app's games have no rake.",
+    long: "Rake turns many break-even players into losing ones. Because of the cap, small pots pay the full percentage while big pots pay less of theirs, and players who play many hands play the most small pots. This app's games have no rake.",
     example: "A card room takes 5% of each pot up to 5 chips: from a 60-chip pot, 3 chips.",
     related: ["pot", "bankroll"]
   },
@@ -298,7 +298,7 @@ PK.GLOSSARY = [
   {
     id: "fold", term: "Fold", cat: "actions",
     short: "Give up your hand and any chips you've already put in.",
-    long: "Folding costs nothing extra, and most hands should be folded before the flop. Once you fold, you can't win the pot.",
+    long: "Folding costs nothing extra. Most two-card hands lose more chips than they win, so most should be folded before the flop. Once you fold, you can't win the pot.",
     example: "You hold 9♦ 3♣ and someone raises before you. You fold and lose nothing.",
     related: ["check", "call", "muck"]
   },
@@ -319,7 +319,7 @@ PK.GLOSSARY = [
   {
     id: "call", term: "Call", cat: "actions",
     short: "Match the current bet to stay in the hand.",
-    long: "Calling keeps you in without raising the price. It's right when your hand is good enough to stay but raising gains little. Calling too often with weak hands is the most common beginner mistake.",
+    long: "Calling keeps you in without raising the price. It's right when your hand is good enough to stay but raising gains little. Calling too often with weak hands is the most common beginner mistake: a call wins only if you hold the best hand at the end, while a bet or raise can also win by making others fold.",
     example: "Your opponent bets 10 into 20. You call 10, and the pot is now 40.",
     related: ["pot-odds", "cold-call", "calling-station", "raise"]
   },
@@ -340,14 +340,14 @@ PK.GLOSSARY = [
   {
     id: "min-raise", term: "Minimum raise", cat: "actions",
     short: "The smallest legal raise: adding at least as much as the last bet or raise.",
-    long: "You can't raise by just 1 chip. Before the flop the big blind counts as the first bet, so the smallest open is to 2 bb. Min-raises are usually too small to be good strategy.",
+    long: "You can't raise by just 1 chip. Before the flop the big blind counts as the first bet, so the smallest open is to 2 bb. Avoid them: a raise that small gives everyone after you a cheap price to call, so it rarely makes anyone fold.",
     example: "Blinds 1/2: the smallest open is to 4. If someone raises to 6 (4 more than the big blind), the next smallest raise is to 10.",
     related: ["raise", "re-raise", "no-limit", "big-blind"]
   },
   {
     id: "re-raise", term: "Re-raise", cat: "actions",
     short: "A raise after someone else has already raised in the same round.",
-    long: "A re-raise usually means a strong hand, especially from a cautious player. Before the flop, the first re-raise is called a 3-bet. Each extra raise points to stronger hands.",
+    long: "A re-raise usually means a strong hand, especially from a cautious player. Before the flop, the first re-raise is called a 3-bet. Each extra raise risks more chips, so it usually means an even stronger hand.",
     example: "On the flop, A bets 10, B raises to 30, and C re-raises to 80.",
     related: ["raise", "three-bet", "four-bet", "min-raise"]
   },
@@ -361,7 +361,7 @@ PK.GLOSSARY = [
   {
     id: "shove", term: "Shove", cat: "actions",
     short: "Slang for going all-in, usually as a big, forceful bet.",
-    long: "A shove leaves opponents only call or fold, and you can't be bluffed later in the hand. Short stacks often shove before the flop instead of raising small. Make sure your hand, or the chance they fold, justifies risking everything.",
+    long: "A shove leaves opponents only call or fold, and you can't be bluffed later in the hand. With a short stack, a normal raise already uses a big share of your chips, so players often shove before the flop instead. Make sure your hand, or the chance they fold, justifies risking everything.",
     example: "With 15 bb in a tournament, you shove A♦ 9♦ from the cutoff.",
     related: ["all-in", "fold-equity", "effective-stack"]
   },
@@ -375,14 +375,14 @@ PK.GLOSSARY = [
   {
     id: "open-raise", term: "Open-raise", cat: "actions",
     short: "Raising when everyone before you folded, so you're first in by choice.",
-    long: "If everyone folds, you take the blinds' chips; if someone calls, you go into the flop as the player who showed strength. A standard open is 2.5–3 bb, plus 1 bb per limper. At six players this app opens about the top 15% under the gun, 21% from the hijack, 28% from the cutoff, 45% on the button and 38% from the small blind.",
+    long: "If everyone folds, you take the blinds' chips; if someone calls, you go into the flop as the player who showed strength. A standard open is 2.5–3 bb. At six players this app opens more hands the later the seat, because fewer players are left who could hold a better hand: the top 15% under the gun (about 1 hand in 7), 21% from the hijack, 28% from the cutoff, 45% on the button (nearly half) and 38% from the small blind.",
     example: "Folded to you in the cutoff with A♠ J♠, you open to 6 at 1/2 (3 bb).",
     related: ["raise", "limp", "steal", "position"]
   },
   {
     id: "three-bet", term: "3-bet", cat: "actions",
     short: "The first re-raise before the flop (the big blind counts as bet 1, the first raise as bet 2).",
-    long: "3-bets are mostly very strong hands, plus some bluffs with hands that can still make something, like A-5 suited. Size them about 3 times the open when you'll act after the raiser later, and 4 times when you'll act first. Facing one, you need a stronger hand to keep playing.",
+    long: "3-bets are mostly very strong hands, plus some bluffs with hands that can still make something, like A-5 suited. Size them about 3 times the open when you'll act after the raiser later, and 4 times when you'll act first: acting first after the flop is a handicap, so you want them to fold more or pay more to play on. Facing one, you need a stronger hand to keep playing, because a 3-bet is usually a strong hand.",
     example: "Blinds 1/2. Under the gun raises to 6, and you 3-bet to 18 on the button with Q♥ Q♣.",
     related: ["re-raise", "four-bet", "squeeze", "open-raise"]
   },
@@ -396,7 +396,7 @@ PK.GLOSSARY = [
   {
     id: "c-bet", term: "Continuation bet (c-bet)", cat: "actions",
     short: "The preflop raiser bets again on the flop, carrying on the show of strength.",
-    long: "The raiser usually holds more strong hands, so they can bet the flop even when it didn't help them. C-bets work best on boards with few draws, and on boards with aces and kings, which the raiser holds more often. Typical size: ⅓ to ¾ pot.",
+    long: "The raiser usually holds more strong hands, since players with the best hands raise while callers mostly hold medium ones, so they can bet the flop even when it missed them. C-bets work best on boards with few draws, and on boards with aces and kings, which the raiser holds more often. Typical size: ⅓ to ¾ pot.",
     example: "You raised with A♣ K♣. The flop 8♦ 5♠ 2♥ misses you, but you bet 5 into 13 and the big blind folds.",
     related: ["initiative", "delayed-c-bet", "barrel", "range-advantage"]
   },
@@ -417,14 +417,14 @@ PK.GLOSSARY = [
   {
     id: "donk-bet", term: "Donk bet", cat: "actions",
     short: "Betting first into the player who raised before the flop, instead of checking.",
-    long: "The name began as an insult, since weak players often do it without a plan. It can be right on boards that suit the caller far better. Beginners should usually check to the raiser.",
+    long: "The name began as an insult, since weak players often do it without a plan. It can be right on boards that suit the caller far better, like low connected cards, which the raiser holds less often. Beginners should usually check: the raiser bets most flops, so checking lets you see their bet before you decide.",
     example: "The button raises and you call from the big blind. On 7♠ 6♠ 5♦ you bet before the button can act: a donk bet.",
     related: ["c-bet", "probe-bet", "initiative"]
   },
   {
     id: "check-raise", term: "Check-raise", cat: "actions",
     short: "Checking, then raising after an opponent bets in the same round.",
-    long: "It builds a big pot with a strong hand, or piles on pressure as a semi-bluff. It works best when you act first against a player who bets often.",
+    long: "It builds a big pot with a strong hand, or piles on pressure as a semi-bluff (a bet with a hand that could improve). It works best when you act first against a player who bets often.",
     example: "You hold 9♣ 9♠ on K♠ 9♥ 4♦ (a set of nines). You check, they bet 10, and you raise to 35.",
     related: ["check", "raise", "semi-bluff", "out-of-position"]
   },
@@ -459,8 +459,8 @@ PK.GLOSSARY = [
   {
     id: "bluff", term: "Bluff", cat: "actions",
     short: "Betting or raising with a weak hand, hoping to make a better hand fold.",
-    long: "If you only bet good hands, opponents just fold whenever you bet. A bluff only has to work often enough to pay for what you risk. Bluff less against players who call too much.",
-    example: "River A♦ K♠ 8♠ 5♠ 2♣. With Q♥ J♥ (no pair) you bet 30 into 40, hoping a pair of kings or eights folds.",
+    long: "If you only bet good hands, opponents just fold whenever you bet. A bluff only has to work often enough to pay for what you risk. Bluff less against players who call too much, since they rarely fold.",
+    example: "River A♦ K♠ 8♠ 5♠ 2♣. With Q♥ J♥ (no pair) you bet 30 into 40, hoping a pair of kings or eights folds. Risking 30 to win 40, it pays if they fold more than 3 times in 7.",
     related: ["semi-bluff", "break-even", "fold-equity", "value-bet"]
   },
   {
@@ -480,7 +480,7 @@ PK.GLOSSARY = [
   {
     id: "float", term: "Float", cat: "actions",
     short: "Calling a bet with a weak hand, acting after your opponent, planning to bluff later.",
-    long: "Floating targets players who bet the flop after raising, then check the turn. Without that pattern, it mostly wastes chips.",
+    long: "Floating targets players who bet the flop after raising, then check the turn when they missed: that check shows weakness, and your bet takes the pot. Against players who keep betting, it mostly wastes chips.",
     example: "Under the gun raises and you call on the button. They c-bet 2♠ 5♦ 9♣ and you call with A♥ T♥. They check the turn, and you bet to take it.",
     related: ["in-position", "c-bet", "bluff"]
   },
@@ -494,7 +494,7 @@ PK.GLOSSARY = [
   {
     id: "squeeze", term: "Squeeze", cat: "actions",
     short: "A 3-bet made after one player has raised and one or more others have called.",
-    long: "The raiser is squeezed between you and the caller, who usually wasn't strong enough to 3-bet. If both fold, you win the raise, the call and the blinds before the flop. Size it bigger than a normal 3-bet: add about one open per caller.",
+    long: "The raiser is squeezed between you and the caller, who usually wasn't strong enough to 3-bet. If both fold, you take every chip already in: the raise, the call and both blinds. Size it bigger than a normal 3-bet: add about one open per caller.",
     example: "Under the gun raises to 6 and the cutoff calls. On the button you squeeze to 24 with A♠ K♠ (a normal 18 plus 6 for the caller).",
     related: ["three-bet", "cold-call", "capped-range"]
   },
@@ -553,27 +553,27 @@ PK.GLOSSARY = [
     id: "utg", term: "Under the gun (UTG)", cat: "positions",
     short: "The first seat to act before the flop, just left of the big blind.",
     long: "Five players still act after you (at six players), so there's about a 2 in 5 chance one of them holds a big hand. Most of them also act after you on the flop, turn and river. So under the gun plays the fewest hands.",
-    example: "At six players this app opens about the top 15% here, about 1 hand in 7 (55+, AK, AQ, KQs and so on); at nine players, 11%. Q♣ T♦ is a fold.",
+    example: "At six players this app opens about the top 15% here, about 1 hand in 7 (fives or better, A-K, A-Q, K-Q suited and so on); at nine players, 11%. Q♣ T♦ is about the top 21%, well outside the line, so fold.",
     related: ["early-position", "utg1", "position", "top-percent"]
   },
   {
     id: "utg1", term: "UTG+1", cat: "positions",
     short: "The seat just left of under the gun; second to act before the flop.",
-    long: "Still an early seat with many players still to act, so play only slightly more hands than under the gun: about the top 13% at nine players. At six players the seat after under the gun is the hijack (some call it MP, middle position).",
+    long: "Still an early seat with many players still to act, so play only slightly more hands than under the gun: about the top 13% at nine players, about 1 hand in 8. At six players the seat after under the gun is the hijack (some call it MP, middle position).",
     example: "Nine players, you're UTG+1 with A♠ T♦: fold. With seven players still to act, one of them often holds a better ace.",
     related: ["utg", "early-position", "middle-position"]
   },
   {
     id: "middle-position", term: "Middle position (MP)", cat: "positions",
     short: "The seats between early position and the cutoff, such as the lojack and hijack.",
-    long: "Fewer players behind than in early position, so you can open more, but several are still to act. Medium pairs and suited high cards become playable. Naming varies: some call UTG+2 'MP' at a full table.",
+    long: "Fewer players are still to act after you than in early position, so it's less likely one holds a better hand and you can open more. Several still act after you, though. Medium pairs and suited high cards become playable. Naming varies: some call UTG+2 'MP' at a full table.",
     example: "At nine players, the lojack and hijack are the middle seats. With 8♥ 8♣ you can usually open there.",
     related: ["lojack", "hijack", "early-position", "late-position"]
   },
   {
     id: "lojack", term: "Lojack (LJ)", cat: "positions",
     short: "Three seats right of the button, just before the hijack.",
-    long: "A middle seat at a full table, with five players still to act: hijack, cutoff, button and both blinds. It opens a little wider than the early seats, about the top 17%. Six-player tables have no separate lojack: this app calls that first seat under the gun (some charts label it LJ).",
+    long: "A middle seat at a full table, with five players still to act: hijack, cutoff, button and both blinds. It opens a little wider than the early seats, about the top 17% (1 hand in 6), because fewer players are left who could hold a better hand. Six-player tables have no separate lojack: this app calls that first seat under the gun (some charts label it LJ).",
     example: "At a 9-player table the order is UTG, UTG+1, UTG+2, lojack, hijack, cutoff, button, small blind, big blind.",
     related: ["hijack", "middle-position", "cutoff"]
   },
@@ -594,14 +594,14 @@ PK.GLOSSARY = [
   {
     id: "btn", term: "Button (BTN)", cat: "positions",
     short: "The dealer seat: last to act on the flop, turn and river, the best seat.",
-    long: "You act last on the flop, turn and river, so you can play the most hands profitably: about the top 45% when it's folded to you, nearly half. Raising here and taking the blinds' chips when both fold is where much of your profit comes from, so expect the blinds to call or re-raise your button raises more often.",
+    long: "You act last on the flop, turn and river, so you can play the most hands profitably: about the top 45% when it's folded to you, nearly half. Raising here and taking the blinds' chips when both fold is where much of your profit comes from. Because the button raises so many hands, the blinds know your hand is often weak, so expect them to call or re-raise more often than against an early raise.",
     example: "Everyone before you folds, you're on the button with Q♦ 9♦: raise to 2.5 big blinds. If both blinds fold, you take the chips they were forced to put in.",
     related: ["button", "late-position", "in-position", "steal"]
   },
   {
     id: "sb", term: "Small blind (SB) seat", cat: "positions",
     short: "Just left of the button: posts the small blind, acts first after the flop.",
-    long: "The toughest seat: you act first against everyone after the flop. Folded to you, raise (about the top 38%) or fold rather than limp. Against a raise, mostly 3-bet or fold.",
+    long: "The toughest seat: you act first against everyone after the flop. Folded to you, raise (about the top 38%, roughly 1 hand in 3) or fold; a limp invites the big blind to raise or see a cheap flop. Against a raise, mostly 3-bet or fold, because calling leaves you acting first with the big blind still to act.",
     example: "Folded to you in the small blind with A♦ 8♣: raise to about 3 bb.",
     related: ["small-blind", "bb", "out-of-position", "steal"]
   },
@@ -609,13 +609,13 @@ PK.GLOSSARY = [
     id: "bb", term: "Big blind (BB) seat", cat: "positions",
     short: "Two left of the button: posts the big blind, acts last before the flop.",
     long: "With 1 bb already in, calling a raise is cheap, and nobody acts after you before the flop, so the big blind calls small raises with many hands. After the flop, though, you'll usually act first.",
-    example: "The button opens to 2.5 bb. You need only 1.5 bb more to call: a good price.",
+    example: "The button opens to 2.5 bb and the small blind folds. You call 1.5 bb more to win the 4 bb already in, so you need to win only 1.5 ÷ 5.5, about 27%: just over 1 time in 4.",
     related: ["big-blind", "blind-defense", "sb", "pot-odds"]
   },
   {
     id: "early-position", term: "Early position (EP)", cat: "positions",
     short: "The first seats to act before the flop, starting with under the gun.",
-    long: "With many players still to act, you need strong hands: big pairs, strong aces and the best suited high cards. Playing too many hands from here is a classic mistake.",
+    long: "With many players still to act, you need strong hands: big pairs, strong aces and the best suited high cards. Playing too many hands from here is a classic mistake: one of the many players after you often holds a better hand, and you'll play most pots acting first.",
     example: "Under the gun with Q♣ T♦: fold. It looks pretty, but players still to act often hold A-Q, K-Q or Q-J, which share a card with it and have a better other card.",
     related: ["utg", "utg1", "late-position", "dominated"]
   },
@@ -694,7 +694,7 @@ PK.GLOSSARY = [
   {
     id: "flush", term: "Flush", cat: "hands",
     short: "Any five cards of the same suit.",
-    long: "Flushes compare the highest card first, then the next. The ace-high flush is the best possible flush unless a full house or straight flush is possible. With four of a suit on the board, one card of that suit makes a flush.",
+    long: "Flushes compare the highest card first, then the next. The ace-high flush beats every other flush, and it's the best hand possible unless the board allows a full house or straight flush. With four of a suit on the board, one card of that suit makes a flush.",
     example: "You hold A♥ 6♥ and the board is K♥ 9♥ 2♥ J♣ 4♠: an ace-high flush.",
     related: ["nut-flush", "flush-draw", "straight", "monotone"]
   },
@@ -736,14 +736,14 @@ PK.GLOSSARY = [
   {
     id: "overpair", term: "Overpair", cat: "hands",
     short: "A pocket pair higher than every card on the board.",
-    long: "It beats every one-pair hand. Strong, but on wet boards it can lose to two pair, sets and straights. Be wary of putting your whole stack in with one pair in big multiway pots.",
+    long: "It beats every one-pair hand. Strong, but on boards with many straight and flush chances it can lose to two pair, sets and straights. Be wary of putting your whole stack in with one pair against several players: the more of them, the likelier one has made something better.",
     example: "You hold Q♠ Q♥ and the flop is J♦ 7♣ 3♠: an overpair.",
     related: ["pocket-pair", "top-pair", "underpair", "protection"]
   },
   {
     id: "top-pair", term: "Top pair", cat: "hands",
     short: "Pairing the highest board card with one of your hole cards.",
-    long: "Often the best hand, especially against one opponent, and usually worth betting so worse hands call. Its strength depends a lot on your kicker: top pair with a weak kicker can be costly in big pots.",
+    long: "Often the best hand, especially against one opponent, and usually worth betting so worse hands call. Its strength depends a lot on your kicker: when the pot gets big, the player putting chips in often holds the same pair with a better kicker.",
     example: "You hold A♦ K♣ and the flop is K♥ 8♠ 4♦: top pair, top kicker.",
     related: ["top-kicker", "middle-pair", "overpair", "kicker"]
   },
@@ -771,7 +771,7 @@ PK.GLOSSARY = [
   {
     id: "overcards", term: "Overcards", cat: "hands",
     short: "Cards higher than every card on the board: your hole cards, or a new card.",
-    long: "Two overcards in your hand give six outs to top pair (three of each rank), but no pair yet. A higher card on the turn or river can give someone a bigger pair than yours, which makes it a classic scare card. Holding K-K, at least one ace flops about 23% of the time.",
+    long: "Two overcards in your hand give six outs to top pair (three of each rank), but no pair yet. A higher card on the turn or river can give someone a bigger pair than yours, which makes it a classic scare card. Holding K-K, at least one ace flops about 23% of the time, nearly 1 flop in 4.",
     example: "A♥ K♣ on 9♠ 6♦ 2♣: two overcards. With 9♣ 8♣ instead, a queen on the turn would be an overcard to your top pair.",
     related: ["outs", "top-pair", "overpair", "scare-card"]
   },
@@ -779,27 +779,27 @@ PK.GLOSSARY = [
     id: "suited", term: "Suited", cat: "hands",
     short: "Hole cards of the same suit, written with an 's': A♠ K♠ is AKs.",
     long: "Suited cards can make a flush, but only about 1 time in 16, so suiting adds just a few percent of wins over the same cards offsuit. That's often enough to make a decent hand playable, never enough to make a weak one good. About 1 deal in 4 is suited.",
-    example: "J♥ T♥ is written JTs: a strong open from a late seat. T♥ 4♥ is still weak: about the top 47%, a fold everywhere except a close call on the button.",
+    example: "J♥ T♥ is written JTs: a strong open from a late seat. T♥ 4♥ is still weak: about the top 47%, so about half of all hands are as good. It's a fold everywhere except a close call on the button.",
     related: ["offsuit", "suited-connectors", "flush-draw", "suited-ace"]
   },
   {
     id: "offsuit", term: "Offsuit", cat: "hands",
     short: "Hole cards of different suits, written with an 'o': A♠ K♦ is AKo.",
-    long: "They can't make a flush with both cards, so they rely on pairs and straights. Each unpaired hand has 12 offsuit combos but only 4 suited. Weak ones like K♣ 6♦ are folds from most seats.",
+    long: "They can't make a flush with both cards, so they rely on pairs and straights. Each unpaired hand can be dealt 12 ways offsuit but only 4 ways suited. Weak ones like K♣ 6♦ are folds from most seats.",
     example: "Q♦ 8♣ is written Q8o.",
     related: ["suited", "combos", "starting-hand"]
   },
   {
     id: "connectors", term: "Connectors", cat: "hands",
     short: "Two hole cards of consecutive rank, like 9-8 or J-T.",
-    long: "They make straights in more ways than unconnected cards: 8-7 can make four different straights using both cards. They do best when you act after your opponents and everyone has lots of chips left to win.",
+    long: "They make straights in more ways than unconnected cards: 8-7 can make four different straights using both cards. They rarely complete a straight, so they need to win a big pot when they do: they do best when you act after your opponents and everyone has lots of chips left.",
     example: "9♣ 8♦ are connectors. A 7♠ 6♥ 2♦ flop gives them an open-ended straight draw.",
     related: ["suited-connectors", "gapper", "straight", "open-ended"]
   },
   {
     id: "suited-connectors", term: "Suited connectors", cat: "hands",
     short: "Connected hole cards of the same suit, like 7♥ 6♥.",
-    long: "They can make straights, flushes and combo draws, so they win big pots when they hit. They miss most flops, so they need a late seat and lots of chips left to win.",
+    long: "They can make straights, flushes and combo draws (a straight draw and flush draw at once), so they win big pots when they hit. They miss most flops, so they need a late seat and lots of chips left to win.",
     example: "7♥ 6♥ on 8♥ 5♣ 2♥: any four or nine makes a straight and any heart a flush: 15 cards help you.",
     related: ["connectors", "suited", "combo-draw", "implied-odds"]
   },
@@ -813,7 +813,7 @@ PK.GLOSSARY = [
   {
     id: "broadway", term: "Broadway", cat: "hands",
     short: "The cards ten to ace, and also the ace-high straight A-K-Q-J-T.",
-    long: "Broadway cards make high pairs and the top straight, so K-Q and Q-J are popular, but they lose to bigger ones that share a card, like Q-J against K-Q.",
+    long: "Broadway cards make high pairs and the top straight, so K-Q and Q-J are popular. They often run into a bigger hand sharing a card, like Q-J against K-Q: if a queen comes, both pair and the king beats the jack.",
     example: "Q♣ J♦ is a broadway hand. A♠ K♥ T♦ on the board gives it Broadway, the ace-high straight.",
     related: ["straight", "dominated", "royal-flush"]
   },
@@ -827,7 +827,7 @@ PK.GLOSSARY = [
   {
     id: "draw", term: "Draw", cat: "hands",
     short: "A hand that isn't strong yet but could be if the right card comes.",
-    long: "Draws are measured in outs. Draws with many outs can bet and raise; ones with few need a small bet to be worth a call. Calling with a draw makes sense only when the pot odds or implied odds pay for it.",
+    long: "Draws are measured in outs, the cards that would complete them. Draws with many outs hit often enough to bet and raise; ones with few need a cheap price to be worth a call. A call pays only if what you win when you hit covers what you lose when you miss.",
     example: "You hold K♠ Q♠ on a J♠ 6♠ 2♦ flop: you are drawing to a flush.",
     related: ["outs", "flush-draw", "open-ended", "gutshot", "made-hand"]
   },
@@ -897,7 +897,7 @@ PK.GLOSSARY = [
   {
     id: "dominated", term: "Dominated hand", cat: "hands",
     short: "A hand sharing a card with a better hand: when that card pairs, the better hand's other card wins.",
-    long: "It's why A-Q can be a trap against A-K: if an ace flops, you both pair and their kicker wins. A dominated hand wins only about 1 time in 4, the main reason to fold weak aces and kings from early seats.",
+    long: "It's why A-Q can be a trap against A-K: if an ace flops, you both pair and their kicker wins. A dominated hand wins only about 1 time in 4. That's the main reason to fold weak aces and kings from early seats, where one of the many players after you often holds a bigger one.",
     example: "A♠ Q♣ against A♦ K♥: the A-Q wins only about 26% before the flop.",
     related: ["kicker", "reverse-implied-odds", "early-position", "top-kicker"]
   },
@@ -911,7 +911,7 @@ PK.GLOSSARY = [
   {
     id: "coin-flip", term: "Coin flip", cat: "hands",
     short: "A roughly 50–50 all-in, like a small pair against two higher cards.",
-    long: "The pair is a slight favourite, about 53–57% depending on the pair and suits. You can't avoid flips forever, but don't risk your whole stack on one when you could wait for a spot where you're a bigger favourite.",
+    long: "The pair is a slight favorite, about 53–57% depending on the pair and suits. You can't avoid flips forever, but don't risk your whole stack on one when you could wait for a spot where you're a bigger favorite.",
     example: "2♣ 2♦ against A♠ K♥ all-in before the flop: the pair wins about 53%.",
     related: ["equity", "variance", "pocket-pair", "overcards"]
   },
@@ -932,7 +932,7 @@ PK.GLOSSARY = [
   {
     id: "hand-strength", term: "Hand strength", cat: "hands",
     short: "How good your hand is against the hands your opponents could hold now.",
-    long: "It's relative: top pair is great on a dry board heads-up, weak against three players on a board with four cards of one suit. Think in tiers: nuts, strong, medium, weak, drawing. The coach labels yours every round.",
+    long: "It's relative: top pair is great against one opponent on a board with few draws, weak against three players on a board with four cards of one suit. Think in tiers: nuts, strong, medium, weak, drawing. The coach labels yours every round.",
     example: "K♠ K♦ on 2♥ 7♣ Q♦ is strong. On A♥ J♥ T♥, the same kings are only a medium hand.",
     related: ["made-hand", "nuts", "board-texture", "range"]
   },
@@ -948,7 +948,7 @@ PK.GLOSSARY = [
   {
     id: "outs", term: "Outs", cat: "math",
     short: "The unseen cards that would make your hand the likely winner.",
-    long: "Count only cards that give you the best hand, and discount any that also help your opponent. Then the rule of 2 and 4 turns outs into a quick chance.",
+    long: "Count only cards that give you the best hand, and discount any that also help your opponent. Then the rule of 2 and 4 (outs × 2 for one card, × 4 for two) turns outs into a quick chance.",
     example: "A♥ K♥ on Q♥ J♣ 4♥: 9 hearts make a flush and 3 more tens make Broadway, 12 outs.",
     related: ["rule-of-2-and-4", "dirty-outs", "draw", "equity"]
   },
@@ -969,7 +969,7 @@ PK.GLOSSARY = [
   {
     id: "equity-realization", term: "Equity realization", cat: "math",
     short: "How much of your equity you actually win, given your seat and hand.",
-    long: "Raw equity assumes all the cards are dealt with no more betting, but real hands have folds and bluffs. Hands played in position, or that make strong pairs or nut draws, realise more; weak offsuit hands out of position realise less, because they often have to fold.",
+    long: "Raw equity assumes all the cards are dealt with no more betting, but real hands have folds and bluffs. Hands played in position, or that make strong pairs or nut draws, realize more; weak offsuit hands out of position realize less, because they often have to fold.",
     example: "8♦ 4♣ may have about 35% equity against a raiser, but out of position it often folds on the flop, so it wins far less than 35% of the pot over time.",
     related: ["equity", "position", "in-position"]
   },
@@ -1004,7 +1004,7 @@ PK.GLOSSARY = [
   {
     id: "ev", term: "Expected value (EV)", cat: "math",
     short: "The average amount a decision wins or loses if you could repeat it many times.",
-    long: "Aim for +EV decisions; you'll still lose many hands. EV = (chance of winning × amount won) − (chance of losing × amount lost). A good call can lose this time and still be right.",
+    long: "Aim for decisions that win on average (+EV), even though you'll still lose many hands. EV = (chance of winning × amount won) − (chance of losing × amount lost). A good call can lose this time and still be right.",
     example: "Call 20 to win 100 with 25% equity: EV = 0.25 × 100 − 0.75 × 20 = 25 − 15 = +10 chips.",
     related: ["equity", "pot-odds", "results-oriented", "variance"]
   },
@@ -1018,14 +1018,14 @@ PK.GLOSSARY = [
   {
     id: "spr", term: "Stack-to-pot ratio (SPR)", cat: "math",
     short: "Effective stack ÷ pot on the flop: how committed you are to the pot.",
-    long: "Low SPR (under about 4): top pair is often good enough to go all-in. High SPR (over about 10): you want very strong hands, like sets, before putting everything in.",
+    long: "Low SPR (under about 4): the pot is already big next to what's left, so top pair is often good enough to go all-in. High SPR (over about 10): there's room for several big bets, so you want very strong hands, like sets, before putting everything in.",
     example: "Pot 20 on the flop, effective stack 180: SPR = 180 ÷ 20 = 9.",
     related: ["effective-stack", "pot-committed", "stack"]
   },
   {
     id: "fold-equity", term: "Fold equity", cat: "math",
     short: "The extra value from the chance your bet makes an opponent fold.",
-    long: "It's why betting can beat checking even with a weak hand. Highest against cautious players, near zero against calling stations. Semi-bluffs combine it with real equity.",
+    long: "It's why betting can beat checking even with a weak hand. Highest against cautious players, near zero against calling stations (players who call almost anything). Semi-bluffs combine it with real equity.",
     example: "If they fold half the time to your 30-chip bet into 40, folds alone win you 40 chips half the time.",
     related: ["semi-bluff", "bluff", "break-even", "shove"]
   },
@@ -1046,28 +1046,28 @@ PK.GLOSSARY = [
   {
     id: "variance", term: "Variance", cat: "math",
     short: "The natural ups and downs in results caused by short-term luck.",
-    long: "Even perfect play loses often over hundreds of hands. It's why you need a bankroll and should judge decisions, not results. Over many thousands of hands, skill wins out.",
+    long: "Even perfect play loses often over hundreds of hands. It's why you need a bankroll (money set aside for poker) and should judge decisions, not results. Over many thousands of hands, skill wins out.",
     example: "All-in before the flop with A♦ A♣ against K♠ K♥ (about 81% to win), you lose. That's variance, not a mistake.",
     related: ["bankroll", "results-oriented", "sample-size", "ev"]
   },
   {
     id: "sample-size", term: "Sample size", cat: "math",
     short: "How many hands or results you have seen; small samples are mostly noise.",
-    long: "A few sessions say almost nothing about your true win rate. Player stats like VPIP need at least dozens of hands to mean much; win rates need tens of thousands. Don't overhaul your game after a few bad results.",
+    long: "A few sessions say almost nothing about your true win rate. Player stats like VPIP (how often a player puts chips in before the flop) need at least dozens of hands to mean much; win rates need tens of thousands. Don't overhaul your game after a few bad results.",
     example: "After 20 hands, a VPIP of 60% might just mean good cards. After 200, it's a reliable read.",
     related: ["variance", "vpip", "results-oriented"]
   },
   {
     id: "combos", term: "Combinations (combos)", cat: "math",
     short: "Ways a hand can be dealt: 6 per pair, 16 per unpaired hand (4 suited).",
-    long: "Combos tell you how likely each hand is in an opponent's range. Cards you can see remove them: with an ace on the board, A-A has only 3 left. There are 1,326 in all.",
+    long: "Combos tell you how likely each hand is among the hands an opponent could hold (their range). Cards you can see remove them: with an ace on the board, A-A has only 3 left. There are 1,326 in all.",
     example: "A-K can be dealt 4 suited + 12 offsuit = 16 ways. If you hold an ace yourself, only 3 × 4 = 12 remain.",
     related: ["range", "blocker", "hand-reading", "starting-hand"]
   },
   {
     id: "mdf", term: "Minimum defense frequency (MDF)", cat: "math",
     short: "How often you must not fold, so bluffs can't profit: pot ÷ (pot + bet).",
-    long: "Fold too often and opponents can bluff with any hand at a profit. It's a guide from theory: against players who rarely bluff, fold more. Against a half-pot bet it's about 67%.",
+    long: "Fold more often than this and a bluff of that size wins more than it risks, so opponents can bluff with any hand at a profit. It's a guide from theory: against players who rarely bluff, fold more. Against a half-pot bet it's about 67%.",
     example: "Pot 100, they bet 100: MDF = 100 ÷ 200 = 50%, so in theory call or raise with at least half the hands you could hold here.",
     related: ["break-even", "gto", "exploit", "check-fold"]
   },
@@ -1104,7 +1104,7 @@ PK.GLOSSARY = [
   {
     id: "board-texture", term: "Board texture", cat: "strategy",
     short: "How connected, suited and paired the community cards are.",
-    long: "Texture tells you how many strong hands and draws exist. On dry boards whoever has the best hand usually keeps it; on wet boards the best hand changes fast. It also guides how much to bet.",
+    long: "Texture tells you how many strong hands and draws exist. On dry boards (few draws) whoever has the best hand usually keeps it; on wet boards (many draws) the best hand changes fast. It also guides how much to bet.",
     example: "K♠ 7♦ 2♣ is dry; J♥ T♥ 9♣ is wet.",
     related: ["dry-board", "wet-board", "paired-board", "monotone", "bet-sizing"]
   },
@@ -1146,7 +1146,7 @@ PK.GLOSSARY = [
   {
     id: "two-tone", term: "Two-tone board", cat: "strategy",
     short: "A flop with two cards of the same suit, so flush draws are possible.",
-    long: "Common, and it makes the board wetter, so consider betting bigger with strong hands. Watch the turn: a third card of the suit makes flushes possible.",
+    long: "Common, and it gives players flush draws, so bet bigger with strong hands to make those draws pay to see the next card. Watch the turn: a third card of the suit makes flushes possible.",
     example: "K♠ 9♠ 4♦ is two-tone, with two spades.",
     related: ["board-texture", "flush-draw", "wet-board", "rainbow"]
   },
@@ -1154,7 +1154,7 @@ PK.GLOSSARY = [
     id: "thin-value", term: "Thin value", cat: "strategy",
     short: "A value bet with a hand only slightly ahead of the hands that will call.",
     long: "Thin bets earn chips cautious players miss. They work best against players who call too much; against tough players, only better hands may call.",
-    example: "River K♦ 9♣ 6♠ 4♥ 2♣. You bet 15 into 50 with K♠ 8♠ against a calling station who'll call with any pair.",
+    example: "River K♦ 9♣ 6♠ 4♥ 2♣. You bet 15 into 50 with K♠ 8♠ against a calling station (a player who calls almost anything) who'll call with any pair.",
     related: ["value-bet", "calling-station", "merged-range"]
   },
   {
@@ -1243,7 +1243,7 @@ PK.GLOSSARY = [
   },
   {
     id: "steal", term: "Steal", cat: "strategy",
-    short: "Raising from a late seat mainly to win the blinds when everyone else folded.",
+    short: "Raising from a late seat mainly to make the blinds fold, so you take the chips they were forced to put in.",
     long: "Stealing is how good players pay for their own blinds. The cutoff, button and small blind are the main stealing seats. Steal more against tight blinds, less against aggressive ones.",
     example: "Folded to you on the button with K♣ 9♦. You raise to 2.5 bb, and both blinds fold.",
     related: ["blind-defense", "late-position", "open-raise", "nit"]
@@ -1251,7 +1251,7 @@ PK.GLOSSARY = [
   {
     id: "blind-defense", term: "Blind defense", cat: "strategy",
     short: "Calling or re-raising from the blinds against a likely steal.",
-    long: "Chips already in give the big blind a discount, so it can defend many hands against small raises. Fold too often and opponents raise you out of your blinds every time; call too often when you'll act first after the flop and you slowly lose chips. Defend more against late-seat opens than early ones.",
+    long: "Chips already in give the big blind a discount, so it can defend many hands against small raises. Fold too often and opponents can raise every time and take your blind; call too often when you'll act first after the flop and you slowly lose chips. Defend more against late-seat opens than early ones.",
     example: "The button opens to 2.5 bb. From the big blind you call with Q♥ 9♥, paying 1.5 bb more to see a flop.",
     related: ["steal", "bb", "pot-odds", "three-bet"]
   },
@@ -1292,7 +1292,7 @@ PK.GLOSSARY = [
   },
   {
     id: "bad-beat", term: "Bad beat", cat: "strategy",
-    short: "Losing as a big favourite because a late card went against you.",
+    short: "Losing as a big favorite because a late card went against you.",
     long: "At 80% to win, you still lose 1 time in 5. Getting your money in ahead is the goal; review the decision, not the outcome.",
     example: "A♠ A♥ against Q♦ J♦ on A♣ 8♣ 3♦. The turn T♥ and river K♠ give them a straight.",
     related: ["cooler", "suckout", "variance", "tilt"]
@@ -1300,7 +1300,7 @@ PK.GLOSSARY = [
   {
     id: "cooler", term: "Cooler", cat: "strategy",
     short: "Two very strong hands meet and the loss is almost impossible to avoid.",
-    long: "Unlike a bad beat, the loser wasn't a big favourite; they ran into a bigger hand. Kings against aces before the flop is the classic cooler. Nobody misplayed it.",
+    long: "Unlike a bad beat, the loser wasn't a big favorite; they ran into a bigger hand. Kings against aces before the flop is the classic cooler. Nobody misplayed it.",
     example: "7♠ 7♦ on K♣ 8♥ 7♣: you lose all your chips to 8♣ 8♦, three eights against your three sevens.",
     related: ["bad-beat", "variance", "set"]
   },
@@ -1314,7 +1314,7 @@ PK.GLOSSARY = [
   {
     id: "results-oriented", term: "Results-oriented thinking", cat: "strategy",
     short: "Judging a decision by how it turned out, not by whether it was right.",
-    long: "A great call can lose and a terrible one can win, so judging by results teaches the wrong lessons. Ask instead: was it +EV with what I knew?",
+    long: "A great call can lose and a terrible one can win, so judging by results teaches the wrong lessons. Ask instead whether it would win on average (+EV) given what you knew at the time.",
     example: "You fold a flush draw to a big bet without the right price, and the river would have made your flush. Folding was still right.",
     related: ["ev", "variance", "tilt", "hand-history"]
   },
@@ -1379,14 +1379,14 @@ PK.GLOSSARY = [
   {
     id: "rock", term: "Rock", cat: "players",
     short: "A very tight, passive player who almost never bets without a strong hand.",
-    long: "Even more predictable than a nit: checks and calls with medium hands, raises only with very strong hands. Raise often to take their blinds, and bet medium-strong hands because they call with weaker ones, but fold when they raise.",
+    long: "Even more predictable than a nit: checks and calls with medium hands, raises only with very strong hands. Raise often when they're in the blinds, since they fold and leave you their chips. Bet medium-strong hands, because they call with weaker ones, but fold when they raise.",
     example: "A rock check-raises the river. Unless you have a very strong hand, fold.",
     related: ["nit", "passive", "tight", "player-type"]
   },
   {
     id: "tag", term: "TAG (tight-aggressive)", cat: "players",
     short: "Plays few hands, but bets and raises with them.",
-    long: "The style to start with: you play only good hands, and your bets and raises make opponents fold. Against a TAG, avoid close decisions, and raise to take their blinds if they fold a lot.",
+    long: "The style to start with: you play only good hands, and your bets and raises make opponents fold. Against a TAG, avoid close decisions, and raise into their blinds if they fold a lot.",
     example: "A TAG with VPIP 22% and PFR 18% enters most pots with a raise.",
     related: ["lag", "tight", "aggressive", "player-type"]
   },

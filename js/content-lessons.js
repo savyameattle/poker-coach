@@ -16,7 +16,7 @@ PK.LESSONS = [
     minutes: 6,
     summary: "The forced bets, the four betting rounds, who acts when, your options, and how a pot is won.",
     sections: [
-      { t: "p", html: "In [[hold-em|Texas Hold'em]] you get two private cards and share five face-up cards with everyone. You win the [[pot]] (all the chips bet) with the best five-card hand, or by being the last player left." },
+      { t: "p", html: "In [[hold-em|Texas Hold'em]] you get two private cards and share five face-up cards with everyone. You win the [[pot]] (all the chips bet) with the best five-card hand, or by being the last player in after everyone else folds." },
       { t: "h", text: "Blinds and hole cards" },
       { t: "p", html: "Before any cards are dealt, two players must bet, so there's always something to win. The player just left of the [[button|dealer button]] (a disc marking the dealer) puts in the [[small-blind|small blind]]; the next player puts in the [[big-blind|big blind]], twice as much. These forced bets, the [[blinds]], are usually 1 and 2 chips, written <b>1/2</b>." },
       { t: "p", html: "Then everyone gets two face-down [[hole-cards|hole cards]]." },
@@ -33,25 +33,25 @@ PK.LESSONS = [
       { t: "h", text: "Who acts first" },
       { t: "p", html: "Turns pass <b>[[clockwise|clockwise]]</b> (to the left). The button moves one seat left each hand, so everyone takes turns paying the blinds. Who starts each round depends on whether there's a bet to answer:" },
       { t: "list", items: [
-        "<b>Before the flop</b>, the blinds are bets already on the table that everyone must answer. So the player just left of the big blind, [[utg|under the gun (UTG)]], acts first, and the big blind acts last.",
-        "<b>On the flop, turn and river</b>, there's no bet yet. So the first player still in on the button's left acts first, and the button acts last."
+        "<b>Before the flop</b>, the two blinds count as the first bets, so the turn starts with the next player: the one just left of the big blind, called [[utg|under the gun (UTG)]]. It goes round the table and ends with the big blind.",
+        "<b>On the flop, turn and river</b>, there are no forced bets, so the turn simply starts with the first player still in on the button's left and ends with the button."
       ] },
       { t: "widget", name: "seats" },
-      { t: "tip", html: "Acting last means you see what everyone did before you decide. The button acts last on the flop, turn and river, which makes it the best seat." },
+      { t: "tip", html: "Acting last means you see what everyone did before you decide: a bet usually means they like their hand, a check that they don't. The button acts last on the flop, turn and river, which makes it the best seat." },
       { t: "h", text: "Your options" },
       { t: "table", head: ["If…", "You can"], rows: [
         ["Nobody has bet this round", "[[check|Check]] (pass) or [[bet]] (put chips in)"],
         ["Someone has bet", "[[fold|Fold]] (give up the hand), [[call]] (match the bet) or [[raise]] (bet more)"],
         ["You can't cover the bet", "Call with all your chips: you're [[all-in]]"]
       ] },
-      { t: "p", html: "A [[betting-round|betting round]] ends when everyone still in has acted and put in the same amount (or is all-in). If anyone raises, the turns go round again until everyone has called the raise or folded. Before the flop, if everyone just calls, the big blind still gets a turn: they've already paid, so they can check or raise." },
+      { t: "p", html: "A [[betting-round|betting round]] ends when everyone still in has acted and put in the same amount (or is all-in). If anyone raises, the turns go round again until everyone has called the raise or folded. Before the flop, if everyone just calls, the big blind still gets a turn. Their blind already matches what the others called, so they can check (add nothing) or raise." },
       { t: "h", text: "What no-limit means" },
       { t: "p", html: "In [[no-limit]] Hold'em you can bet anything from one big blind up to all your chips. The one rule is the [[min-raise|minimum raise]]: a raise must add at least as much as the last bet or raise that round." },
       { t: "math", title: "Minimum raises at blinds 1/2", lines: [
         "Preflop, the big blind of 2 is the bet to beat: smallest raise is to 4 (2 + 2)",
         "A raises to 6, adding 4: smallest re-raise (a raise on a raise) is to 10 (6 + 4)",
         "On the flop B bets 10: smallest raise is to 20 (10 + 10)"
-      ], result: "'Raise to 10' means your total bet is 10." },
+      ], result: "'Raise to 10' means your total bet this round becomes 10, not 10 more on top." },
       { t: "h", text: "Showdown, all-in and side pots" },
       { t: "p", html: "Most hands end when everyone but one player folds. If two or more are left after the river, there's a [[showdown]]: everyone left shows their cards, the best hand wins, and exact ties [[split-pot|split the pot]]." },
       { t: "p", html: "A bet you can't afford never forces you out ([[table-stakes]]): you go all-in for what you have. You can then win from each player only as much as you put in. Their extra chips go into a [[side-pot|side pot]] that only the others can win." },
@@ -61,8 +61,8 @@ PK.LESSONS = [
         "Side pot: 70 more each from B and C = 140"
       ], result: "A can win only the [[main-pot|main pot]] (plus chips from earlier rounds). B and C play for both." },
       { t: "quiz", q: "Blinds 1/2. A player raises to 8. What's the smallest legal re-raise?", options: ["Raise to 10", "Raise to 14", "Raise to 16"], answer: 1, explain: "The raise added 6 (from 2 to 8), so a re-raise must add at least 6: 8 + 6 = 14." },
-      { t: "quiz", q: "Nobody has bet on the turn. Which can you <b>not</b> do?", options: ["Check", "Bet", "Call"], answer: 2, explain: "You can only call a bet. With none to match, you check or bet." },
-      { t: "quiz", q: "Who acts first on the flop?", options: ["Under the gun", "The first player still in on the button's left", "Always the big blind"], answer: 1, explain: "After the flop, action starts on the [[button]]'s left. Under the gun acts first only [[preflop]]." }
+      { t: "quiz", q: "Nobody has bet on the turn. Which can you <b>not</b> do?", options: ["Check", "Bet", "Call"], answer: 2, explain: "Calling means matching someone's bet, and nobody has bet. So your choices are to check (pass) or bet." },
+      { t: "quiz", q: "Before the flop, the small blind folds and everyone else calls. Who acts first on the flop?", options: ["Under the gun", "The big blind", "The button"], answer: 1, explain: "The big blind. After the flop the turn starts with the first player still in on the [[button]]'s left. The small blind sits there but has folded, so it passes to the big blind, the next seat along. Under the gun goes first only [[preflop|before the flop]], when the blinds count as the first bets." }
     ]
   },
 
@@ -101,12 +101,12 @@ PK.LESSONS = [
       { t: "h", text: "Tricky spots" },
       { t: "list", items: [
         "An ace is high or low: A-K-Q-J-T ([[broadway]]) and 5-4-3-2-A (the [[wheel]]) count; Q-K-A-2-3 doesn't.",
-        "A flush beats any straight.",
+        "A flush beats any straight, because five cards of one suit are rarer than five in a row.",
         "Full houses compare the three of a kind first: 8-8-8-2-2 beats 7-7-7-A-A.",
         "Two pair compares the higher pair, then the lower pair, then the fifth card.",
         "[[trips|Trips]] and a [[set]] are both three of a kind: trips use a pair on the board, a set uses a [[pocket-pair|pocket pair]] (a pair in your hand)."
       ] },
-      { t: "quiz", q: "Which wins: a flush or a straight?", options: ["The flush", "The straight", "They tie"], answer: 0, explain: "The [[flush]]: with five cards, it's rarer than a [[straight]]." },
+      { t: "quiz", q: "Board: {Th} {9h} {8c} {2h} {Kd}. You hold {Jc} {7d}; your opponent holds {Ah} {3h}. Who wins?", options: ["You, with a straight", "Your opponent, with a flush", "Split pot"], answer: 1, explain: "You have J-T-9-8-7, a [[straight]]. They have five hearts, {Ah} {Th} {9h} {3h} {2h}, a [[flush]]. A flush beats any straight because it's rarer, so their small hearts still win." },
       { t: "quiz", q: "Board: {Kc} {Kd} {8s} {5h} {2c}. Player A holds {As} {Jd}; Player B holds {Qh} {Jh}. Who wins?", options: ["Player A", "Player B", "Split pot"], answer: 0, explain: "Both have the board's kings, so kickers decide: A's ace beats B's queen." },
       { t: "quiz", q: "Board: {9s} {9d} {6c} {6h} {Ad}. Player A holds {Kc} {Qc}; Player B holds {Jh} {Td}. Who wins?", options: ["Player A", "Player B", "Split pot"], answer: 2, explain: "Neither hand improves the board's 9-9-6-6-A, so both [[playing-the-board|play the board]] and split." },
       { t: "quiz", q: "You hold {Ah} {5h}. The board is {Kh} {9h} {3h} {Kd} {9c}. Your opponent holds {9d} {2s}. Who wins?", options: ["You, with the ace-high flush", "Your opponent, with a full house", "Split pot"], answer: 1, explain: "They have 9-9-9-K-K, a [[full-house|full house]], which beats your [[flush]]. A paired board makes full houses possible." }
@@ -142,7 +142,7 @@ PK.LESSONS = [
         "<b>You see what they do first.</b> A check often means weakness; a bet often means strength.",
         "<b>You can keep the pot small.</b> If they check, you can check too, and the next card comes without anyone paying more ([[pot-control|pot control]]).",
         "<b>Bluffs (bets with weak hands) work more often.</b> A player who checks to you is often weak, so they often fold to your bet and you take the pot.",
-        "<b>Strong hands win bigger pots.</b> You already know whether they checked or bet before you choose how much to put in."
+        "<b>Strong hands win bigger pots.</b> If they bet, you can raise to build the pot; if they check, you can bet an amount you think they'll call."
       ] },
       { t: "p", html: "Acting after your opponent on the flop, turn and river is being [[in-position|in position]]; acting before is [[out-of-position|out of position]]. The [[btn|button]] acts last after the flop, the best seat; the blinds act first, the worst." },
       { t: "h", text: "Why earlier seats play fewer hands" },
@@ -152,17 +152,16 @@ PK.LESSONS = [
         "Under the gun, 5 still to act: 41%, about 2 in 5",
         "Hijack, 4 still to act: 34%, about 1 in 3",
         "Cutoff, 3: 27%   ·   Button, 2: 19%   ·   Small blind, 1: 10%"
-      ], result: "The more players still to act, the likelier one has you beaten, so early seats need stronger hands. Most of those players will also act after you on the flop, turn and river." },
+      ], result: "It works like a raffle: the more tickets still to be drawn, the likelier one of them wins. So the more players still to act, the likelier one holds a big hand that beats yours, and early seats need stronger hands. Most of those players will also act after you on the flop, turn and river." },
       { t: "h", text: "At a full 9-player table" },
       { t: "p", html: "A [[full-ring|full ring]] table of 9 adds three seats at the front: [[utg|UTG]], [[utg1|UTG+1]], UTG+2, [[lojack|lojack]], [[hijack|hijack]], [[cutoff|cutoff]], button, small blind, big blind. The groups are [[early-position|early position]] (UTG to UTG+2), [[middle-position|middle position]] (lojack, hijack), [[late-position|late position]] (cutoff, button) and the blinds." },
       { t: "widget", name: "positions" },
       { t: "p", html: "You play every seat once per [[orbit]] (one trip of the button round the table)." },
-      { t: "tip", html: "Play more hands from late seats and fewer from early ones." },
-      { t: "cards", hole: ["Qc", "Td"], caption: "{Qc} {Td}: fold it [[utg|under the gun]], with five players still to act; raise it from the [[cutoff]] or [[btn|button]]." },
-      { t: "quiz", q: "Six players; you're in the hijack. How many act after you before the flop?", options: ["2", "4", "5"], answer: 1, explain: "4: the cutoff, button, small blind and big blind. Before the flop the big blind acts last, because the blinds already bet and everyone else answers first." },
-      { t: "quiz", q: "Which seat acts last on the flop, turn and river?", options: ["The big blind", "The button", "Under the gun"], answer: 1, explain: "The [[btn|button]]. The big blind acts last only [[preflop|before the flop]], because the blinds already bet. Every later round starts just left of the button, so the button goes last." },
-      { t: "quiz", q: "The button raises, the small blind folds, and you call from the big blind. After the flop, who acts first?", options: ["You", "The button", "Whoever raised before the flop, always"], answer: 0, explain: "With the small blind gone, you're first on the button's left, so you act first: [[out-of-position|out of position]]." },
-      { t: "quiz", q: "Why play fewer hands under the gun?", options: ["You have to post a blind", "More players act after you, and you'll usually act first after the flop", "Your cards are dealt last"], answer: 1, explain: "With five players still to act, there's about a 2 in 5 chance one holds a big hand, and you'll usually act before them after the flop. Both mean you need strong hands from [[early-position|early position]]." }
+      { t: "cards", hole: ["Qc", "Td"], caption: "{Qc} {Td}: fold it [[utg|under the gun]], where five players still act after you and there's about a 2 in 5 chance one holds a big hand like A-Q or K-Q that beats it. Raise it from the [[cutoff]] (three players left) or the [[btn|button]] (two left, and last to act on the flop)." },
+      { t: "quiz", q: "Nine players; you're in the [[lojack]]. How many players act after you before the flop?", options: ["3", "5", "6"], answer: 1, explain: "5: the hijack, cutoff, button, small blind and big blind. The two blinds still count as players behind you before the flop: their forced bets are the first bets, so they act last in that round." },
+      { t: "quiz", q: "Six players. The button folds before the flop; the cutoff, small blind and big blind see the flop. Who acts last on the flop?", options: ["The big blind", "The cutoff", "The small blind"], answer: 1, explain: "The cutoff. After the flop the turn starts with the first player still in on the button's left and goes round the table: small blind, big blind, cutoff. The button would normally go last, but it folded, so the last turn falls to the cutoff, the seat just before it." },
+      { t: "quiz", q: "The button raises, the small blind folds, and you call from the big blind. After the flop, who acts first?", options: ["You", "The button", "Whoever raised before the flop, always"], answer: 0, explain: "With the small blind gone, you're the first player still in on the button's left, so you act first on every round after the flop: [[out-of-position|out of position]]. The button sees what you do each time before deciding." },
+      { t: "quiz", q: "Nine players; you're UTG+1, with seven players still to act. About how likely is it that at least one of them holds a big hand?", options: ["About 1 in 5", "About 1 in 3", "About 1 in 2"], answer: 2, explain: "Each player misses a big hand 9 times in 10, so all seven miss about 48% of the time (0.9 multiplied by itself seven times). At least one has one the other 52%, about 1 in 2. That's why full tables open even fewer hands from the [[early-position|early seats]]." }
     ]
   },
 
@@ -174,10 +173,10 @@ PK.LESSONS = [
     minutes: 8,
     summary: "Which two-card hands are worth playing from each seat, and why.",
     sections: [
-      { t: "p", html: "Choosing [[starting-hand|starting hands]] (your two hole cards) is the first skill to learn. Good players fold about three hands in four before the flop: a fold costs nothing, while weak hands lose chips over time." },
+      { t: "p", html: "Choosing [[starting-hand|starting hands]] (your two hole cards) is the first skill to learn. Good players fold about three hands in four before the flop. Folding costs nothing, while a weak hand that keeps playing is often second best when the chips go in, and those losses add up." },
       { t: "h", text: "What makes a hand good?" },
       { t: "list", items: [
-        "<b>High cards</b> make high pairs. Aces and kings are worth most.",
+        "<b>High cards</b> make high pairs, which beat lower pairs. Aces and kings are worth most.",
         "<b>Pairs</b>: a [[pocket-pair|pocket pair]] (two of a rank) is already a pair, and 1 flop in 8.5 makes it three of a kind, a [[set]].",
         "<b>[[suited|Suited]] cards</b> can make a [[flush]]. That adds only a few wins in every 100, but gives you more ways to keep playing after the flop.",
         "<b>Connected cards</b> ([[connectors]]) like {9s} {8s} make straights in several ways."
@@ -207,30 +206,30 @@ PK.LESSONS = [
         "<b>Suited</b>: two cards of one suit make a flush only about 1 time in 16. {Th} {4h} is still only top 47%: a fold from every seat but a close call on the button.",
         "<b>Any ace</b>: if you and an opponent both pair the ace, the bigger second card wins. {As} {4c} often loses to A-J or A-K.",
         "<b>Connected</b>: cards like 9-8 make a straight only about 1 time in 11.",
-        "<b>Small pairs</b>: 2-2 usually needs to flop three of a kind (about 1 flop in 8.5). Otherwise the board almost always shows a card higher than your pair."
+        "<b>Small pairs</b>: 2-2 usually needs to flop three of a kind (about 1 flop in 8.5). Otherwise the board almost always shows a card higher than your pair, and anyone who pairs that card beats you."
       ] },
-      { t: "p", html: "Hands just inside or outside the line are close calls: raising or folding them are both fine. The chart shades them lighter." },
+      { t: "p", html: "Hands just above or below a seat's limit, like a top-23% hand where the limit is the top 21%, are close calls: raising them wins about as much as folding, so either is fine. The chart shades them lighter." },
       { t: "h", text: "Why the percentage grows seat by seat" },
-      { t: "p", html: "Each seat further round the table has fewer players still to act, so less chance one of them holds a big hand: about 2 in 5 [[utg|under the gun (UTG)]], with five still to act, but 1 in 5 on the [[btn|button (BTN)]], with two. Later seats also act after more players on the flop, turn and river. So each seat can open more hands than the one before." },
+      { t: "p", html: "Each seat further round the table has fewer players still to act, so less chance one of them holds a big hand: about 2 in 5 [[utg|under the gun (UTG)]], with five still to act, but 1 in 5 on the [[btn|button (BTN)]], with two. A weaker hand is fine when it's less likely to run into a better one. Later seats also act after more players on the flop, turn and river, so each seat can open more hands than the one before." },
       { t: "widget", name: "handChart" },
       { t: "h", text: "What to open from each seat (six players)" },
       { t: "p", html: "These are the lines the coach and drills use: six players, each starting with 100 big blinds of chips. When it's [[folded-to|folded to you]], raise these hands and fold the rest." },
       { t: "list", items: [
-        "<b>[[utg|Under the gun]] (UTG)</b>, 5 still to act: <b>top 15%</b>, about 1 hand in 7. 55+, AK, AQ, ATs+, KQs, KJs, QJs, JTs. Close calls: 44, KJo, A5s.",
-        "<b>[[hijack|Hijack]] (HJ)</b>, 4 still to act: <b>top 21%</b>, about 1 in 5. One fewer player to fear, so add 44, A9s, K9s, T9s, AJo, KQo, KJo. Close calls: 33, ATo, JTo, QTo.",
+        "<b>[[utg|Under the gun]] (UTG)</b>, 5 still to act: <b>top 15%</b>, about 1 hand in 7. 55+, AK, AQ, KQ, ATs+, KJs, QJs, JTs. Close calls: 44, AJo, KJo, A9s, A5s.",
+        "<b>[[hijack|Hijack]] (HJ)</b>, 4 still to act: <b>top 21%</b>, about 1 in 5. One fewer player who might hold a big hand, so add 44, A9s, K9s, T9s, AJo, KJo. Close calls: 33, ATo, JTo, QTo.",
         "<b>[[cutoff|Cutoff]] (CO)</b>, 3 still to act: <b>top 28%</b>, just over 1 in 4. Add 33, all suited aces, K8s, 98s, ATo, KTo, QTo, JTo. Close calls: 22, 87s, T9o, A9o.",
         "<b>[[btn|Button]] (BTN)</b>, 2 still to act, and last on the flop, turn and river: <b>top 45%</b>, nearly half. All pairs and suited kings, [[suited-connectors|suited connectors]] like 76s, 65s, 54s, plus A7o, K9o, Q9o, J9o, T9o. Close calls: A5o, K8o, A4o, 64s.",
         "<b>[[sb|Small blind]] (SB)</b>, 1 still to act: <b>top 38%</b>, about 2 in 5, tighter than the button because you act first after the flop. All pairs, suited aces and kings, 76s, A9o, A8o, Q9o, J9o, T9o. Close calls: K9o, 65s, A7o.",
-        "<b>[[bb|Big blind]] (BB)</b>, facing a raise: you've already paid 1 big blind, so calling is cheap. Call small raises with many hands, especially suited and connected ones ([[blind-defense|defending your blind]]). At 1/2, if the button raises to 5 and the small blind folds, you call 3 more to win the 8 already in.",
-        "<b>After someone raises</b>: re-raise (a [[three-bet|3-bet]]) with QQ+ and AK; call with other pairs and AQs, AJs, KQs, best when you'll act after the raiser; fold the rest. The betting lesson explains why."
+        "<b>[[bb|Big blind]] (BB)</b>, facing a raise: you've already paid 1 big blind, so calling is cheap. Call small raises with many hands, especially suited and connected ones ([[blind-defense|defending your blind]]). At 1/2, if the button raises to 5 and the small blind folds, you call 3 more for a shot at the 8 already in, so you need to win only a little over 1 time in 4 to break even.",
+        "<b>After someone raises</b>: re-raise (a [[three-bet|3-bet]]) with QQ+ and AK; call with other pairs and AQs, AJs, KQs, best when you'll act after the raiser; fold the rest. A raiser usually holds a good hand, so it takes a better one to play back; the betting lesson explains more."
       ] },
-      { t: "p", html: "<i>Full tables play tighter.</i> With seven or more players, under the gun has six or more players still to act, so this app opens only about 11% there (1 hand in 9), and the seats after it tighten too." },
+      { t: "p", html: "<i>Full tables play tighter.</i> With seven or more players, under the gun has six or more players still to act, about an even chance one holds a big hand. So this app opens only the top 11% there (about 1 hand in 9), and the seats after it tighten too." },
       { t: "tip", html: "When it's folded to you, raise or fold; don't just call the big blind ([[limp|limping]]). If everyone folds to your raise, the hand ends and you take the blinds' chips. If someone calls, your raise has told them you're strong, so a bet on the flop often makes them fold." },
-      { t: "quiz", q: "'Open the top 21% from the hijack' means…", options: ["Raise the best 21 or so of every 100 hands you're dealt there, and fold the rest", "Raise 21% of the time with any hand", "You'll win 21% of the hands you play"], answer: 0, explain: "The [[top-percent|top 21%]] is the best slice of all hands, about 1 in 5. Raise those from the hijack when it's folded to you." },
-      { t: "quiz", q: "Which hands does 'KTs+' include?", options: ["KTs, KJs and KQs", "KTs and every suited king below it", "Any king with a ten or better, suited or not"], answer: 0, explain: "The + climbs the second card to just below the first, and the s keeps them suited." },
-      { t: "quiz", q: "Which is generally better to play: {Kh} {Jh} or {Kc} {Jd}?", options: ["K-J suited", "K-J offsuit", "They're equal"], answer: 0, explain: "[[suited|Suited]] cards can make flushes: a few percent more wins, and an easier hand to play after the flop." },
-      { t: "quiz", q: "About how often are you dealt a pocket pair?", options: ["1 in 6 hands", "1 in 17 hands", "1 in 50 hands"], answer: 1, explain: "78 of the 1,326 possible hands are pairs: about 1 in 17." },
-      { t: "quiz", q: "Six players; you're under the gun. Which hand do you fold?", options: ["{Qs} {Qd}", "{Ah} {Kc}", "{Qh} {Tc}"], answer: 2, explain: "Q-T offsuit is about the top 21%, outside the 15% you open with five players still to act. It's often [[dominated]] by A-Q, K-Q and Q-J, and you'll usually act first after the flop." }
+      { t: "quiz", q: "Six players. A hand ranks top 35%. It's folded to you. In which seat does it first become a clear raise?", options: ["The cutoff", "The button", "The small blind"], answer: 1, explain: "The button. Top 35% means about 35 in 100 hands are this good or better, roughly 1 in 3. The cutoff opens only the best 28, so this hand is too weak there; the button opens the best 45, so it's comfortably in. A smaller number means a stronger hand." },
+      { t: "quiz", q: "Which hands does 'KTs+' include?", options: ["KTs, KJs and KQs", "KTs and every suited king below it", "Any king with a ten or better, suited or not"], answer: 0, explain: "The + raises the second card one step at a time (T, then J, then Q) until it's just below the king, and the s keeps them all suited." },
+      { t: "quiz", q: "All-in against one random hand, about how much more often does {Kh} {Jh} win than {Kc} {Jd}?", options: ["About 2 or 3 more times in 100", "About 15 more times in 100", "About twice as often"], answer: 0, explain: "About 2 or 3 more times in 100 (63% against 60%). Two [[suited]] cards make a flush only about 1 time in 16, and some of those hands would have won anyway. It helps, but being suited doesn't make a weak hand worth playing." },
+      { t: "quiz", q: "You play 120 hands. About how many times should you expect a pocket pair?", options: ["About 2", "About 7", "About 20"], answer: 1, explain: "A pair comes about 1 hand in 17 (78 of the 1,326 possible two-card hands), and 120 ÷ 17 ≈ 7. Pocket aces alone come only 1 hand in 221, so you may not see them at all." },
+      { t: "quiz", q: "Six players; you're under the gun. Which hand do you fold?", options: ["{7s} {7d}", "{Js} {Ts}", "{Qh} {Tc}"], answer: 2, explain: "Fold Q-T offsuit. It's about the top 21%, roughly 1 hand in 5, but under the gun you open only the best 1 in 7, because five players still act after you. When one of them plays back, they often hold A-Q, K-Q or Q-J, which [[dominated|dominate]] it. 7-7 and J-T suited are both on the under-the-gun list." }
     ]
   },
 
@@ -246,7 +245,7 @@ PK.LESSONS = [
       { t: "list", items: [
         "<b>Value</b>: you think you have the best hand and want worse hands to call, so you win more chips. That's a [[value-bet|value bet]].",
         "<b>Bluff</b>: you probably have the worse hand and want better hands to fold. That's a [[bluff]]. With a [[draw|draw]] (a hand one card from strong, like four cards of one suit), it's a [[semi-bluff]]: if they call, you can still win by hitting your card.",
-        "<b>[[protection|Protection]]</b>: you probably have the best hand, but many cards still to come could give someone a better hand. A bet makes players hoping for those cards pay, or fold. Bet for protection only with a hand you'd also bet for value."
+        "<b>[[protection|Protection]]</b>: you probably have the best hand, but many cards still to come could give someone a better hand. A bet makes players hoping for those cards pay, or fold. So protection is an extra reason to bet a good hand, never a reason on its own to bet a weak one."
       ] },
       { t: "tip", html: "If none of the three fits, check or fold. 'Betting to see where I'm at' tells you nothing: worse hands fold, and only better hands call." },
       { t: "h", text: "Opening the pot" },
@@ -256,10 +255,10 @@ PK.LESSONS = [
         "Folded to you: raise to 5–6",
         "One limper: raise to 8 (3 bb + 1)",
         "Two limpers: raise to 10 (3 bb + 2)"
-      ], result: "Limpers make the pot bigger, so raise more. A bigger raise also gets fewer callers, and fewer opponents means fewer chances someone beats you." },
+      ], result: "Each limper has already put in 1 bb, so a small raise would give them a cheap price to call. Adding 1 bb each keeps calling expensive, and fewer callers means fewer chances someone beats you." },
       { t: "h", text: "Re-raises (3-bets)" },
       { t: "p", html: "A re-raise before the flop is a [[three-bet|3-bet]]: the big blind is bet 1, the open bet 2, the re-raise bet 3. Re-raise that and it's a [[four-bet|4-bet]]." },
-      { t: "p", html: "3-bet to about 3 times the open [[in-position|in position]] (acting after the raiser later), and 4 times [[out-of-position|out of position]] (acting first, as from the blinds). Acting first is a handicap, so you charge more: the raiser pays more for the better seat, and folds more often." },
+      { t: "p", html: "3-bet to about 3 times the open [[in-position|in position]] (acting after the raiser later), and 4 times [[out-of-position|out of position]] (acting first, as from the blinds). Acting first on every later round makes a hand harder to play, so you charge more: the raiser pays more for the better seat, or folds and leaves you the pot." },
       { t: "math", title: "3-bet sizing", lines: [
         "They open to 6.",
         "On the button (BTN), last after the flop: 3 × 6 = 3-bet to 18",
@@ -271,7 +270,7 @@ PK.LESSONS = [
       { t: "p", html: "Raised before the flop? You'll often bet the flop too: a [[c-bet|continuation bet]] (c-bet). Two unpaired cards fail to pair the flop about 2 times in 3, your opponent's included, and your raise said 'strong', so they often fold to a bet. Sizes run from ⅓ to ¾ of the pot." },
       { t: "p", html: "Bet small (⅓ pot) on [[dry-board|dry boards]]: ranks far apart and mixed suits, so the caller rarely paired or got close to a straight or flush. Bet bigger (⅔–¾ pot) on [[wet-board|wet boards]]: close ranks or shared suits, so many hands are one card from a straight or flush; make them pay to see the next card." },
       { t: "cards", board: ["Ks", "7d", "2c"], caption: "Dry: far apart, three suits. It rarely helps the caller, so bet small." },
-      { t: "cards", board: ["Jh", "Th", "8c"], caption: "Wet: straight and flush draws everywhere. Bet bigger with strong hands; check more weak ones." },
+      { t: "cards", board: ["Jh", "Th", "8c"], caption: "Wet: straight and flush draws everywhere, so the caller often has a piece of it. Bet bigger with strong hands; check more weak ones." },
       { t: "h", text: "How much to bet with a strong hand" },
       { t: "p", html: "Bet the most that a worse hand will still call. Against a [[calling-station|calling station]] (who calls far too often), that's big; against a cautious player, smaller. Bigger bets also mean the caller must win more often to make calling pay ([[bet-sizing|bet sizing]])." },
       { t: "table", head: ["Bet size", "In a 30-chip pot", "Caller needs to win"], rows: [
@@ -285,9 +284,9 @@ PK.LESSONS = [
         "One win (+45) covers three losing calls (3 × 15), so they need 1 win in 4: 25%.",
         "As a formula: bet ÷ (pot + 2 × bet) = 15 ÷ 60"
       ], result: "Win more often than that and calling makes money. Stage 3 (pot odds) makes this a habit." },
-      { t: "quiz", q: "Blinds 1/2, two limpers. You raise with {Ad} {Qd}. What size?", options: ["Raise to 4", "Raise to 10", "Raise to 30"], answer: 1, explain: "3 big blinds (6) plus 1 big blind per limper (4): 10." },
-      { t: "quiz", q: "You're in the big blind (BB); the button (BTN) opens to 5. Which 3-bet size fits?", options: ["To 10", "To 20", "To 50"], answer: 1, explain: "You'll act first after the flop, so make it about 4 times the open: 4 × 5 = 20." },
-      { t: "quiz", q: "Why does a continuation bet work so often?", options: ["Two unpaired cards miss the flop about 2 times in 3, and your raise told a strong story", "The caller has to fold to any bet", "The flop always helps the raiser"], answer: 0, explain: "The flop misses most hands, theirs included, and your raise said 'strong'. So a bet often makes them fold." }
+      { t: "quiz", q: "Blinds 1/2, three limpers. You raise with {Ad} {Qd}. What size?", options: ["Raise to 6", "Raise to 12", "Raise to 30"], answer: 1, explain: "Start at 3 big blinds (6) and add 1 big blind (2) for each limper: 6 + 6 = 12. Each limper has already put in 2, so a raise to 6 would let them all call cheaply." },
+      { t: "quiz", q: "You're in the big blind (BB); the button (BTN) opens to 5. Which 3-bet size fits?", options: ["To 10", "To 20", "To 50"], answer: 1, explain: "From the big blind you'll act first on every round after the flop, so make it about 4 times the open: 4 × 5 = 20. The bigger price makes the button pay more for acting last, or fold." },
+      { t: "quiz", q: "You raised with {Ac} {Kd} and the big blind called. The flop is {Qs} {7d} {2c} and they check. What do you do?", options: ["Bet about ⅓ of the pot", "Bet the whole pot", "Check and give up"], answer: 0, explain: "Bet small. Their two cards miss this flop about 2 times in 3 as well, and your raise said 'strong', so they'll often fold and leave you the pot. On a dry board few hands can call even a small bet, so betting the whole pot risks more without making many more hands fold." }
     ]
   },
 
@@ -299,7 +298,7 @@ PK.LESSONS = [
     minutes: 5,
     summary: "Count the cards that win you the hand, and turn that count into a percentage in your head.",
     sections: [
-      { t: "p", html: "A [[draw]] needs one more good card. Your [[outs]] are the unseen cards that would give you the likely best hand: count the cards that complete it (each suit has 13, each rank 4) and take away those you can see. On the flop 47 cards are unseen; on the turn, 46." },
+      { t: "p", html: "A [[draw]] needs one more good card. Your [[outs]] are the unseen cards that would give you the likely best hand: count the cards that complete it (each suit has 13, each rank 4) and take away those you can see. On the flop 47 cards are unseen (52 minus your 2 and the board's 3); on the turn, 46." },
       { t: "cards", hole: ["Ah", "9h"], board: ["Kh", "7h", "2c"], caption: "[[flush-draw|Flush draw]]: 13 hearts minus the 4 you see = <b>9 outs</b>." },
       { t: "cards", hole: ["9c", "8d"], board: ["7s", "6h", "2d"], caption: "[[open-ended|Open-ended straight draw]] (open at both ends): any ten or five, 4 + 4 = <b>8 outs</b>." },
       { t: "cards", hole: ["9c", "8d"], board: ["Qs", "Th", "3d"], caption: "[[gutshot|Gutshot]] (a straight missing a middle card): only a jack fills it, <b>4 outs</b>." },
@@ -319,7 +318,7 @@ PK.LESSONS = [
       { t: "h", text: "Discounting outs" },
       { t: "p", html: "[[dirty-outs|Dirty outs]] complete your hand but may give someone a better one: a straight card that's also a third heart, or one that pairs the board when a [[full-house|full house]] is possible. Count them as half an out or none. [[overcards|Overcard]] outs are shaky too, since top pair doesn't always win." },
       { t: "h", text: "The rule of 2 and 4" },
-      { t: "p", html: "No need to memorise the table. With one card to come, outs × 2 is roughly your chance; with two to come (seeing both turn and river), outs × 4. That's the [[rule-of-2-and-4|rule of 2 and 4]]." },
+      { t: "p", html: "No need to memorize the table. With one card to come, outs × 2 is roughly your chance; with two to come (seeing both turn and river), outs × 4. That's the [[rule-of-2-and-4|rule of 2 and 4]]." },
       { t: "math", title: "Why it works", lines: [
         "Each out is 1 of about 47 unseen cards: about a 2% chance per card.",
         "One card to come: outs × 2%. Two cards: two tries, roughly double, outs × 4%."
@@ -331,7 +330,7 @@ PK.LESSONS = [
       ], result: "Close enough to decide with. Above 8 outs, subtract (outs − 8) from the × 4 figure: 15 outs is 60 − 7 = 53% (exact 54%)." },
       { t: "tip", html: "Use × 4 only when you'll surely see both cards, as when you're all-in on the flop. Facing a bet on each card, use × 2: you pay one card at a time." },
       { t: "widget", name: "outs" },
-      { t: "quiz", q: "{Qs} {Js} on a {Ks} {7s} {2d} flop. How many flush outs?", options: ["8", "9", "13"], answer: 1, explain: "13 spades minus the 4 you can see = 9." },
+      { t: "quiz", q: "{Qs} {Js} on a {Ks} {7s} {2d} flop. How many flush outs?", options: ["8", "9", "13"], answer: 1, explain: "13 spades minus the 4 you can see (your two and the two on the board) = 9." },
       { t: "quiz", q: "On the turn you have an open-ended straight draw. Roughly how often do you hit on the river?", options: ["About 8%", "About 17%", "About 32%"], answer: 1, explain: "8 outs × 2 ≈ 16% (exactly 8 ÷ 46 = 17%). 32% is from the flop, with two cards to come." },
       { t: "quiz", q: "{Th} {9h} on a {Jh} {8c} {2h} flop. How many outs to a straight or flush?", options: ["12", "15", "17"], answer: 1, explain: "9 hearts plus 8 queens and sevens, minus the {Qh} and {7h} already counted: 9 + 6 = 15." }
     ]
@@ -349,7 +348,7 @@ PK.LESSONS = [
       { t: "h", text: "Pot odds as a ratio" },
       { t: "p", html: "Compare the whole [[pot]], their [[bet]] included, with your [[call]]. Pot 60 and they bet 20: the pot is now 80, and you call 20. You're getting 80 to 20, or 4 to 1." },
       { t: "h", text: "Pot odds as a percentage" },
-      { t: "p", html: "Percentages are easier. Your [[equity]] is how often you'd win if all the cards were dealt out. Your [[required-equity|required equity]] is how often you must win to break even: your call ÷ the whole pot after you call. (See [[odds-vs-percent|odds vs. percentages]].)" },
+      { t: "p", html: "Percentages are easier, because you can compare them directly with how often your hand wins. Your [[equity]] is how often you'd win if all the cards were dealt out. Your [[required-equity|required equity]] is how often you must win to break even: your call ÷ the whole pot after you call. (See [[odds-vs-percent|odds vs. percentages]].)" },
       { t: "math", title: "The formula", lines: [
         "Required equity = your call ÷ (pot including their bet + your call)"
       ], result: "If your equity is higher than this, calling makes money in the long run." },
@@ -380,16 +379,16 @@ PK.LESSONS = [
       { t: "math", title: "Example 4: call with a flush draw?", lines: [
         "Turn. Pot 100, they bet 50. You have a [[flush-draw|flush draw]].",
         "You need 50 ÷ 200 = 25%. You have 9 ÷ 46 = 19.6%."
-      ], result: "Fold, unless you'll win enough extra when you hit ([[implied-odds|implied odds]])." },
+      ], result: "Fold, unless you'll win enough extra chips on later bets when you hit ([[implied-odds|implied odds]])." },
       { t: "math", title: "Example 5: the same draw against a small bet", lines: [
         "Turn. Pot 100, they bet 25.",
         "You need 25 ÷ 150 = 17%. You have 19.6%."
       ], result: "<b>Call</b>: a small bet makes calling with a draw cheap enough." },
       { t: "tip", html: "Three numbers cover most bets: half pot needs 25%, pot-size 33%, twice the pot 40%. Compare them with your [[outs]] × 2, or × 4 when all-in on the flop." },
       { t: "widget", name: "potOdds" },
-      { t: "quiz", q: "Pot 30; they bet 15 (half pot). What equity do you need to call?", options: ["15%", "25%", "50%"], answer: 1, explain: "15 ÷ (45 + 15) = 25%." },
-      { t: "quiz", q: "Turn: pot 80, they bet 80. Your open-ended draw hits about 17%. Call or fold?", options: ["Call", "Fold"], answer: 1, explain: "A pot-size bet needs 33% and you have 17%. Fold: only huge [[implied-odds|implied odds]] could close that gap." },
-      { t: "quiz", q: "River: pot 90, they bet 30. You think you win 1 time in 4. What do you do?", options: ["Call: 25% is more than the 20% you need", "Fold: 25% is less than 50%", "Fold: you need 33%"], answer: 0, explain: "You need 30 ÷ 150 = 20%, and 25% beats it." }
+      { t: "quiz", q: "Pot 45; they bet 30. What equity do you need to call?", options: ["20%", "29%", "40%"], answer: 1, explain: "Calling 30 lets you win the 75 in the middle (the 45 pot plus their 30). 30 ÷ (75 + 30) = 29%, so you must win about 2 times in 7." },
+      { t: "quiz", q: "Turn: pot 80, they bet 80. Your open-ended draw hits about 17%. What do you do?", options: ["Call: 17% is enough against this bet", "Fold: you need 33%", "Fold: you need 50%"], answer: 1, explain: "You call 80 to win 160 (the 80 pot plus their 80): 80 ÷ (160 + 80) = 33%. Your draw hits about half that often, so fold. The 50% guess forgets that a win also collects the 80 that was in the pot before the bet." },
+      { t: "quiz", q: "River: pot 90, they bet 30. You think you win 1 time in 4. What do you do?", options: ["Call: 25% is more than the 20% you need", "Fold: 25% is less than 50%", "Fold: you need 33%"], answer: 0, explain: "Calling 30 wins the 120 in the middle: 30 ÷ (120 + 30) = 20%. Winning 1 time in 4 is 25%, more than you need, so the call makes money over time." }
     ]
   },
 
@@ -468,9 +467,9 @@ PK.LESSONS = [
         ["One pair", "43.8%"],
         ["High card", "17.4%"]
       ] },
-      { t: "quiz", q: "How often does a pocket pair flop a set or better?", options: ["About 1 in 4", "About 1 in 8.5", "About 1 in 50"], answer: 1, explain: "11.8%, or 7.5 to 1 against. That's why small pairs need [[implied-odds|implied odds]] (a big pot to win when they hit) to be worth a call." },
-      { t: "quiz", q: "Q-Q is all-in against A-K offsuit before the flop. Who is the favourite?", options: ["Q-Q, at about 57%", "A-K, at about 60%", "It's exactly 50/50"], answer: 0, explain: "The pair is a small favourite: 57% against offsuit A-K, 54% against suited." },
-      { t: "quiz", q: "You hold A-K. How often does the flop give you at least a pair?", options: ["About 1 in 3", "About 2 in 3", "About 9 in 10"], answer: 0, explain: "A-K misses 67.6% of flops, so it pairs about 1 time in 3. By the river it pairs about half the time." }
+      { t: "quiz", q: "You call 6 with {4c} {4d}, planning to fold unless you flop a set. On average, how much must you win each time you do flop one for these calls to pay?", options: ["About 12", "About 45", "About 200"], answer: 1, explain: "A set comes about 1 flop in 8.5, so for every hit you miss about 7.5 times and lose 6 each time: 7.5 × 6 = 45. That's why small pairs need [[implied-odds|implied odds]]: you and the raiser both need plenty of chips left for a hit to win that much." },
+      { t: "quiz", q: "You hold {Jh} {Jd}, all-in before the flop against {Ac} {Qs}. About how often do you win?", options: ["About 80%", "About 55%", "About 30%"], answer: 1, explain: "Both their cards are higher than your jacks, so it's a pair against two overcards: close to a [[coin-flip|coin flip]], about 55% for you. They win when an ace or queen comes and you don't improve." },
+      { t: "quiz", q: "You hold A-K. How often does the flop give you at least a pair?", options: ["About 1 in 3", "About 2 in 3", "About 9 in 10"], answer: 0, explain: "A-K misses 67.6% of flops, so it pairs about 1 time in 3. The other 2 flops in 3 you have only ace high and must decide whether to bet anyway." }
     ]
   },
 
@@ -517,7 +516,7 @@ PK.LESSONS = [
       { t: "p", html: "Any single hand is mostly luck ([[variance]]): +EV calls lose and −EV calls win. Over thousands of hands, EV wins out. So avoid [[results-oriented|results-oriented thinking]]: ask 'was it right with what I knew?', not 'did I win?'" },
       { t: "tip", html: "The session review grades your decisions, not your results: a call the odds supported scores well even if you lost the hand." },
       { t: "quiz", q: "You call 20 to win 100 with 25% equity. What's the EV?", options: ["−5 chips", "+10 chips", "+25 chips"], answer: 1, explain: "0.25 × 100 − 0.75 × 20 = 25 − 15 = +10 chips." },
-      { t: "quiz", q: "You go all-in as an 80% favourite and lose. What should you conclude?", options: ["I played it wrong", "The decision was good; this was variance", "I should avoid all-ins"], answer: 1, explain: "An 80% favourite still loses 1 time in 5. The decision was +EV; the result was [[variance]]." }
+      { t: "quiz", q: "River: you call a big bet with a hand that wins 1 time in 5, when the price needed 1 time in 3. You win the pot. How do you judge the call?", options: ["Good: you won the pot", "A mistake: made often, it loses chips", "Fine: wins and losses even out"], answer: 1, explain: "A mistake. You needed to win 1 time in 3 and win only 1 time in 5, so over many tries this call loses chips. Winning this once was luck ([[variance]]) and doesn't make the next call like it any better." }
     ]
   },
 
@@ -537,7 +536,7 @@ PK.LESSONS = [
       { t: "cards", board: ["Jh", "Th", "8c"], caption: "[[wet-board|Wet]] and [[two-tone]] (two of a suit): made straights (Q-9, 9-7), [[open-ended|open-ended]] draws, [[gutshot|gutshots]] and flush draws are all possible." },
       { t: "p", html: "The best hand can change with every card. Bet bigger (⅔ pot or more) with strong hands to make the draws pay, and go carefully with one pair: {As} {Jd} has top pair here, but many turn cards, like any heart, nine or queen, could give someone a better hand." },
       { t: "h", text: "Paired boards" },
-      { t: "cards", board: ["Qd", "Qc", "5s"], caption: "[[paired-board|Paired]]: only a queen makes [[trips]] (three of a kind), and few players hold one. Small bets work well." },
+      { t: "cards", board: ["Qd", "Qc", "5s"], caption: "[[paired-board|Paired]]: only a queen makes [[trips]] (three of a kind), and just two are left. Most hands miss this board, so a small bet often makes them fold." },
       { t: "p", html: "A paired board has only two different ranks, so fewer hands <i>connect</i> with it (make a pair, a draw or better). When the turn or river pairs the board, straights and flushes weaken, because a [[full-house|full house]] is now possible." },
       { t: "h", text: "Monotone boards" },
       { t: "cards", board: ["Ah", "8h", "3h"], caption: "[[monotone|Monotone]] (all one suit): any two hearts already make a [[flush]]." },
@@ -548,10 +547,11 @@ PK.LESSONS = [
         ["Paired", "{Qd} {Qc} {5s}", "Small bets; few hands connect"],
         ["Monotone", "{Ah} {8h} {3h}", "Careful; a high card of the suit matters a lot"]
       ] },
-      { t: "h", text: "Who does the board favour?" },
-      { t: "p", html: "High boards like {Ad} {Ks} {4c} favour the preflop raiser, who holds more A-A, K-K and A-K (a caller would usually have re-raised those). That's a [[range-advantage|range advantage]]: of all the hands each player could have, the raiser's list has more strong ones here. Low, connected boards like {7s} {6s} {5d} suit the caller's small pairs and [[suited-connectors|suited connectors]]. Bet more often when the board favours you." },
-      { t: "quiz", q: "Which flop is the wettest?", options: ["{Kc} {7s} {2d}", "{9h} {8h} {6c}", "{Qs} {Qd} {3c}"], answer: 1, explain: "9-8-6 with two hearts allows made straights (T-7, 7-5), many straight draws and flush draws." },
-      { t: "quiz", q: "You raised before the flop. The flop is {Ks} {7d} {2c} and the big blind checks to you. What's a sensible c-bet size?", options: ["About ⅓ pot", "About 2× pot", "You must check"], answer: 0, explain: "The board rarely hits the caller, so a small bet wins often and risks little." }
+      { t: "h", text: "Who does the board favor?" },
+      { t: "p", html: "High boards like {Ad} {Ks} {4c} favor the preflop raiser, who holds more A-A, K-K and A-K (a caller would usually have re-raised those). That's a [[range-advantage|range advantage]]: of all the hands each player could have, the raiser's list has more strong ones here." },
+      { t: "p", html: "Low, connected boards like {7s} {6s} {5d} suit the caller's small pairs and [[suited-connectors|suited connectors]], while the raiser's high cards mostly miss. Bet more often when the board favors you, since your opponent will more often have missed it." },
+      { t: "quiz", q: "Which flop is the driest?", options: ["{Qh} {Jd} {4c}", "{Ks} {8d} {3c}", "{7h} {6h} {2c}"], answer: 1, explain: "K-8-3 in three suits. The ranks are too far apart for any hand to have a straight draw, and three suits mean no flush draw. Q-J-4 gives K-T and T-9 [[open-ended|open-ended]] straight draws; 7-6-2 with two hearts gives flush draws and straight draws like 9-8 or 5-4." },
+      { t: "quiz", q: "You raised before the flop and the big blind called. The flop is {Ad} {7c} {2h} and they check. What size continuation bet fits?", options: ["About ⅓ pot", "About ¾ pot", "About 2× pot"], answer: 0, explain: "About ⅓ pot. Three suits and ranks far apart leave few draws to charge, and you hold an ace more often than they do, because they'd usually have re-raised their best aces. A small bet makes most of their hands fold and costs little when it doesn't." }
     ]
   },
 
@@ -565,9 +565,9 @@ PK.LESSONS = [
     sections: [
       { t: "p", html: "Beginners guess one hand: 'he has A-K'. Strong players list every hand the opponent could have, a [[range]], and cross hands off as the opponent acts. That's [[hand-reading|hand reading]]." },
       { t: "h", text: "Why list every hand" },
-      { t: "p", html: "Every action rules hands out. A player who [[open-raise|raised first]] from an early seat rarely holds 7-2; one who calls a big [[re-raise]] rarely holds the weakest hands." },
+      { t: "p", html: "Every action rules hands out. A player who [[open-raise|raised first]] from an early seat rarely holds 7-2; one who calls a big [[re-raise]] rarely holds the weakest hands. Listing what's left lets you count how often you're ahead." },
       { t: "h", text: "Counting combinations" },
-      { t: "p", html: "A pocket pair can be dealt 6 ways and an unpaired hand 16 (4 suited, 12 offsuit); each way is a [[combos|combo]]. Cards you can see remove combos." },
+      { t: "p", html: "Each card comes in 4 suits, so an unpaired hand like A-K can be dealt 4 × 4 = 16 ways (4 suited, 12 offsuit). A pair like K-K uses two of the four kings, which can be picked 6 ways. Each way is a [[combos|combo]], and a card you can see can't be in their hand, so it removes combos." },
       { t: "table", head: ["Hand", "Combos", "With one of its cards on the board"], rows: [
         ["A pair, e.g. KK", "6", "3"],
         ["Unpaired, e.g. AK", "16", "12"],
@@ -576,7 +576,7 @@ PK.LESSONS = [
       { t: "h", text: "Example: narrowing a range" },
       { t: "p", html: "<b>Preflop</b>: a cautious player (one who plays only strong hands) raises [[utg|under the gun (UTG)]] at a 9-player table, and you call on the button (BTN). Their range: 77+, AJs+, KQs, AQo+. That's 88 combos, about 7 hands in 100." },
       { t: "cards", board: ["Kh", "8d", "3c"], caption: "<b>Flop</b>: a ⅓-pot [[c-bet]]. Raisers like this bet most hands on dry boards, so the bet crosses almost nothing off." },
-      { t: "cards", board: ["Kh", "8d", "3c", "2s"], caption: "<b>Turn</b> {2s}: another bet, ⅔ pot. 77, 99, TT and A-Q have little reason to keep betting. What's left leans to [[top-pair|top pair]] (A-K, K-Q), [[set|sets]] (K-K, 8-8) and A-A, the only [[overpair]] (a pocket pair above every board card) here. Q-Q is below the king." },
+      { t: "cards", board: ["Kh", "8d", "3c", "2s"], caption: "<b>Turn</b> {2s}: another bet, ⅔ pot. 77, 99, TT and A-Q have little reason to keep betting: with a king out, they're likely behind. What's left leans to [[top-pair|top pair]] (A-K, K-Q), [[set|sets]] (K-K, 8-8) and A-A, the only [[overpair]] (a pocket pair above every board card) here. Q-Q and J-J are below the king, so they'd usually check too." },
       { t: "cards", board: ["Kh", "8d", "3c", "2s", "2d"], caption: "<b>River</b> {2d}: a pot-size bet. Cautious players rarely [[bluff]] the flop, turn and river in a row (a triple [[barrel]]), and would usually check Q-Q or J-J." },
       { t: "math", title: "Counting their river betting range", lines: [
         "K-K: 3 combos (the {Kh} is on the board)",
@@ -590,8 +590,8 @@ PK.LESSONS = [
       { t: "p", html: "Some actions rule out the strongest hands, leaving a [[capped-range|capped]] range. Just calling before the flop removes most A-A and K-K, which would re-raise. [[check-behind|Checking behind]] on the flop (checking when last, so the next card is free) removes sets, which would bet." },
       { t: "p", html: "Capped ranges are good targets for big bets: they lack the hands that happily call one." },
       { t: "tip", html: "Each betting round, ask which hands would act this way, and cross off the rest." },
-      { t: "quiz", q: "The {Kh} is on the board; you hold no ace or king. How many A-K combos can your opponent have?", options: ["16", "12", "8"], answer: 1, explain: "4 aces × 3 remaining kings = 12 [[combos]]." },
-      { t: "quiz", q: "A very cautious player raises, then bets the flop, the turn and big on the river. What do you assume?", options: ["They're probably bluffing", "Their range is mostly strong hands", "Ranges don't matter on the river"], answer: 1, explain: "Each bet removed weak hands, and cautious players rarely bluff three times in a row." }
+      { t: "quiz", q: "The board is {Kh} {8d} {3c} and you hold {As} {Qd}. How many A-K combos can your opponent have?", options: ["16", "12", "9"], answer: 2, explain: "Your ace of spades and the board's king of hearts can't be in their hand. That leaves 3 aces and 3 kings: 3 × 3 = 9 [[combos]]." },
+      { t: "quiz", q: "Before the flop, a solid player just calls your raise. Which hand are they least likely to hold?", options: ["{Ah} {Ad}", "{8s} {8c}", "{Kh} {Qh}"], answer: 0, explain: "A-A. Most players re-raise with aces to get more chips in, so a call mostly rules them out. Their range is [[capped-range|capped]]: medium pairs and suited high cards like 8-8 and K-Q, rarely the very best hands." }
     ]
   },
 
@@ -607,26 +607,26 @@ PK.LESSONS = [
       { t: "h", text: "The stats" },
       { t: "list", items: [
         "<b>[[vpip|VPIP]]</b>: the % of hands they choose to play before the flop (blinds don't count). High means loose.",
-        "<b>[[pfr|PFR]]</b>: the % of hands they raise before the flop. Close to VPIP means aggressive; far below, passive.",
+        "<b>[[pfr|PFR]]</b>: the % of hands they raise before the flop. Close to VPIP means they raise most hands they play (aggressive); far below means they mostly call (passive).",
         "<b>[[aggression-factor|Aggression factor]]</b>: (bets + raises) ÷ calls after the flop. Under 1 is passive; 2 to 3, aggressive."
       ] },
       { t: "tip", html: "Stats need a [[sample-size|sample]]: 20 hands say little, 100 start to mean something. When cards are shown at the end, you see exactly what someone plays." },
       { t: "h", text: "The main types" },
       { t: "table", head: ["Type", "Typical VPIP / PFR", "Style"], rows: [
-        ["[[nit|Nit]] / [[rock]]", "10-14% / 6-10%", "Very tight: about 1 hand in 8. Bets mean strength."],
-        ["[[tag|TAG]]", "18-25% / 15-21%", "Tight and aggressive. Solid."],
-        ["[[lag|LAG]]", "26-35% / 21-30%", "Loose and aggressive. Lots of pressure."],
-        ["[[calling-station|Calling station]]", "40%+ / under 10%", "Loose and passive. Calls everything."],
-        ["[[maniac|Maniac]]", "50%+ / 35%+", "Raises almost everything."]
+        ["[[nit|Nit]] / [[rock]]", "10-14% / 6-10%", "Plays about 1 hand in 8, so when they bet, they usually have it."],
+        ["[[tag|TAG]]", "18-25% / 15-21%", "Plays about 1 hand in 5 and usually raises with them. Hard to push around."],
+        ["[[lag|LAG]]", "26-35% / 21-30%", "Plays about 1 hand in 3 and bets often, so many of their bets are weaker than they look."],
+        ["[[calling-station|Calling station]]", "40%+ / under 10%", "Plays 2 hands in 5 or more and calls far more often than they raise or fold."],
+        ["[[maniac|Maniac]]", "50%+ / 35%+", "Plays half their hands or more and raises most of them, often with nothing."]
       ] },
       { t: "p", html: "These are six-player numbers; full tables run a few points tighter." },
       { t: "h", text: "How to adjust" },
       { t: "table", head: ["Against a…", "Do this", "Avoid this"], rows: [
-        ["Nit / rock", "When they're in the blinds and it's folded to you, raise: they usually fold and you take the blinds ([[steal|a steal]]). Fold to their big bets", "Calling their big bets with medium hands"],
-        ["TAG", "Stick to the app's opening lines; raise to take their blinds if they fold a lot", "Fancy bluffs and close calls"],
-        ["LAG", "Call their bets with somewhat weaker hands than usual; 3-bet strong ones; play pots where you act after them", "Folding every time they bet"],
-        ["Calling station", "Value bet more often and bigger, even [[thin-value|thin value]] (hands just better than what calls)", "Bluffing"],
-        ["Maniac", "Tighten up; let them bluff; call to the river with good hands", "Trying to out-bluff them"]
+        ["Nit / rock", "When they're in the blinds and it's folded to you, raise: they usually fold, leaving you the chips they posted ([[steal|a steal]]). Fold to their big bets: they hold strong hands", "Calling their big bets with medium hands"],
+        ["TAG", "Stick to the app's opening lines; if they fold their blinds a lot, raise more often to pick up the chips they posted", "Fancy bluffs: they fold and call about right, so tricks rarely pay"],
+        ["LAG", "Call their bets with somewhat weaker hands than usual, since many of their bets are weak; 3-bet strong hands; play pots where you act after them", "Folding every time they bet: they'll take every pot"],
+        ["Calling station", "Value bet more often and bigger, even [[thin-value|thin value]] (hands just better than what calls)", "Bluffing: they call anyway"],
+        ["Maniac", "Tighten up and call down with good hands: they'll do the betting for you", "Trying to out-bluff them: they re-raise"]
       ] },
       { t: "h", text: "Fish and sharks" },
       { t: "p", html: "A [[fish]] is a weak player who makes frequent mistakes, often a calling station: play more pots against them, ideally [[in-position|in position]]. A [[shark]] is a strong player: avoid big pots against them without a strong hand." },
@@ -654,7 +654,7 @@ PK.LESSONS = [
         "<b>[[semi-bluff|Semi-bluff]]</b>: you probably have the worse hand now, but one card could make it the best. You win if they fold <i>or</i> if that card comes. The safest bluff for beginners."
       ] },
       { t: "cards", hole: ["Qh", "Jh"], board: ["Kh", "9h", "3c"], caption: "A classic semi-bluff: a [[flush-draw|flush draw]] plus a [[gutshot]] (any ten). 12 outs is about 45% by the river, so even if called you often win." },
-      { t: "h", text: "The maths of a bluff" },
+      { t: "h", text: "The math of a bluff" },
       { t: "p", html: "A bluff risks your bet to win the pot. Its [[break-even|break-even]] point is risk ÷ (risk + reward)." },
       { t: "math", title: "A half-pot bluff", lines: [
         "Pot 60. You bluff 30: risk 30 to win 60.",
@@ -667,22 +667,22 @@ PK.LESSONS = [
         ["Pot", "50%"],
         ["2× pot", "67%"]
       ] },
-      { t: "p", html: "Smaller bluffs need fewer folds but get called more. Size for this opponent and your [[fold-equity|fold equity]] (how likely they are to fold)." },
+      { t: "p", html: "Smaller bluffs need fewer folds but get called more often. Pick the size this opponent is likely to fold to, and check that your [[fold-equity|fold equity]] (how often they fold) beats the number in the table." },
       { t: "h", text: "Good spots to bluff" },
       { t: "list", items: [
         "<b>One opponent.</b> Each extra player is another chance of a call.",
         "<b>A believable story.</b> You raised before the flop and an ace comes: they'll believe you have one.",
         "<b>[[scare-card|Scare cards]]</b>: an [[overcards|overcard]] (higher than the board) or a card completing a draw you could have.",
-        "<b>Shown weakness</b>, like checking twice.",
+        "<b>Shown weakness.</b> A player who checks twice rarely has a strong hand.",
         "<b>A [[blocker]]</b>: a card that makes their strong hands less likely. With the {As} and three spades out, they can't hold the [[nut-flush|nut flush]] (the best flush).",
-        "<b>No [[showdown-value|showdown value]]</b> (no chance if you both check to the end). If checking might win, don't bluff."
+        "<b>No [[showdown-value|showdown value]]</b> (no chance if you both check to the end). If checking might win, don't bluff: the hands that fold are the ones you already beat."
       ] },
       { t: "h", text: "Who not to bluff" },
       { t: "p", html: "Never a [[calling-station|calling station]]: they call with any pair. Rarely a [[maniac]], who re-raises. The best targets are [[nit|nits]], [[rock|rocks]] and solid [[tag|TAGs]], who can fold good hands." },
-      { t: "tip", html: "Bluff less than you want to, and semi-bluff more than you pure bluff. At low stakes, most profit comes from [[value-bet|value bets]]." },
-      { t: "quiz", q: "You bluff 50 into a pot of 50. How often must they fold to break even?", options: ["25%", "33%", "50%"], answer: 2, explain: "You risk 50 to win 50: one success pays for one failure, so 50%." },
-      { t: "quiz", q: "Who is the worst target for a river bluff?", options: ["A tight player who has folded a lot", "A calling station who rarely folds", "A thoughtful regular"], answer: 1, explain: "[[calling-station|Calling stations]] call with weak pairs, even ace high. Value bet them instead." },
-      { t: "quiz", q: "Why is a semi-bluff usually better than a pure bluff?", options: ["It always wins", "It wins if they fold, and can still win if called", "It costs less"], answer: 1, explain: "It has two ways to win: they may fold now ([[fold-equity|fold equity]]), and if they call, you can still hit your card." }
+      { t: "tip", html: "Bluff less than you want to, and semi-bluff more than you pure bluff. At low stakes players call too often, so most profit comes from [[value-bet|value bets]]." },
+      { t: "quiz", q: "You bluff 40 into a pot of 60. How often must they fold to break even?", options: ["25%", "40%", "67%"], answer: 1, explain: "You risk 40 to win the 60 already in the pot: 40 ÷ (40 + 60) = 40%. So they must fold at least 2 times in 5." },
+      { t: "quiz", q: "River: you missed your draw and can't win if you check. Which spot is best for a bluff?", options: ["Three opponents, who all checked", "One tight player, who checked the turn and river", "One calling station, who checked"], answer: 1, explain: "The tight player. Checking twice suggests a weak hand, and tight players fold weak hands. Each extra opponent is another chance someone calls, and a [[calling-station|calling station]] calls with any pair." },
+      { t: "quiz", q: "Flop {Kh} {9h} {3c}. Your opponent checks. Which hand makes the best semi-bluff?", options: ["{Qh} {Jh}", "{7c} {6d}", "{Ad} {Kc}"], answer: 0, explain: "Q-J of hearts has a flush draw and a gutshot, 12 outs and about 45% by the river, so it wins if they fold and often when they call. 7-6 has no draw, so if called it's a pure bluff with little chance. A-K has top pair: betting it is a value bet, not a bluff." }
     ]
   },
 
@@ -697,11 +697,11 @@ PK.LESSONS = [
       { t: "p", html: "In one hand luck decides; over thousands, skill does. So expect long losing runs even when you play well." },
       { t: "h", text: "Variance" },
       { t: "p", html: "[[variance|Variance]] is short-term randomness in results. Over a small [[sample-size|sample]], a great player can lose for weeks. Even aces against kings [[all-in]] before the flop lose almost 1 time in 5, with no mistake by anyone." },
-      { t: "math", title: "How often favourites lose", lines: [
+      { t: "math", title: "How often favorites lose", lines: [
         "{As} {Ah} vs {Kd} {Kc} all-in before the flop: the aces win about 81%.",
         "In 10 such all-ins, expect to lose about 2.",
         "Chance of losing 4 or more of the 10: about 10%"
-      ], result: "Favourites have losing streaks too. Your job is to keep putting your chips in when you're the favourite." },
+      ], result: "Favorites have losing streaks too. Your job is to keep putting your chips in when you're the favorite." },
       { t: "h", text: "Bankroll basics" },
       { t: "p", html: "Your [[bankroll]] is money set aside only for poker, big enough to survive a normal losing streak. For cash games keep at least 20 [[buy-in|buy-ins]] (a buy-in is the chips you sit down with, usually 100 big blinds), or 30 to be safer." },
       { t: "math", title: "Bankroll for a 1/2 game", lines: [
@@ -710,23 +710,23 @@ PK.LESSONS = [
       ], result: "Below about 20 buy-ins, move down a level. Move up only when you're comfortably above it." },
       { t: "list", items: [
         "Never play with money you need for bills.",
-        "Tournaments swing more: keep 50 to 100 buy-ins for them.",
-        "Practise for free here first."
+        "Tournaments swing more, because most players finish with nothing: keep 50 to 100 buy-ins for them.",
+        "Practice for free here first."
       ] },
       { t: "h", text: "Tilt" },
-      { t: "p", html: "[[tilt|Tilt]] is playing worse because of emotion, usually after a [[bad-beat|bad beat]] (losing as a big favourite) or a [[cooler]] (a big hand losing to a bigger one). Signs: playing more hands, calling 'just to see', chasing losses, betting bigger." },
+      { t: "p", html: "[[tilt|Tilt]] is playing worse because of emotion, usually after a [[bad-beat|bad beat]] (losing as a big favorite) or a [[cooler]] (a big hand losing to a bigger one). Signs: playing more hands, calling 'just to see', chasing losses, betting bigger." },
       { t: "list", items: [
         "After every big pot, check yourself for the signs above.",
         "Take a short break after a big loss.",
         "Set a stop-loss (a loss at which you quit), such as 3 buy-ins a session.",
-        "A bad beat means you got your money in as the favourite: good EV."
+        "A bad beat means you got your money in as the favorite: good EV."
       ] },
       { t: "h", text: "Results-oriented thinking" },
       { t: "p", html: "Judging by results is the commonest mental mistake: a bad call that wins teaches more bad calls, and a good fold that would have won makes you doubt good play. To avoid [[results-oriented|results-oriented thinking]], review your [[hand-history|hand histories]] and ask if each decision was +[[ev|EV]] with what you knew." },
       { t: "tip", html: "Measure yourself by decisions, not sessions. The session review grades your choices, whatever the cards did." },
-      { t: "quiz", q: "At 1/2 with 200-chip buy-ins, what's the minimum bankroll under the 20 buy-in guide?", options: ["400", "2,000", "4,000"], answer: 2, explain: "20 buy-ins × 200 chips = 4,000." },
-      { t: "quiz", q: "You fold a flush draw to a big bet: the price was wrong. The river is a heart. Was folding a mistake?", options: ["Yes, you would have won", "No, it was right given the odds", "Only if it was the best possible flush"], answer: 1, explain: "It was right with what you knew; one river card doesn't change the maths. Avoid [[results-oriented|results-oriented thinking]]." },
-      { t: "quiz", q: "Which of these is a sign of tilt?", options: ["Folding a weak hand from an early seat", "Playing many more hands right after losing a big pot", "Taking a short break"], answer: 1, explain: "Loosening up to 'win it back' is classic [[tilt]]." }
+      { t: "quiz", q: "You want to play 2/4, where a buy-in is 100 big blinds. What's the minimum bankroll under the 20 buy-in guide?", options: ["800", "4,000", "8,000"], answer: 2, explain: "One buy-in is 100 × 4 = 400 chips, and 20 buy-ins × 400 = 8,000. Less than that, and a normal losing streak could wipe you out." },
+      { t: "quiz", q: "You fold a flush draw to a big bet: the price was wrong. The river is a heart. Was folding a mistake?", options: ["Yes, you would have won", "No, it was right given the odds", "Only if it was the best possible flush"], answer: 1, explain: "It was right with what you knew. At that price, calling loses more than it wins over many tries, and one heart arriving doesn't change that. Judging the fold by this river is [[results-oriented|results-oriented thinking]]." },
+      { t: "quiz", q: "You've lost 3 buy-ins tonight, your stop-loss, and you feel you're due to win. What do you do?", options: ["Keep playing: luck evens out", "Stop for the night", "Move up a level to win it back faster"], answer: 1, explain: "Stop. Cards have no memory, so a losing run doesn't make the next hand any likelier to win. Wanting to win it back is how [[tilt]] starts, and a stop-loss is there to end the session before it does." }
     ]
   }
 ];

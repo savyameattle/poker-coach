@@ -9,7 +9,7 @@
       id: 'shark', label: 'Shark', style: 'Tight-aggressive', plain: 'plays few hands, bets them hard', term: 'tag', color: '#5a74e6',
       short: 'Plays few hands, but bets and raises with them.',
       tells: ['Raises instead of just calling the big blind', 'Usually has a real hand when they bet', 'Folds when they think they\'re beaten'],
-      beat: ['Bluff them rarely: they call with good hands and aren\'t scared off by big bets', 'Respect their raises, especially when they raise first with many players still to act after them: they need a strong hand for that', 'Play the same way: few hands, played with bets and raises, and get into pots with them when you act after them'],
+      beat: ['Bluff them rarely: they fold weak hands early, so when they\'re still in, they usually hold something worth calling with', 'Respect their raises, especially when they raise first with many players still to act after them: they need a strong hand for that', 'Play the same way: few hands, played with bets and raises. Get into pots with them when you act after them, so you see their move first'],
       params: { vpip: 0.22, pfr: 0.18, threeBet: 0.07, aggr: 0.7, bluff: 0.25, callDown: 0.42, slowplay: 0.12, cr: 0.12, cbet: 0.65, noise: 0.5, limps: false, talk: 0.25, openSize: 2.5 }
     },
     rock: {
@@ -23,35 +23,35 @@
       id: 'station', label: 'Calling Station', style: 'Loose-passive', plain: 'plays many hands, calls a lot', term: 'calling-station', color: '#d18a35',
       short: 'Calls with almost anything and hates folding. Rarely raises.',
       tells: ['Just calls the big blind instead of raising, and calls bets a lot', 'Calls bets with weak pairs and hands that still need a card', 'Rarely raises, so a raise means a strong hand'],
-      beat: ['Never bet a weak hand hoping they fold: they call', 'Bet bigger with good hands: they call too often with worse ones', 'Fold when they suddenly raise'],
+      beat: ['Never bet a weak hand hoping they fold: they call', 'Bet bigger with good hands: they call too often with worse ones', 'Fold when they suddenly raise: they call almost everything, so a raise from them means a very strong hand'],
       params: { vpip: 0.52, pfr: 0.06, threeBet: 0.02, aggr: 0.2, bluff: 0.08, callDown: 0.9, slowplay: 0.25, cr: 0.03, cbet: 0.35, noise: 0.8, limps: true, talk: 0.35, openSize: 2 }
     },
     maniac: {
       id: 'maniac', label: 'Maniac', style: 'Hyper-aggressive', plain: 'raises and bluffs constantly', term: 'maniac', color: '#d9534f',
       short: 'Raises, re-raises and bluffs constantly.',
       tells: ['Raises a huge share of hands', 'Bets and raises with nothing', 'Big, wild bet sizes'],
-      beat: ['Let them bluff: keep calling with medium hands, because they bet with nothing so often', 'Don\'t bluff back; play fewer hands, and with a strong one just check or call while they keep betting', 'Expect to win and lose some big pots'],
+      beat: ['Let them bluff: keep calling with medium hands, because they bet with nothing so often', 'Don\'t bluff back: they rarely fold. With a strong hand, just check or call and let them keep putting chips in', 'Play fewer hands: they raise most pots, so weak hands get expensive. Expect to win and lose some big pots'],
       params: { vpip: 0.62, pfr: 0.46, threeBet: 0.2, aggr: 0.9, bluff: 0.58, callDown: 0.6, slowplay: 0.02, cr: 0.15, cbet: 0.9, noise: 0.9, limps: false, talk: 0.45, openSize: 4 }
     },
     lag: {
       id: 'lag', label: 'Loose-Aggressive', style: 'Loose-aggressive', plain: 'plays many hands, bets them hard', term: 'lag', color: '#9a6ad0',
       short: 'Plays lots of hands aggressively, with real skill behind it.',
       tells: ['Raises first with lots of hands, especially from the last seats to act', 'Bets when a new card could have finished a straight or flush, even without one', 'Re-raises a lot'],
-      beat: ['When they raise, fold less: they raise plenty of weak hands, so call or re-raise your decent ones', 'With strong hands, just check or call and let them keep betting', 'Play more pots when you act after them, fewer when you act before them'],
+      beat: ['When they raise, fold less: they raise plenty of weak hands, so call or re-raise your decent ones', 'With strong hands, just check or call: they bet so often that they put the chips in for you', 'Play more pots when you act after them, fewer when you act before them: acting after, you see what they do before you decide'],
       params: { vpip: 0.33, pfr: 0.26, threeBet: 0.11, aggr: 0.78, bluff: 0.42, callDown: 0.5, slowplay: 0.1, cr: 0.18, cbet: 0.75, noise: 0.6, limps: false, talk: 0.35, openSize: 2.5 }
     },
     newbie: {
       id: 'newbie', label: 'Newcomer', style: 'Loose-passive, unpredictable', plain: 'plays many hands, makes mistakes', term: 'fish', color: '#3aa877',
       short: 'Learning, like you. Plays too many hands; sometimes folds too easily, sometimes never folds.',
       tells: ['Just calls the big blind and calls bets with random hands', 'Bets only with strong hands', 'Sometimes folds too easily, sometimes never'],
-      beat: ['Bet your good hands: they call too often with worse ones', 'Avoid fancy bluffs: they don\'t think about what your bets mean', 'When they bet big, they usually have a strong hand'],
+      beat: ['Bet your good hands: they call too often with worse ones', 'Avoid fancy bluffs: they don\'t think about what your bets mean', 'When they bet big, believe them: they rarely bluff, so a big bet usually means a strong hand'],
       params: { vpip: 0.45, pfr: 0.1, threeBet: 0.03, aggr: 0.3, bluff: 0.12, callDown: 0.62, slowplay: 0.15, cr: 0.04, cbet: 0.4, noise: 1.0, limps: true, talk: 0.4, openSize: 3 }
     },
     trapper: {
       id: 'trapper', label: 'Trapper', style: 'Tricky: hides strong hands', plain: 'checks strong hands, then raises', term: 'slowplay', color: '#2a9e9b',
       short: 'Hides strength: checks strong hands, then raises after you bet.',
       tells: ['Checks a lot, then suddenly raises', 'Calls on the flop, then bets or raises on the turn', 'Checks and calls with very strong hands, waiting to raise'],
-      beat: ['Don\'t bet every time they check: a check can be a trap', 'Respect it when they check and then raise your bet: it usually means a strong hand', 'If they check, you can check too and see the next card for free'],
+      beat: ['Don\'t bet every time they check: they often check a strong hand, hoping you bet so they can raise', 'Respect it when they check and then raise your bet: it usually means a strong hand', 'If they check, you can check too and see the next card for free'],
       params: { vpip: 0.27, pfr: 0.17, threeBet: 0.06, aggr: 0.52, bluff: 0.28, callDown: 0.5, slowplay: 0.55, cr: 0.4, cbet: 0.5, noise: 0.6, limps: false, talk: 0.3, openSize: 2.5 }
     }
   };
@@ -82,7 +82,7 @@
     { name: 'Chloe Bennett', archetype: 'newbie', bio: 'Learned the rules on the drive over.', voice: 'eager, chatty, apologetic' },
     { name: 'Sam Adeyemi', archetype: 'newbie', bio: 'Plays online for fun. First time at a real table.', voice: 'polite, nervous, curious' },
     { name: 'Ravi Menon', archetype: 'newbie', bio: 'Engineer at his first home game. Still checks the hand-rankings card.', voice: 'earnest, careful, chatty' },
-    { name: 'Margaret Ellis', archetype: 'rock', bio: 'Retired judge. Waits for a strong hand and doesn\'t apologise for it.', voice: 'dry, formal, unflappable' },
+    { name: 'Margaret Ellis', archetype: 'rock', bio: 'Retired judge. Waits for a strong hand and doesn\'t apologize for it.', voice: 'dry, formal, unflappable' },
     { name: 'Doug Brenner', archetype: 'rock', bio: 'Dentist who treats his chips like his savings.', voice: 'mild, careful, dry humour' },
     { name: 'Yusuf Kaya', archetype: 'trapper', bio: 'Chess club regular. Checks his best hands and waits for you to bet.', voice: 'quiet, patient, faintly amused' }
   ];
@@ -166,7 +166,7 @@
   // How good the table is: who sits down, and at Pros, how well everyone plays.
   // Regulars is weighted like a real low-stakes casino game: mostly careful players and loose callers, a few strong ones, rarely a wild one.
   const SKILL = [
-    { id: 'home', label: 'Home game', desc: 'Friends who call a lot and play too many hands. You win by betting your good hands, not by bluffing.',
+    { id: 'home', label: 'Home game', desc: 'Friends who call a lot and play too many hands. Bet your good hands and rarely bluff: they call too often for bluffs to work.',
       w: { station: 3, newbie: 3, rock: 1.5, trapper: 0.6, shark: 0.3, lag: 0.2, maniac: 0.3 } },
     { id: 'regulars', label: 'Casino regulars', desc: 'Like a real casino game: careful players, some loose callers, a few strong players, rarely a wild one.',
       w: { rock: 2, shark: 1.6, station: 1.4, newbie: 1.2, trapper: 0.8, lag: 0.7, maniac: 0.25 } },

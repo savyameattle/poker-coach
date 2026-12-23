@@ -33,7 +33,7 @@
     body.innerHTML = `<div class="stats4" style="margin-bottom:18px"><div class="stat"><div class="v">${ws.learned}</div><div class="l">words learned</div></div><div class="stat"><div class="v">${ws.mastered}</div><div class="l">mastered</div></div><div class="stat"><div class="v">${ws.due}</div><div class="l">due now</div></div></div>
       <div class="panel" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:22px">${U.mascot('', 'happy').replace('<svg class=""', '<svg style="width:46px;height:46px;flex:none"')}
         <div style="flex:1;min-width:220px"><b>${due.length ? (ws.due > due.length ? `${ws.due} words due. This round: ${due.length}` : `${due.length} word${due.length === 1 ? '' : 's'} ready`) : 'All caught up'}</b><div class="muted" style="font-size:14px">${due.length ? `About ${Math.max(1, Math.round(due.length * 0.25))} minute${Math.max(1, Math.round(due.length * 0.25)) === 1 ? '' : 's'}.` : `Next word is due ${when(nextDue)}.`}</div></div>
-        ${due.length ? '<button class="btn primary" id="start">Start review</button>' : '<button class="btn" id="practice">Practise anyway</button>'}</div>
+        ${due.length ? '<button class="btn primary" id="start">Start review</button>' : '<button class="btn" id="practice">Practice anyway</button>'}</div>
       <h3>Your words</h3><div class="panel" style="padding:6px 16px">${ids.map(id => `<div class="row" style="justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><button class="term" data-term="${id}" style="font-weight:600">${esc(U.GL[id].term)}</button><span class="row" style="gap:12px"><span class="faint" style="font-size:12.5px">${T[id].box >= 6 ? 'mastered' : 'due ' + when(T[id].due)}</span>${boxDots(T[id].box)}</span></div>`).join('')}</div>`;
     const st = $('#start', body); if (st) st.onclick = () => runReview(body, due, true);
     const pr = $('#practice', body); if (pr) pr.onclick = () => runReview(body, shuffle(ids).slice(0, 10), false);
@@ -68,7 +68,7 @@
         if (counts) P.review(q.id, ok); else if (ok) P.addXP(1, 'Practice');
         if (ok) right++;
         U.sound(ok ? 'right' : 'wrong');
-        $('#after', body).innerHTML = `<div class="panel soft" style="margin-top:14px"><b>${esc(q.g.term)}</b> — ${esc(q.g.short)}${q.g.example ? `<div class="muted" style="font-size:13.5px;margin-top:6px">${esc(q.g.example)}</div>` : ''}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="nx">Next ${icon('arrow').replace('<svg', '<svg width="15" height="15"')}</button></div>`;
+        $('#after', body).innerHTML = `<div class="panel soft" style="margin-top:14px"><b>${esc(q.g.term)}</b>: ${esc(q.g.short)}${q.g.example ? `<div class="muted" style="font-size:13.5px;margin-top:6px">${esc(q.g.example)}</div>` : ''}</div><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="btn primary" id="nx">Next ${icon('arrow').replace('<svg', '<svg width="15" height="15"')}</button></div>`;
         const go = () => { body.dataset.lock = '0'; i++; next(); };
         $('#nx', body).onclick = go; $('#nx', body).focus();
       });
@@ -99,7 +99,7 @@
   }
 
   // ---------- drills ----------
-  // A drill opens once you've read the lessons it practises: nothing is drilled before it's been taught.
+  // A drill opens once you've read the lessons it practices: nothing is drilled before it's been taught.
   const DRILLS = [
     { id: 'name', title: 'Name that hand', desc: 'Your two cards plus the board: what\'s the best five-card hand you can make?', needs: ['hand-rankings'], gen: genName,
       how: ['You see your two private cards and the shared cards in the middle (the board).',
@@ -109,10 +109,10 @@
       how: ['Two players are still in at the end. Both use the same five shared cards plus their own two.',
         'Work out each player\'s best five-card hand, then pick the winner, or a split pot if the hands are exactly equal.',
         'A higher kind of hand always wins. If both have the same kind, compare the cards in order, from the most important down.'] },
-    { id: 'preflop', title: 'Raise or fold?', desc: 'Everyone before you folded. Is your hand good enough to raise from your seat?', needs: ['position', 'starting-hands'], gen: genPreflop,
-      how: ['Six players at the table. Everyone who acted before you folded, so you\'re the first to put chips in by choice.',
-        'Each seat has a line: a share of the best starting hands, like the top 21% (about 1 hand in 5). Raise with hands inside that share and fold the rest. The more players still to act after you, the smaller the share, because one of them is more likely to hold something better.',
-        'Hands near the line are close calls: either answer counts, and the answer explains why it\'s close.',
+    { id: 'preflop', title: 'Raise or fold?', desc: 'Everyone before you folded. Is your hand good enough to play from your seat, and if so, how?', needs: ['position', 'starting-hands'], gen: genPreflop,
+      how: ['Six players at the table. Everyone who acted before you folded, so you\'re the first to put chips in by choice (the blinds were forced).',
+        'Each seat has a line: a share of the best starting hands, like the top 21% (about 1 hand in 5). Raise with hands inside that share and fold the rest. The more players still to act after you, the smaller the share. Each of them looks at their cards and can raise you back, and each has about a 1 in 10 chance of a very strong hand, so the more of them there are, the likelier one has it.',
+        'Hands near the line are close calls: raise and fold both count, because either one wins or loses very little. Just calling never counts: it gives up the chance that everyone folds.',
         'After each answer you can open "Follow the logic" to see the whole reasoning, step by step, with the seat map and the line.'] },
     { id: 'outs', title: 'Count the outs', desc: 'Your hand needs one more good card. How many of the unseen cards would give you a hand that probably wins?', needs: ['outs-and-draws'], gen: genOuts,
       how: ['You have two cards, and three shared cards are on the board (the flop). You don\'t have a strong hand yet.',
@@ -196,14 +196,15 @@
     const pN = Math.max(1, Math.round(p * 100)), tN = Math.round(rfi * 100);
     const after = pos === 'SB' ? ' (only the big blind), but you\'ll act first on every round after the flop' : pos === 'BTN' ? ' (the two blinds), and you\'ll act last on every round after the flop' : '';
     const verdict = isClose
-      ? `<b>Close call: both answers count.</b> ${esc(name)} is top ${pN}%, ${PK.Coach.lineWord(p, rfi)} the top ${tN}% line. Hands this near the line win or lose very little either way; strong players differ on them.`
-      : `${esc(name)} is top ${pN}%: ${ok ? `inside the top ${tN}% line: <b>raise</b>` : `outside the top ${tN}% line: <b>fold</b>`}. ${ok ? 'Raise rather than just call: if everyone folds, you take the blinds\' chips at once; if someone calls, you usually hold the better hand.' : pos === 'BTN' || pos === 'SB' ? `Even with only ${pos === 'BTN' ? 'the two blinds' : 'the big blind'} still to act, a hand this weak loses more when they call or raise than it wins when they fold.` : `With ${k} players still to act after you, one of them too often holds a better hand.`}`;
+      ? `<b>Close call: raise and fold both count.</b> ${esc(name)} is top ${pN}%, ${PK.Coach.lineWord(p, rfi)} the top ${tN}% line. Hands this near the line win or lose very little either way; strong players differ on them.`
+      : `${esc(name)} is top ${pN}%: ${ok ? `inside the top ${tN}% line: <b>raise</b>` : `outside the top ${tN}% line: <b>fold</b>`}. ${ok ? 'Raise rather than just call: if everyone folds, you win the chips already in the pot at once; if someone calls, you usually hold the better hand.' : pos === 'BTN' || pos === 'SB' ? `Even with only ${pos === 'BTN' ? 'the two blinds' : 'the big blind'} still to act, a hand this weak loses more when they call or raise than it wins when they fold.` : `Each of the ${k} players still to act has about a 1 in 10 chance of a hand that beats yours, so about ${Math.round((1 - Math.pow(0.9, k)) * 100)} times in 100 one of them does. A hand this far down the list can't afford that.`}`;
     const ladder = PK.Coach.openLadder({ p, thr: rfi, clsName: name, cls, pos, n, stage: Math.max(2, P.stage()) });
     const trap = ok ? '' : (PK.Coach.trapNotes(cls, p, { type: 'fold' }, { pos, spot: 'open', raises: 0 })[0] || '');
-    return { prompt: `Six players. Everyone before you folded. You're ${Pos.at(pos)}, with <b>${k} player${k === 1 ? '' : 's'}</b> still to act after you${after}. Raise or fold?`,
+    return { prompt: `Six players. Everyone before you folded. You're ${Pos.at(pos)}, with <b>${k} player${k === 1 ? '' : 's'}</b> still to act after you${after}. What's the play?`,
       html: `${row(c, [])}<details class="logic" style="margin-top:12px"><summary>Where you're sitting</summary>${U.seatMap(n, pos)}</details>`,
       hint: `From ${Pos.the(pos, false)} the coach raises first with about the <b>top ${tN}%</b> of hands. Is ${esc(name)} one of the best ${tN} in every 100? Pairs, an ace with a big second card, and two high cards of the same suit rank highest.`,
-      options: ['Raise', 'Fold'], answer: ok ? 0 : 1, accept: isClose ? [0, 1] : null,
+      options: ['Raise', 'Call', 'Fold'], answer: ok ? 0 : 2, accept: isClose ? [0, 2] : null,
+      why: j => j === 1 ? 'Just calling is the one play that\'s never right here: a raise can make everyone fold and win the chips already in the pot, and a call can\'t.' : '',
       explain: verdict + (trap ? `<div style="margin-top:8px">${trap}</div>` : ''), after: L => U.ladderHTML(Object.assign({ seatsLine: true }, ladder), { open: !L.ok || isClose }), term: 'open-raise' };
   }
   function genOuts() {
@@ -211,7 +212,8 @@
     for (let t = 0; t < 600; t++) { const c = deal(5); h = c.slice(0, 2); b = c.slice(2); info = C.classify(h, b); if (info.made >= 1 && info.made < 2 && Math.random() < 0.7) continue; o = C.outs(h, b); if (o.count >= 4 && o.count <= 15 && info.drawLevel >= 1) break; }
     const n = o.count;
     const est = n > 8 ? n * 4 - (n - 8) : n * 4;
-    const groups = Object.entries(o.groups).map(([k, v]) => `<div class="bestfive"><span>${v.length} for ${esc(k.toLowerCase())}</span>${U.minis(v)}</div>`).join('');
+    const OUTW = { 'Straight flush': 'a straight flush', 'Full house or better': 'a full house or better', Flush: 'a flush', 'Weak flush': 'a flush that a higher flush could beat', Straight: 'a straight', Set: 'three of a kind', Trips: 'three of a kind', 'Two pair': 'two pair', 'Overcard to top pair': 'a pair higher than every board card' };
+    const groups = Object.entries(o.groups).map(([k, v]) => `<div class="bestfive"><span>${v.length} for ${esc(OUTW[k] || k.toLowerCase())}</span>${U.minis(v)}</div>`).join('');
     const explain = `<b>${n} outs.</b>${groups}`
       + `<div style="margin-top:8px">Next card: about ${n} × 2 = <b>${n * 2}%</b> (use this when you'll only see one more card, or when calling buys just one card). Exact: ${pct(o.next)}.</div>`
       + `<div>By the river (two cards to come): about ${n} × 4${n > 8 ? ` − ${n - 8} (with more than 8 outs, take off one for each out above 8)` : ''} = <b>${est}%</b>, if you get to see both cards without paying more. Exact: ${pct(o.byRiver)}.</div>`;
@@ -239,7 +241,7 @@
     const d = DRILLS.find(x => x.id === arg);
     if (d && drillOpen(d)) return runDrill(view, d);
     const D = P.data;
-    view.innerHTML = `<div class="page"><h1>Drills</h1><p class="lede">Quick-fire practice, ten questions at a time. Each drill opens once you've done the lessons it practises, so you're never drilled on something you haven't been taught.</p>
+    view.innerHTML = `<div class="page"><h1>Drills</h1><p class="lede">Quick-fire practice, ten questions at a time. Each drill opens once you've done the lessons it practices, so you're never drilled on something you haven't been taught.</p>
       <div class="grid3">${DRILLS.map(x => { const s = D.drills[x.id]; const need = drillNeeds(x); const locked = need.length > 0;
         return `<button class="drillcard${locked ? ' locked' : ''}" data-d="${x.id}" ${locked ? `data-need="${need[0]}"` : ''}>
         <span class="faint" style="font-size:12px;font-weight:650">${locked ? `${icon('lock').replace('<svg', '<svg width="12" height="12" style="vertical-align:-1px"')} READ FIRST: ${need.map(id => esc(lessonTitle(id)).toUpperCase()).join(' + ')}` : s ? `${s.r} RIGHT · ${pct(s.r / Math.max(1, s.r + s.w))}` : 'NEW'}</span>

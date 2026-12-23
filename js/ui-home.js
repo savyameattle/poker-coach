@@ -1,5 +1,5 @@
 /* Your path — the front door. Answers three questions: where am I, what do I do next, and where is this going?
-   The plan is always the same loop: learn one idea → use it at the table → review and practise. */
+   The plan is always the same loop: learn one idea → use it at the table → review and practice. */
 (function () {
   const PK = window.PK;
   const U = PK.UI, P = PK.Progress, CU = PK.Curriculum, S = PK.Settings;
@@ -9,7 +9,7 @@
   const drillById = id => (PK.Drills || []).find(d => d.id === id);
   const hasTable = () => !!(PK.Play && (PK.Play.live() || PK.Play.savedGame()));
   // what the decision score is and what earns each grade (thresholds from the coach's grading scale)
-  const SCORE_WHY = 'The score averages your decisions: great 100 (the coach\'s own play), good 85 (loses under 3% of the pot compared with it), inaccuracy 50, mistake 15, blunder 0. All good decisions would score 85%; one blunder in ten brings that to about 76%.';
+  const SCORE_WHY = 'The decision score is the average of your points per decision. Playing what the coach would play scores 100. A play that loses compared with that scores by how much of the pot it gives up: under 3% scores 85, 3 to 8% scores 50, 8 to 18% scores 15, and more than 18% scores 0. So a session of only good decisions scores 85%, and one decision in ten that scores 0 brings it down to about 76%.';
 
   // One step's status: what it is, how far along, and where its button goes.
   function stepInfo(st, step) {
@@ -29,12 +29,12 @@
         const d = drillById(step.id), r = (D.drills[step.id] && D.drills[step.id].r) || 0;
         const need = d && PK.DrillsInfo ? PK.DrillsInfo.needs(d) : [];
         const locked = need.length > 0;
-        return { kind: 'Practise', label: `Drill: ${d ? d.title : step.id}`, sub: d ? `${d.desc} Get ${step.n} right.` : '', have: Math.min(r, step.n), need: step.n,
+        return { kind: 'Practice', label: `Drill: ${d ? d.title : step.id}`, sub: d ? `${d.desc} Get ${step.n} right.` : '', have: Math.min(r, step.n), need: step.n,
           done: r >= step.n, go: 'drills/' + step.id, cta: 'Start the drill', blocked: locked, lockNote: locked ? `Opens once you've read ${need.map(id => `"${PK.DrillsInfo.lessonTitle(id)}"`).join(' and ')}` : '' };
       }
       case 'words': {
         const have = st.terms.filter(t => P.termKnown(t)).length, due = P.dueTerms(99).length;
-        return { kind: 'Practise', label: `Learn ${step.n} of this stage's words`, sub: 'With the coach on, you meet up to one new word per hand. Review each when it comes due, so it sticks.',
+        return { kind: 'Practice', label: `Learn ${step.n} of this stage's words`, sub: 'With the coach on, you meet up to one new word per hand. Review each when it comes due, so it sticks.',
           have: Math.min(have, step.n), need: step.n, done: have >= step.n, go: due ? 'words' : 'play', cta: due ? `Review ${due} word${due === 1 ? '' : 's'}` : 'Go to the table' };
       }
       case 'review':
@@ -71,7 +71,7 @@
       if (need) { const l = lessonById(need); next = { kind: 'Learn', label: l ? l.title : need, sub: `Read it to open stage ${locked.n}: ${locked.title.toLowerCase()}.`, go: 'lesson/' + need, cta: 'Start the lesson' }; }
       else if (!grad.done) next = { kind: 'Graduate', label: 'Graduation: a session on your own',
         sub: `Turn off Live coach in Settings before you start a new table, then play ${grad.hands}+ hands in that session with a decision score of ${Math.round(grad.acc * 100)}% or more.`, go: 'play', cta: 'Go to the table' };
-      else next = { kind: 'Keep practising', label: 'You finished the path', sub: 'Try the Tough and Wild tables, and keep your words fresh.', go: 'play', cta: 'Go to the table' };
+      else next = { kind: 'Keep practicing', label: 'You finished the path', sub: 'Try the Tough and Wild tables, and keep your words fresh.', go: 'play', cta: 'Go to the table' };
     }
     return { stages, cur, next, nextStage, grad };
   }
@@ -117,7 +117,7 @@
           <div class="chip-tag" style="margin-bottom:14px">${icon('map').replace('<svg', '<svg width="13" height="13"')} Your path · stage ${S0.nextStage ? S0.nextStage.n : S0.cur} of ${CU.STAGES.length}</div>
           <h1>${first ? 'Learn Hold\'em properly, one idea at a time.' : 'Welcome back. Here\'s your next step.'}</h1>
           <p class="lede">${first
-            ? 'Poker looks like luck, but over many hands a few ideas decide who wins. You\'ll learn them one at a time and use each at the table straight away, with the reasons in plain words.'
+            ? 'Any one hand is mostly luck. Over hundreds of hands the luck evens out, and the player who makes better decisions ends up with the chips. You\'ll learn the ideas behind those decisions one at a time, and use each at the table straight away.'
             : `You've played ${U.fmt(D.counters.hands)} hands, finished ${D.counters.lessonsDone} lesson${D.counters.lessonsDone === 1 ? '' : 's'} and learned ${ws.learned} words. ${S0.nextStage ? `You're working through stage ${S0.nextStage.n}: ${esc(S0.nextStage.title.toLowerCase())}.` : ''}`}</p>
           <div class="next-card">
             <div class="faint eyebrow">NEXT STEP · ${esc(n.kind.toUpperCase())}</div>
@@ -138,13 +138,13 @@
       <div class="plan3">
         <div><span class="pn">1</span><b>Learn one idea</b><p>A 3-minute lesson you watch and tap through.</p></div>
         <div><span class="pn">2</span><b>Use it at the table</b><p>Play real hands. On every turn, Chip says what to do and why.</p></div>
-        <div><span class="pn">3</span><b>Review and practise</b><p>After each session, the review shows which decisions cost you chips. Short drills practise those situations.</p></div>
+        <div><span class="pn">3</span><b>Review and practice</b><p>After each session, the review shows which decisions cost you chips. Short drills practice those situations.</p></div>
       </div>
       <p class="faint" style="font-size:13.5px;margin-top:10px">Each stage is a few short lessons and a lot of playing. Reading a stage's lessons switches it on and opens the next one, so the coach never uses an idea you haven't been taught.</p>` : `<details class="howworks"><summary>How the path works</summary>
       <div class="plan3">
         <div><span class="pn">1</span><b>Learn one idea</b><p>A 3-minute lesson you watch and tap through.</p></div>
         <div><span class="pn">2</span><b>Use it at the table</b><p>Play real hands. On every turn, Chip says what to do and why.</p></div>
-        <div><span class="pn">3</span><b>Review and practise</b><p>After each session, the review shows which decisions cost you chips. Short drills practise those situations.</p></div>
+        <div><span class="pn">3</span><b>Review and practice</b><p>After each session, the review shows which decisions cost you chips. Short drills practice those situations.</p></div>
       </div>
       <p class="faint" style="font-size:13.5px;margin-top:10px">Each stage is a few short lessons and a lot of playing. Reading a stage's lessons switches it on and opens the next one, so the coach never uses an idea you haven't been taught.</p></details>`}
 

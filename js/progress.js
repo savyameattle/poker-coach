@@ -238,8 +238,8 @@
       else tendencies.push({ bad: false, text: `You play ${P0(r.vpip)}% of hands, close to the 18–28% (about 1 hand in 4) that winning players at six-player tables play.`, term: 'vpip' });
       if (r.vpip > 0 && r.pfr / r.vpip < 0.5) tendencies.push({ bad: true, text: `You play ${P0(r.vpip)}% of hands but raise only ${P0(r.pfr)}% before the flop. Raise at least half the hands you play: if everyone folds to your raise, you take the chips already in the pot at once. A call never makes anyone fold, so it wins only if your cards end up best.`, term: 'pfr' });
       if (r.af && r.af < 1.2) tendencies.push({ bad: true, text: `After the flop you mostly call: about ${r.af.toFixed(1)} bets or raises for every call, where winning players make 1.5–3.5. If everyone folds to a bet, you win the pot right away; a call never makes anyone fold, so it wins only if you show the best hand at the end.`, term: 'aggression-factor' });
-      if (r.af > 4) tendencies.push({ bad: true, text: `After the flop you bet or raise about ${r.af.toFixed(1)} times for every call, where winning players make 1.5–3.5. Before each bluff, check you\'d bet the same way with a strong hand; if not, players who notice will call your bluffs.`, term: 'aggression-factor' });
-      if (D.life.f2cbOpp >= 6 && r.f2cb > 0.65) tendencies.push({ bad: true, text: `When the player who raised before the flop bets again on the flop (a ${T('c-bet', 'continuation bet')}), you fold ${P0(r.f2cb)}% of the time. That makes you easy to bluff: a half-pot bluff profits if you fold just 1 time in 3.`, term: 'c-bet' });
+      if (r.af > 4) tendencies.push({ bad: true, text: `After the flop you bet or raise about ${r.af.toFixed(1)} times for every call, where winning players make 1.5–3.5. Betting that often means many of your bets are weak hands, and players who notice start calling them. Check more of your weak hands instead of betting them.`, term: 'aggression-factor' });
+      if (D.life.f2cbOpp >= 6 && r.f2cb > 0.65) tendencies.push({ bad: true, text: `When the player who raised before the flop bets again on the flop (a ${T('c-bet', 'continuation bet')}), you fold ${P0(r.f2cb)}% of the time. That makes you easy to bluff. A half-pot bluff risks half the pot to win the whole pot, so it makes money if you fold more than 1 time in 3.`, term: 'c-bet' });
       if ((D.life.f2bOpp || 0) >= 10 && r.f2b > 0.62) tendencies.push({ bad: true, text: `When someone bets into you after the flop, you fold ${P0(r.f2b)}% of the time; winning players fold 35–55%. The better bots track this and bet into you more, often with nothing. Call or raise more with any pair or a hand one card from a flush or straight.`, term: 'fold-equity' });
       else if ((D.life.f2bOpp || 0) >= 10 && r.f2b < 0.3) tendencies.push({ bad: true, text: `When someone bets into you after the flop, you fold only ${P0(r.f2b)}% of the time; winning players fold 35–55%. Players notice, stop bluffing you, and bet their good hands bigger. Fold more of your weak pairs and missed draws.` });
       if (D.life.threeBetOpp >= 10 && r.threeBet < 0.04) tendencies.push({ bad: true, text: `When someone raises before you, you re-raise only ${P0(r.threeBet)}% of the time; winning players re-raise 6–11%. With A-A, K-K, Q-Q, A-K and similar, re-raise: a call lets them see the flop cheaply with weaker hands.`, term: 'three-bet' });
@@ -287,7 +287,7 @@
   }
 
   // A backup file could come from anyone, so treat it as untrusted: keep only the simple markup the app itself
-  // writes (bold text, glossary buttons, mini cards) and neutralise everything else before it can reach the page.
+  // writes (bold text, glossary buttons, mini cards) and neutralize everything else before it can reach the page.
   const SAFE_TAG = /^(b|i|em|strong|u|small|br|span|p|h4|button)$/;
   function safeStr(s) {
     const keep = [];

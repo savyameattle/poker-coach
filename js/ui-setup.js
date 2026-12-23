@@ -57,7 +57,7 @@
             <div class="opt-group"><label>Game</label><div class="seg" id="modeSeg"><button data-v="cash">Cash game</button><button data-v="tournament">Tournament</button></div>
               <div class="faint" style="font-size:12.5px" id="modeHint"></div></div>
             <div class="opt-group"><label>Starting chips</label><div class="seg" id="stackSeg"><button data-v="100">50 big blinds</button><button data-v="200">100 big blinds</button><button data-v="400">200 big blinds</button></div>
-              <div class="faint" style="font-size:12.5px">A big blind is the larger forced bet (2 chips here). 100 big blinds is standard; with fewer, players go all in sooner and hands are simpler.</div></div>
+              <div class="faint" style="font-size:12.5px">A big blind is the larger forced bet (2 chips here). 100 big blinds is standard. With fewer, players run out of chips to bet sooner, so hands have fewer big decisions.</div></div>
             <div class="opt-group"><label>Opponent brains</label><div class="seg" id="brainSeg"><button data-v="builtin">Built-in (instant, offline)</button><button data-v="ai" ${llm ? '' : 'disabled title="Add an API key in Settings"'}>AI (live characters)</button></div>
               <div class="faint" style="font-size:12.5px">${llm ? 'An AI plays each character in their own voice. A little slower, and it uses your API credits.' : 'To have an AI play the characters, add an Anthropic API key in Settings.'}</div></div>
           </details>
@@ -77,9 +77,9 @@
       $$('#helpSeg button', view).forEach(b => b.classList.toggle('on', b.dataset.v === hm));
       $('#helpHint', view).textContent = HELP[hm];
       $$('#sizeSeg button', view).forEach(b => b.classList.toggle('on', +b.dataset.v === rs));
-      $('#sizeHint', view).textContent = !rs ? 'Which hands are worth playing changes with table size, so practise mostly at the size you will play.'
-        : rs === seats ? `Practising at ${rs} seats, the size you will play.`
-        : `This table has ${seats} seats; you said you will play at ${rs}. ${seats < rs ? 'With fewer seats more hands are worth playing, so you will play looser here than you should there.' : 'With more seats fewer hands are worth playing.'}`;
+      $('#sizeHint', view).textContent = !rs ? 'Which hands are worth playing changes with table size, so practice mostly at the size you will play.'
+        : rs === seats ? `Practicing at ${rs} seats, the size you will play.`
+        : `This table has ${seats} seats; you said you will play at ${rs}. ${seats < rs ? 'With fewer players, it is less likely that one of them holds a better hand, so more hands are worth playing here than there.' : 'With more players, it is likelier that one of them holds a strong hand, so fewer hands are worth playing here than there.'}`;
       $('#skillHint', view).textContent = PK.Personas.skill(state.skill).desc;
       $('#typePick', view).hidden = state.mix !== 'pick';
       $('#modeHint', view).textContent = state.mode === 'cash' ? 'Play as long as you like. Opponents who run out of chips buy back in.' : 'The blinds go up every 10 hands. The last player with chips wins.';
@@ -88,7 +88,7 @@
       { const A = PK.Personas.aggro(state.aggro); $('#aggro', view).value = A.id;
         $$('.aggro-ticks button', view).forEach(b => b.classList.toggle('on', +b.dataset.lv === A.id));
         $('#aggroHint', view).innerHTML = `<b>${esc(A.label)}</b>: ${esc(A.desc)}${state.mix === 'pick' ? ' You chose the players, so this only changes how often they raise and bet.' : ''}${saved ? ' Takes effect at your next new table.' : ''}`; }
-      $('#nHint', view).textContent = state.n === 1 ? 'Heads-up: just you and one opponent' : state.n <= 3 ? 'Small table: fewer opponents, so more of your hands are worth playing' : state.n === 5 ? 'Six players in all: a good table to start at' : state.n >= 8 ? 'Full table: play fewer hands, since more players means someone is likelier to hold a strong one' : '';
+      $('#nHint', view).textContent = state.n === 1 ? 'Heads-up: just you and one opponent' : state.n <= 3 ? 'Small table: with fewer opponents, it is less likely one holds a better hand, so more of your hands are worth playing' : state.n === 5 ? 'Six players in all: a good table to start at' : state.n >= 8 ? 'Full table: play fewer hands, because with more players it is likelier that one of them holds a strong hand' : '';
       typePick(); preview();
     };
     const typePick = () => {

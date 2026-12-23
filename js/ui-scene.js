@@ -63,7 +63,8 @@
       const ord = mode === 'post' ? Pos.postOrder(n) : Pos.preOrder(n), before = ord.slice(0, ord.indexOf(me));
       S.seats.forEach((s, i) => { const l = lab(i); s.lit = aft.includes(l) ? 'after' : before.includes(l) ? 'before' : ''; });
     }
-    function numbers(mode) { const ord = mode === 'post' ? Pos.postOrder(n) : Pos.preOrder(n); S.seats.forEach((s, i) => { s.num = ord.indexOf(lab(i)) + 1; }); }
+    // folded seats get no number, so the order shown is the order among players still in
+    function numbers(mode) { const ord = (mode === 'post' ? Pos.postOrder(n) : Pos.preOrder(n)).filter(l => !seat(l).fold); S.seats.forEach((s, i) => { s.num = s.fold ? 0 : ord.indexOf(lab(i)) + 1; }); }
     function init() {
       S = { pot: o.pot || 0, board: o.board || [], shown: o.shown != null ? o.shown : (o.board || []).length, cap: o.cap || '', seats: Array.from({ length: n }, blank) };
       youTo(o.you || 'BTN');
@@ -189,21 +190,26 @@
   KINDS.seatRange = (box, o, ctx) => {
     const Pos = PK.Pos, n = 6, seats = ['UTG', 'HJ', 'CO', 'BTN', 'SB'];
     let cur = o.start || 'UTG';
-    box.innerHTML = `<div class="sr"><div class="sr-t"></div><div class="sr-side">
-      <div class="faint sr-h">Pick your seat</div>
+    box.innerHTML = `<div class="sr"><div class="sr-left"><div class="sr-t"></div><div class="sr-hands">
+      <div class="sr-gh">All 169 starting hands</div>
+      <div class="handgrid sr-grid">${C.allClasses().map(c => `<div data-c="${c}">${c.slice(0, 2)}<sup>${c[2] || ''}</sup></div>`).join('')}</div>
+      <div class="hg-guide">Pairs run corner to corner. Suited hands (s) sit above them, offsuit hands (o) below.</div>
+      <div class="hg-legend row"><span><i class="hg-sw"></i><b class="sr-kn"></b></span><span><i class="hg-sw off"></i>Fold</span></div></div></div>
+      <div class="sr-side"><div class="faint sr-h">Pick your seat</div>
       <div class="seg sr-pick">${seats.map(s => `<button type="button" data-s="${s}">${esc(Pos.name(s).replace(/^./, c => c.toUpperCase()))}</button>`).join('')}</div>
-      <div class="sr-facts"></div>
-      <div class="handgrid sr-grid">${C.allClasses().map(c => `<div data-c="${c}"></div>`).join('')}</div>
-      <div class="sr-key faint">Coloured: the hands you raise from here.</div></div></div>`;
+      <div class="sr-facts"></div><p class="sr-why"></p></div></div>`;
     const T = table(box.querySelector('.sr-t'), { n, you: cur, after: 'pre', names: true, onTap: l => { if (seats.includes(l)) pick(l); } }, ctx);
     const cells = [...box.querySelectorAll('.sr-grid div')];
     function pick(s) {
       cur = s; T.youTo(s); T.after('pre'); T.redraw(!ctx.still);
       const k = Pos.behind(s, n), line = PK.Reads.rfiPct(s, n), risk = 1 - Math.pow(0.9, k);
       box.querySelectorAll('.sr-pick button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
-      box.querySelector('.sr-facts').innerHTML = `<div class="sr-row"><b class="sr-big">${k}</b><span>still to act after you</span></div>
-        <div class="sr-row"><b class="sr-big">${pc(risk)}</b><span>chance one has a big hand</span></div>
-        <div class="sr-row"><b class="sr-big acc">${Math.round(line * 100)}</b><span>hands in 100 to raise</span></div>`;
+      const names = Pos.behindNames(s, n).map(l => Pos.name(l)), list = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+      box.querySelector('.sr-facts').innerHTML = `<div class="sr-row"><b class="sr-big">${k}</b><span>player${k === 1 ? '' : 's'} still to act after you: the ${esc(list)}</span></div>
+        <div class="sr-row"><b class="sr-big">${pc(risk)}</b><span>chance at least one of them holds a top-10% hand</span></div>
+        <div class="sr-row"><b class="sr-big acc">${Math.round(line * 100)}</b><span>hands in every 100 you're dealt are worth a raise from here</span></div>`;
+      box.querySelector('.sr-why').innerHTML = `A top-10% hand (5-5 or better, A-Q, A-K, and a few suited ones) comes about 1 deal in 10. With ${k} player${k === 1 ? '' : 's'} left, the chance that someone has one is ${pc(risk)}. The likelier you are to run into a strong hand, the stronger yours needs to be.`;
+      box.querySelector('.sr-kn').textContent = `Raise from the ${Pos.name(s)} (${Math.round(line * 100)} in 100)`;
       cells.forEach(c => c.classList.toggle('in', PK.Equity.percentile(c.dataset.c) <= line + 1e-9));
     }
     box.querySelectorAll('.sr-pick button').forEach(b => { b.onclick = () => pick(b.dataset.s); });
@@ -310,7 +316,8 @@
     const cls = C.allClasses(), sets = (o.sets || []).map(s => Object.assign({}, s, { has: expand(s.spec) })), cross = expand(o.cross), dim = expand(o.dim);
     const region = (c, r) => r === 'pairs' ? c.length === 2 : r === 'suited' ? c[2] === 's' : r === 'offsuit' ? c[2] === 'o' : false;
     box.innerHTML = `${o.label ? `<div class="hg-label">${md(o.label)}</div>` : ''}<div class="hg-wrap"><div class="handgrid sc-hg">${cls.map(c => `<div data-c="${c}">${c.slice(0, 2)}<sup>${c[2] || ''}</sup></div>`).join('')}</div>
-      <div class="hg-side"><div class="hg-count"></div>${sets.length ? `<div class="hg-legend">${sets.filter(s => s.label).map(s => `<span><i class="hg-sw ${s.cls}"></i>${md(s.label)}</span>`).join('')}${o.cross ? '<span><i class="hg-sw x"></i>Crossed off</span>' : ''}</div>` : ''}<div class="hg-note"></div></div></div>${o.cap ? `<div class="sc-cap">${md(o.cap)}</div>` : ''}`;
+      <div class="hg-side"><div class="hg-count"></div>${sets.length ? `<div class="hg-legend">${sets.filter(s => s.label).map(s => `<span><i class="hg-sw ${s.cls}"></i>${md(s.label)}</span>`).join('')}${o.cross ? '<span><i class="hg-sw x"></i>Crossed off</span>' : ''}</div>` : ''}${o.legend ? `<div class="hg-legend"><span><i class="hg-sw"></i>${md(o.legend[0])}</span>${o.legend[1] ? `<span><i class="hg-sw off"></i>${md(o.legend[1])}</span>` : ''}</div>` : ''}<div class="hg-note"></div></div></div>
+      ${o.cycle ? '' : '<div class="hg-guide">Each square is one starting hand. Pairs run corner to corner, suited hands (s) sit above them, offsuit hands (o) below.</div>'}${o.cap ? `<div class="sc-cap">${md(o.cap)}</div>` : ''}`;
     const cells = [...box.querySelectorAll('.sc-hg div')];
     const paint = (thr, reg) => {
       let n = 0;
@@ -409,6 +416,7 @@
       <div class="vs"><div class="sc-grp"><div class="sc-lbl">${esc(a.name)}</div><div class="cardrow sc-row">${a.cards.map(c => cardEl(c)).join('')}</div></div><span class="vs-x">vs</span>
       <div class="sc-grp"><div class="sc-lbl">${esc(b.name)}</div><div class="cardrow sc-row">${b.cards.map(c => cardEl(c)).join('')}</div></div></div>
       <div class="vs-bar${ctx.still ? '' : ' anim'}"><i class="a" style="--w:${a.eq * 100}%"><b>${pc(a.eq)}</b></i><i class="b" style="--w:${b.eq * 100}%"><b>${pc(b.eq)}</b></i></div>
+      <div class="vs-key">${[a, b].map(h => `<span>${esc(h.name)} ${/^(you|them)$/i.test(h.name) ? 'win' : 'wins'} ${pc(h.eq)}</span>`).join('')}</div>
       ${o.cap ? `<div class="sc-cap">${md(o.cap)}</div>` : ''}`;
   };
 
@@ -457,9 +465,9 @@
       const rnd = seeded(seed), pts = [0]; let v = 0;
       for (let i = 0; i < (o.points || 100); i++) { v += (o.mean || 8) + (o.sd || 80) * gauss(rnd); pts.push(Math.round(v)); }
       let hi = 0, dd = 0; pts.forEach(p => { hi = Math.max(hi, p); dd = Math.max(dd, hi - p); });
-      const xl = pts.map((_, i) => i === 0 ? '0' : i === pts.length - 1 ? `${((pts.length - 1) * 100).toLocaleString()} hands` : '');
-      box.querySelector('.ln-chart').innerHTML = U.lineChart([{ values: pts, color: 'var(--accent)' }], { w: 640, h: 230, zero: true, area: true, label: 'Chips won over time', xlabels: xl, fmt: x => `${Math.round(x)}` });
-      box.querySelector('.ln-cap').innerHTML = `Finished <b>${signed(pts[pts.length - 1])}</b> big blinds · worst drop <b>${dd.toLocaleString()}</b>`;
+      const xl = pts.map((_, i) => i === 0 ? '0' : i === pts.length - 1 ? ((pts.length - 1) * 100).toLocaleString() : '');
+      box.querySelector('.ln-chart').innerHTML = U.lineChart([{ values: pts, color: 'var(--accent)' }], { w: 640, h: 230, zero: true, area: true, label: 'Big blinds won', xlabels: xl, fmt: x => `${Math.round(x)}` });
+      box.querySelector('.ln-cap').innerHTML = `After ${((pts.length - 1) * 100).toLocaleString()} hands: <b>${signed(pts[pts.length - 1])}</b> big blinds · worst drop along the way <b>${dd.toLocaleString()}</b>`;
       const path = [...box.querySelectorAll('.ln-chart path')].find(p => p.getAttribute('fill') === 'none');
       if (path && !ctx.still && path.getTotalLength) { const L = path.getTotalLength(); path.style.strokeDasharray = L; path.style.strokeDashoffset = L; path.getBoundingClientRect(); path.style.transition = 'stroke-dashoffset 1.8s ease-out'; path.style.strokeDashoffset = '0'; }
     };
@@ -500,7 +508,7 @@
   KINDS.stack = (box, o, ctx) => {
     box.innerHTML = o.parts.map(() => '<div class="sc-part"></div>').join('');
     const stops = [];
-    [...box.children].forEach((el, i) => { const p = o.parts[i], f = KINDS[p.v]; if (f) { const r = f(el, p, ctx); if (r && r.stop) stops.push(r.stop); } });
+    [...box.children].forEach((el, i) => { const p = o.parts[i], f = KINDS[p.v]; if (f) { const r = f(el, p, ctx); if (r && r.stop) stops.push(r.stop); if (p.title) el.insertAdjacentHTML('afterbegin', `<div class="sc-title">${md(p.title)}</div>`); } });
     return { stop: () => stops.forEach(s => s()) };
   };
 
@@ -514,6 +522,8 @@
     box.className = `${box.dataset.base} sc sc-k-${o.v}`.trim();
     const f = KINDS[o.v];
     if (f) { try { const r = f(box, o, ctx); if (r && r.stop) stops.push(r.stop); } catch (e) { console.error(e); box.innerHTML = ''; } }
+    // every chart says what it shows
+    if (o.title && box.innerHTML) box.insertAdjacentHTML('afterbegin', `<div class="sc-title">${md(o.title)}</div>`);
     return () => stops.forEach(s => { try { s(); } catch (e) { } });
   }
   PK.Scene = { render, KINDS, expand };

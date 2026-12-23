@@ -39,12 +39,12 @@
   function welcome() {
     if (P.data.seenTips.welcome) return;
     P.data.seenTips.welcome = Date.now(); P.save();
-    U.modal(`<div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${U.mascot('', 'happy').replace('<svg class=""', '<svg style="width:64px;height:64px;flex:none"')}<div><div class="faint" style="font-weight:700;font-size:12.5px;letter-spacing:.04em">WELCOME · I'M CHIP, YOUR COACH</div><h2 style="margin:0">Poker looks like luck. Over many hands, a few ideas decide who wins.</h2></div></div>
+    U.modal(`<div class="row" style="gap:14px;align-items:center;flex-wrap:nowrap">${U.mascot('', 'happy').replace('<svg class=""', '<svg style="width:64px;height:64px;flex:none"')}<div><div class="faint" style="font-weight:700;font-size:12.5px;letter-spacing:.04em">WELCOME · I'M CHIP, YOUR COACH</div><h2 style="margin:0">One hand is mostly luck. Over hundreds of hands the luck evens out, and better decisions win the chips.</h2></div></div>
       <div style="display:grid;gap:12px;margin:18px 0">
-        <div class="muted" style="font-size:15px">You'll learn them in five stages. Each one works the same way:</div>
+        <div class="muted" style="font-size:15px">You'll learn the ideas behind those decisions in five stages. Each stage works the same way:</div>
         <div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start"><span class="pn">1</span><div><b>Learn one idea</b><div class="muted" style="font-size:14px">A short lesson you watch and tap through: 3 or 4 minutes.</div></div></div>
         <div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start"><span class="pn">2</span><div><b>Use it at the table</b><div class="muted" style="font-size:14px">Play real hands against opponents with their own styles. On every turn, I tell you what to do and why.</div></div></div>
-        <div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start"><span class="pn">3</span><div><b>Review and practise</b><div class="muted" style="font-size:14px">After each session, an honest review shows what cost you chips. Quick drills practise those situations.</div></div></div>
+        <div class="row" style="gap:12px;flex-wrap:nowrap;align-items:flex-start"><span class="pn">3</span><div><b>Review and practice</b><div class="muted" style="font-size:14px">After each session, an honest review shows what cost you chips. Quick drills practice those situations.</div></div></div>
         <div class="muted" style="font-size:14px">The aim is to play a whole session without the coach and still make good decisions. “Your path”, in the sidebar, always shows your next step.</div>
       </div>
       <p class="faint" style="font-size:13px">Your progress is saved on this Mac, in this browser.</p>

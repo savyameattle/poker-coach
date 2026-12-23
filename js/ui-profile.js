@@ -55,8 +55,8 @@
 
       <h2>How you play</h2>
       <div class="grid2"><div class="panel">${r.hands >= 10 ? '<div class="faint" style="font-size:12.5px;margin-bottom:10px">The shaded part of each bar is where winning players sit. The marker is you.</div>'
-          + band('Hands you play', r.vpip, IDEAL.vpip, v => pct(v), 'vpip', (a, b) => `Winners at six-player tables play ${a}–${b}: about 1 hand in 4.`)
-          + band('Hands you raise before the flop', r.pfr, IDEAL.pfr, v => pct(v), 'pfr', (a, b) => `Winners raise ${a}–${b}: most of the hands they play.`)
+          + band('Hands you play', r.vpip, IDEAL.vpip, v => pct(v), 'vpip', (a, b) => `Winners at six-player tables play ${a}–${b}: about 1 hand in 4. Much more means playing weak hands that usually lose.`)
+          + band('Hands you raise before the flop', r.pfr, IDEAL.pfr, v => pct(v), 'pfr', (a, b) => `Winners raise ${a}–${b}: most of the hands they play. A raise can win the pot at once if everyone folds; a call can't.`)
           + band('Bets and raises per call, after the flop', r.af || 0, IDEAL.af, v => v.toFixed(1), 'aggression-factor', (a, b) => `Winners bet or raise ${a}–${b} times for every call. Lower means you mostly call, and a call never makes anyone fold.`, 6)
           + band('Flops you saw that went all the way to showing cards', r.wtsd || 0, IDEAL.wtsd, v => pct(v), 'showdown', (a, b) => `Winners stay in until the cards are shown in ${a}–${b} of the flops they see. Much more means calling to the end with hands that lose.`)
           + (PK.Review && PK.Review.moreBands ? PK.Review.moreBands(r, { threeBet: P.data.life.threeBetOpp, cbet: P.data.life.cbetOpp, f2b: P.data.life.f2bOpp, steal: P.data.life.stealOpp, wsd: P.data.life.wtsd, hands: P.data.life.hands }, (l, v, i, f, t, nt, m) => band(l, v, i, f, t, nt, m), T) : '')
@@ -170,7 +170,7 @@
       <h2>Coach</h2><div class="panel">
         ${sw('coachOn', 'Live coach', 'On your turn, shows how strong your hand is, the numbers and a suggested play.')}
         <div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">How much the coach shows</div>${seg('coachDepth', [['auto', 'Grows as I learn'], ['simple', 'Basics only'], ['full', 'Everything']])}<div class="faint" style="font-size:13px;margin-top:6px">“Grows as I learn” adds one stage at a time (seats, then odds, then long-run averages, then player types) once you reach its level and read its lessons.</div></div>
-        <div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">Coaching style</div>${seg('coachStyle', [['auto', 'Fundamentals, then exploit from stage 5'], ['fundamentals', 'Fundamentals only'], ['exploit', 'Exploit what I observe']])}<div class="faint" style="font-size:13px;margin-top:6px">Fundamentals: play few hands, and bet and raise with them. This works against any opponent, and follows a simplified version of the charts strong players use. Exploit: after the flop, change that play to take advantage of habits the coach has seen from a player over 12+ hands, never the hidden labels.</div></div>
+        <div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">Coaching style</div>${seg('coachStyle', [['auto', 'Fundamentals, then exploit from stage 5'], ['fundamentals', 'Fundamentals only'], ['exploit', 'Exploit what I observe']])}<div class="faint" style="font-size:13px;margin-top:6px">Fundamentals: play few hands, and bet and raise with them. It doesn't rely on knowing how anyone plays, so it holds up against every type of opponent. It follows a simplified version of the charts strong players use. Exploit: after the flop, change that play to take advantage of habits the coach has seen from a player over 12+ hands, never the hidden labels.</div></div>
         ${sw('thinkFirst', 'Think first', 'Hide the suggested play until you peek, so you decide first. Starts at stage 2.')}
         ${sw('quizzes', 'Quick checks', 'Short questions while you play: what\'s your hand, how many cards help you, is a call worth what it costs.')}
         <div style="padding:12px 0;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">How often</div>${seg('quizRate', [[0.15, 'Now and then'], [0.35, 'Regularly'], [0.6, 'A lot']])}</div>
@@ -182,7 +182,7 @@
         <div style="padding:6px 0 12px;border-bottom:1px solid var(--line)"><div style="font-weight:600;font-size:14.5px;margin-bottom:6px">Opponent speed</div>${seg('speed', [['slow', 'Slow'], ['normal', 'Normal'], ['fast', 'Fast'], ['instant', 'Very fast']])}</div>
         ${sw('skipFolded', 'Skip ahead when I fold', 'Once you fold, the rest of the hand plays out quickly. You still see every card that gets shown.')}
         ${sw('hideTypes', 'Hide opponents\' styles', 'Like a real table: you don\'t know who\'s who. Guess each player\'s style; the review shows who was who.')}
-        ${sw('fourColor', 'Four-colour deck', 'Diamonds blue and clubs green, so flushes are easier to see.')}
+        ${sw('fourColor', 'Four-color deck', 'Diamonds blue and clubs green, so flushes are easier to see.')}
         ${sw('sound', 'Sounds', 'Soft chip and card sounds.')}
         ${sw('revealFolded', 'Show all cards in replays', 'In Past sessions, show every player\'s cards when a replay ends.')}
       </div>

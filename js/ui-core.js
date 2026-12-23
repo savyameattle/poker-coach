@@ -299,11 +299,11 @@
   window.addEventListener('hashchange', render);
 
   // ---------- sidebar ----------
-  // Grouped by what you're trying to do: know what's next, play, practise, learn, see how you're doing.
+  // Grouped by what you're trying to do: know what's next, play, practice, learn, see how you're doing.
   const NAV = [
     { id: 'home', label: 'Your path', icon: 'map', tip: 'Where you are and what to do next' },
     { id: 'play', label: 'Play', icon: 'play', tip: 'Sit at a table and play hands with the coach' },
-    { h: 'Practise' },
+    { h: 'Practice' },
     { id: 'drills', label: 'Drills', icon: 'drills', tip: 'Ten quick questions on one skill' },
     { id: 'words', label: 'Word review', icon: 'words', tip: 'Words you met at the table, and the full glossary' },
     { h: 'Learn' },
@@ -395,7 +395,7 @@
     const firstLab = turn[0], lastLab = turn[turn.length - 1];
     const cap = opts.caption === false ? '' : `<figcaption>${mode === 'post'
       ? `After the flop the first player still in the hand to the left of the button acts first (1), and the button acts last (${n}). If the button has folded, the last player still in before it acts last.`
-      : `Play moves clockwise, to each player's left. Before the flop the player left of the big blind acts first (1: ${esc(Pos.name(firstLab))}) and the ${esc(Pos.name(lastLab))} acts last (${n})${lastLab === 'BB' ? ': that player had to bet before seeing any cards, so they get the final say' : ''}.`}${you && after.length ? ` <b>Outlined seats</b> act after you${mode === 'post' ? ' on every round after the flop' : ' before the flop'}.` : ''}${you && before.length && opts.dimBefore !== false ? ' Faded seats act before you.' : ''}</figcaption>`;
+      : `Play moves clockwise, to each player's left. Before the flop the player left of the big blind acts first (1: ${esc(Pos.name(firstLab))}) and the ${esc(Pos.name(lastLab))} acts last (${n})${lastLab === 'BB' ? ': the blinds count as bets already made, so betting starts with the player after them and comes round to them last' : ''}.`}${you && after.length ? ` <b>Outlined seats</b> act after you${mode === 'post' ? ' on every round after the flop' : ' before the flop'}.` : ''}${you && before.length && opts.dimBefore !== false ? ' Faded seats act before you.' : ''}</figcaption>`;
     return `<figure class="seatmap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Table seats for ${n} players, play moves clockwise">
       <defs><marker id="smArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" class="sm-arrowhead"/></marker></defs>
       <ellipse class="sm-felt" cx="${cx}" cy="${cy}" rx="${rx - 34}" ry="${ry - 30}"/>
@@ -414,7 +414,7 @@
     out.push(pos === 'BB' ? `Before the flop you act <b>last</b>, after everyone else has decided.` : `Before the flop, <b>${k}</b> player${k === 1 ? ' still acts' : 's still act'} after you${k ? ` (${lst(names)})` : ''}.`);
     out.push(post.length ? `After the flop, ${post.length === 1 ? 'the ' + lst(post) + ' acts' : lst(post.map(x => 'the ' + x)) + ' act'} after you on every round.` : `After the flop you act <b>last</b> on every round. That is the best seat, because you see what everyone else does before you choose.`);
     const taughtLine = PK.Progress && (PK.Progress.stage() >= 2 || PK.Progress.lessonRead('starting-hands'));
-    if (line && pos !== 'BB' && taughtLine) out.push(`When everyone before you folds, the coach raises with about the <b>top ${line}%</b> of hands from here (about 1 hand in ${Math.max(2, Math.round(100 / line))}). The fewer players still to act after you, the fewer who could hold something better, so this share grows as you sit closer to the button.`);
+    if (line && pos !== 'BB' && taughtLine) out.push(`When everyone before you folds, the coach raises with about the <b>top ${line}%</b> of hands from here (about 1 hand in ${Math.max(2, Math.round(100 / line))}). Every player after you still gets to look at their cards and raise you back. The fewer of them there are, the less likely one holds something better, so this share grows as you sit closer to the button.`);
     if (pos === 'SB' || pos === 'BB') out.push(`You put in a forced bet (${pos === 'SB' ? 'the small blind' : 'the big blind'}) before seeing your cards.`);
     return out;
   }
@@ -469,7 +469,7 @@
     s += `<text class="rb-end" x="${X0}" y="${BY + BH + 40}">← best hands (A-A)</text><text class="rb-end" x="${X1}" y="${BY + BH + 40}" text-anchor="end">${max >= 1 ? 'worst (7-2 offsuit) →' : `top ${Math.round(max * 100)}% of hands →`}</text>`;
     s += '</svg>';
     const key = opts.noLine ? 'The shaded part is every hand as good as yours or better.'
-      : thr ? `<span class="sw in"></span> hands worth playing here &nbsp; <span class="sw cl"></span> close calls (near the line)${ticks.length ? ' &nbsp; ticks: the line from each seat' : ''}` : '';
+      : thr ? `<span class="sw in"></span> hands worth playing here (the line marks the weakest one) &nbsp; <span class="sw cl"></span> close calls, near the line${ticks.length ? ' &nbsp; ticks: the line from each seat when everyone before has folded' : ''}` : '';
     return `<figure class="rbfig">${s}${key ? `<figcaption>${key}</figcaption>` : ''}</figure>`;
   }
   // the "follow the logic" steps behind a number, with a picture where one helps

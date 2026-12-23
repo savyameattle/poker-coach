@@ -386,7 +386,7 @@
     const near = connected >= 1; // two board cards within 4 ranks: hands with both cards near them are close to a straight
     const wetness = (flushy ? 2 : maxS === 2 && board.length <= 4 ? 1.5 : 0) + (straighty ? 2 : connected >= 2 ? 1.5 : near ? 0.5 : 0) - (paired ? 0.5 : 0);
     const label = wetness >= 3 || (maxS >= 3 && board.length === 3) ? 'wet' : wetness >= 1.5 ? 'medium' : 'dry';
-    return { paired, suitTag, straighty, flushy, wetness, label, highCard: Math.max(...ranks) };
+    return { paired, suitTag, straighty, flushy, connected, wetness, label, highCard: Math.max(...ranks) };
   }
 
   Object.assign(PK, {

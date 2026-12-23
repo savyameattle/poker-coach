@@ -10,14 +10,14 @@
   // Plain words only: these tips show at every stage (here, in the profile's leak list and in the reflection),
   // so each one gives the reason in everyday language rather than leaning on terms taught later.
   const SKILL_TIP = {
-    'preflop-open': { tip: 'Play fewer hands when many players still act after you: each one is another chance that someone holds better. When you do play, raise rather than call: if everyone folds to your raise, you take the blinds\' chips straight away.', lessons: ['starting-hands', 'position'], drill: 'preflop' },
-    'preflop-defense': { tip: 'When someone raises before the flop, let weak hands like K-7 go. Raisers often hold hands like K-Q, so even when you pair your king, theirs wins with the better side card.', lessons: ['starting-hands', 'betting-basics'], drill: 'preflop' },
-    'value': { tip: 'Bet your strong hands: players with worse hands often call, so the pot you win grows. If you only check, those chips never go in.', lessons: ['betting-basics', 'expected-value'], drill: 'winner' },
-    'draws': { tip: 'When you need one more card, count the cards that would complete your hand. Call if your chance of getting one beats your call\'s share of the final pot: a small call into a big pot only has to work now and then.', lessons: ['outs-and-draws', 'pot-odds'], drill: 'outs' },
-    'bluff-catch': { tip: 'With a medium hand facing a bet, work it out instead of going on a feeling. Call 10 to win 30 and your call is 10 of the final 40, so you only need to win 1 time in 4.', lessons: ['pot-odds', 'reading-hands'], drill: 'potodds' },
-    'discipline': { tip: 'Let weak hands go when someone bets, because a bet usually means they have something. Calling “just to see” with weak hands loses chips hand after hand.', lessons: ['pot-odds', 'mindset-and-bankroll'], drill: 'potodds' },
-    'initiative': { tip: 'When everyone checks to you, a bet often makes them all fold, so you win the pot at once: checks usually mean weak hands. Bet when you have something, and sometimes when you don\'t.', lessons: ['betting-basics', 'bluffing'], drill: 'name' },
-    'all-in': { tip: 'People rarely risk everything without a strong hand, so call a big all-in only with a strong one, and only if your chance of winning beats your call\'s share of the final pot.', lessons: ['pot-odds', 'expected-value'], drill: 'potodds' }
+    'preflop-open': { tip: 'Play fewer hands when many players still act after you. Each of them looks at their cards and can raise you, so the more of them there are, the likelier one holds a better hand. When you do play, raise instead of calling: a raise can make everyone fold, and then you win the chips already in the pot.', lessons: ['starting-hands', 'position'], drill: 'preflop' },
+    'preflop-defense': { tip: 'When someone raises before the flop, let weak hands like K-7 go. A raise usually means a good hand such as K-Q, so when a king comes you both have a pair of kings, and their queen beats your 7.', lessons: ['starting-hands', 'betting-basics'], drill: 'preflop' },
+    'value': { tip: 'Bet your strong hands. Players with worse hands often call, and every call adds chips to a pot you are likely to win. If you only check, those chips never go in.', lessons: ['betting-basics', 'expected-value'], drill: 'winner' },
+    'draws': { tip: 'When you need one more card, count the cards that would complete your hand: each is worth about a 2% chance on the next card. Call if that chance beats your call\'s share of the pot after you call. Call 10 to win 40 and your 10 is a fifth of the final 50, so hitting 1 time in 5 pays for the misses.', lessons: ['outs-and-draws', 'pot-odds'], drill: 'outs' },
+    'bluff-catch': { tip: 'With a medium hand facing a bet, work out the price instead of going on a feeling. Call 10 to win 30 and your call is 10 of the final 40, so you only need to win 1 time in 4: one win brings in 30, which covers three losses of 10.', lessons: ['pot-odds', 'reading-hands'], drill: 'potodds' },
+    'discipline': { tip: 'Let weak hands go when someone bets, because a bet usually means they have something. Calling “just to see” costs a little every time, and a weak hand improves too rarely to win it back.', lessons: ['pot-odds', 'mindset-and-bankroll'], drill: 'potodds' },
+    'initiative': { tip: 'When everyone checks to you, they usually have weak hands, because players with good hands tend to bet them. So a bet often makes them all fold and you win the pot at once. Bet when you have something, and sometimes when you don\'t.', lessons: ['betting-basics', 'bluffing'], drill: 'name' },
+    'all-in': { tip: 'People rarely risk all their chips without a strong hand, so call a big all-in only with a strong one. Even then, check the price: your chance of winning must beat your call\'s share of the pot after you call.', lessons: ['pot-odds', 'expected-value'], drill: 'potodds' }
   };
   const IDEAL = { vpip: [0.18, 0.28], pfr: [0.13, 0.22], af: [1.5, 3.5], wtsd: [0.24, 0.33], f2b: [0.35, 0.55], threeBet: [0.06, 0.11], cbet: [0.5, 0.75], steal: [0.25, 0.4], limp: [0, 0.05], wsd: [0.48, 0.6] };
   // What the learner has been taught so far (stage 1–5). Glossary words and seat names wait for their stage.
@@ -34,23 +34,23 @@
   // label = the habit; count = "this session you … N times"; why = the reason in plain words; rule = what to do instead;
   // ask = a question to ask yourself at the table (used when the same habit keeps coming back); drill = the drill that practises it.
   const HABITS = {
-    'pre-folded-open': { label: 'Folding hands worth raising when everyone folded to you', count: 'folded a hand worth raising', why: 'With few players left to act, a hand like this is usually the best one left, and a raise often wins the blinds straight away.', rule: 'When only two or three players are left to act, raise at least any pair, any suited ace and any two cards ten or higher. With two left, add suited kings and suited cards next to each other, like 7-6.', ask: 'How many players act after me? Three or fewer: is this hand really worse than what they probably hold?', drill: 'preflop' },
-    'pre-limped': { label: 'Calling the big blind when you could raise first', count: 'just called the big blind when you could have raised first', why: 'A call can\'t make anyone fold. If everyone folds to a raise, you take the chips already in the pot. If someone calls, a bet on the flop often wins, because your raise said you were strong.', rule: 'When everyone before you has folded, raise or fold. Never just call.', ask: 'Is this hand good enough to raise? If not, it\'s a fold.', drill: 'preflop' },
-    'pre-raised-weak': { label: 'Raising hands too weak for your seat', count: 'raised a hand too weak for the seat', why: 'Each player still to act is another chance someone holds a better hand. With four or five still to act, it happens often.', rule: 'With four or five players still to act, raise only pairs from 5-5 up, A-Q or better, suited aces from A-10 up, and two high cards of one suit like K-Q or J-10.', ask: 'How many players act after me? More than three: is this hand near the very top?', drill: 'preflop' },
-    'pre-called-weak': { label: 'Calling raises with hands that are usually behind', count: 'called a raise with a hand that is usually behind', why: 'A raise usually means a strong hand. When you both pair, their higher second card often wins, and that costs you a big pot.', rule: 'Facing a raise, call with pairs and suited high cards like A-Q or K-Q of one suit. Fold hands like K-7 or Q-8.', ask: 'If I pair my highest card, does the raiser often hold the same card with a better one beside it?', drill: 'preflop' },
-    'pre-folded-vs-raise': { label: 'Folding hands good enough to call a raise', count: 'folded a hand good enough to call a raise', why: 'Some hands do well against a raiser, especially in the big blind, where part of the call is already paid.', rule: 'In the big blind facing one small raise, call with any pair, suited high cards and suited cards next to each other.', ask: 'How much more do I need to put in, compared with what is already in the pot?', drill: 'preflop' },
-    'pre-called-not-3bet': { label: 'Calling raises with hands worth re-raising', count: 'called a raise with a hand worth re-raising', why: 'Hands like Q-Q, K-K, A-A and A-K beat most of what a raiser holds, so put more chips in while they are behind.', rule: 'Facing a raise, re-raise with Q-Q, K-K, A-A and A-K: to about 3 times their raise if you act after them, 4 times if you act first.', ask: 'Does my hand beat most of the hands that raise from that seat?', drill: 'preflop' },
-    'post-folded-draw': { label: 'Folding draws that had the right price', count: 'folded a draw that had the right price', why: 'When the call is small next to the pot, hitting even 1 time in 4 or 5 pays for all the misses.', rule: 'Count the cards that would complete your hand. Each one is worth about 2% on the next card. If that total beats your call\'s share of the pot after you call, call.', ask: 'What share of the final pot is my call, and how many cards complete my hand?', drill: 'outs' },
-    'post-chased': { label: 'Chasing a draw when the bet was too big', count: 'called a big bet to chase a draw', why: 'Against a big bet, the times you hit don\'t pay for the times you miss.', rule: 'A half-pot bet needs you to win 1 time in 4; a pot-size bet, 1 time in 3. A flush draw with one card to come wins about 1 time in 5.', ask: 'What share of the final pot is my call, and how often does my card come?', drill: 'potodds' },
-    'post-paid-off': { label: 'Calling bets with hands that usually lose', count: 'called a bet with a hand that usually loses', why: 'A bet usually means a real hand. A weak pair or a high card loses to most of the hands that bet.', rule: 'Before calling, ask which hands would bet like this and how many of them you beat. If that share is smaller than your call\'s share of the final pot, fold.', ask: 'Which hands bet like this, and do I beat enough of them?', drill: 'potodds' },
-    'post-folded-call': { label: 'Folding hands good enough to call', count: 'folded a hand good enough to call', why: 'You only need to win your call\'s share of the final pot, and this hand won more often than that.', rule: 'Call 10 to win 30 and your call is 10 of the final 40: you need to win only 1 time in 4. Many medium hands do.', ask: 'What share of the final pot is my call?', drill: 'potodds' },
-    'post-checked-strong': { label: 'Checking strong hands instead of betting', count: 'checked a strong hand', why: 'Worse hands would have called a bet. When you check, those chips never go in.', rule: 'With a strong hand, bet about half to three quarters of the pot on each card while worse hands can still call.', ask: 'Which worse hands would call if I bet?' },
-    'post-checked-initiative': { label: 'Checking when a bet would often win the pot', count: 'checked when a bet would often have won the pot', why: 'When the others check, they are usually weak, and a bet often makes them all fold.', rule: 'With one other player left who checks to you, bet about a third to half the pot most of the time.', ask: 'They checked: would they fold to a bet?' },
-    'post-called-not-raised': { label: 'Calling with hands strong enough to raise', count: 'called with a hand strong enough to raise', why: 'A raise makes worse hands pay more and makes players hoping for one card pay to see it.', rule: 'When your hand beats most of what bets like this, raise to about 3 times their bet.', ask: 'Do I beat most of the hands that bet here?' },
-    'post-overplayed': { label: 'Betting medium hands too hard', count: 'bet or raised a medium hand where checking was better', why: 'Only better hands call big bets; worse hands fold. You win small pots and lose big ones.', rule: 'With one medium pair, keep the pot small: check, or bet small once.', ask: 'If I bet big, which worse hands still call?' },
-    'post-bluffed': { label: 'Betting with nothing when a fold was unlikely', count: 'bet with nothing where a fold was unlikely', why: 'Against several players, or a player who calls a lot, a bet with nothing rarely makes everyone fold.', rule: 'Bet with nothing only against one player who has shown weakness, never against someone who calls almost everything.', ask: 'Who is left, and do they fold?' },
-    'allin-called': { label: 'Calling all-ins without a strong enough hand', count: 'called an all-in without a strong enough hand', why: 'People rarely risk all their chips without a strong hand.', rule: 'Call an all-in only when your chance of winning beats your call\'s share of the final pot.', ask: 'What share of the final pot is my call, and how often do I win against the hands that go all in here?', drill: 'potodds' },
-    'allin-folded': { label: 'Folding to all-ins with hands good enough to call', count: 'folded to an all-in with a hand good enough to call', why: 'Some players go all in with weak hands. When the price is right, calling wins chips over time.', rule: 'Call an all-in when your chance of winning beats your call\'s share of the final pot.', ask: 'What share of the final pot is my call?', drill: 'potodds' },
+    'pre-folded-open': { label: 'Folding hands worth raising when no one had raised', count: 'folded a hand worth raising', why: 'With only a few players left to act, the chance that one of them holds a better hand is small, so a hand like this is usually the best at the table. A raise often makes them all fold, and you win the chips already in the pot.', rule: 'When only two or three players are left to act, raise at least any pair, any suited ace and any two cards ten or higher. With two left, add suited kings and suited cards next to each other, like 7-6.', ask: 'How many players act after me? If three or fewer, is it likely that one of them holds better than this?', drill: 'preflop' },
+    'pre-limped': { label: 'Calling the big blind when you could raise first', count: 'just called the big blind when you could have raised first', why: 'A call can\'t make anyone fold. If everyone folds to a raise, you win the chips already in the pot. If someone calls, a bet on the flop often makes them fold, because your raise told them you were strong.', rule: 'When everyone before you has folded, raise or fold. A hand too weak to raise is too weak to play.', ask: 'Is this hand good enough to raise? If not, it\'s a fold.', drill: 'preflop' },
+    'pre-raised-weak': { label: 'Raising hands too weak for your seat', count: 'raised a hand too weak for the seat', why: 'Every player after you looks at their cards and can re-raise. Each has about a 1-in-10 chance of a very strong hand, so with five of them, one has it about 4 times in 10. Then you either fold the chips you raised or play on with the worse hand.', rule: 'With four or five players still to act, raise only pairs from 5-5 up, A-Q or better, suited aces from A-10 up, and two high cards of one suit like K-Q or J-10.', ask: 'How many players act after me? More than three: is this hand near the very top?', drill: 'preflop' },
+    'pre-called-weak': { label: 'Calling raises with hands that are usually behind', count: 'called a raise with a hand that is usually behind', why: 'A raise usually means a strong hand, often with the same high card as yours. When you both pair that card, their second card is usually higher, so you lose, and by then the pot is big.', rule: 'Facing a raise, call with pairs and with two high cards of one suit, like A-Q or K-Q. Fold hands like K-7 or Q-8.', ask: 'If I pair my highest card, does the raiser often hold the same card with a better one beside it?', drill: 'preflop' },
+    'pre-folded-vs-raise': { label: 'Folding hands good enough to call a raise', count: 'folded a hand good enough to call a raise', why: 'Some hands win often enough against a raiser to be worth a call. The big blind gets the best price: against a raise to 3 big blinds, your forced 1 is already in, so you add 2 to a pot of about 4½ and need to win only about 1 time in 3.', rule: 'In the big blind facing one small raise, call with any pair, two high cards of one suit, and suited cards next to each other, like 8-7.', ask: 'How much more do I need to put in, compared with what is already in the pot?', drill: 'preflop' },
+    'pre-called-not-3bet': { label: 'Calling raises with hands worth re-raising', count: 'called a raise with a hand worth re-raising', why: 'Hands like Q-Q, K-K, A-A and A-K beat most of what a raiser holds. A call keeps the pot small while you are ahead; a re-raise makes their worse hands pay more.', rule: 'Facing a raise, re-raise with Q-Q, K-K, A-A and A-K: to about 3 times their raise, or 4 times from the blinds, where you will act first after the flop.', ask: 'Does my hand beat most of the hands that raise from that seat?', drill: 'preflop' },
+    'post-folded-draw': { label: 'Folding when one card from a flush or straight, at a good price', count: 'folded a hand one card from a flush or straight when the price was good', why: 'When the call is small next to the pot, hitting even 1 time in 5 pays for all the misses. Call 10 to win 40: one hit brings in 40, which covers four misses of 10.', rule: 'Count the cards that would complete your hand. Each one is worth about 2% on the next card. If that total beats your call\'s share of the pot after you call, call.', ask: 'What share of the final pot is my call, and how many cards complete my hand?', drill: 'outs' },
+    'post-chased': { label: 'Chasing a flush or straight when the bet was too big', count: 'called a big bet hoping for a flush or straight', why: 'A big bet makes every miss expensive, and you miss far more often than you hit. The pot you win on a hit is too small to cover all those misses.', rule: 'A half-pot bet needs you to win 1 time in 4; a pot-size bet, 1 time in 3. A flush draw with one card to come wins about 1 time in 5.', ask: 'What share of the final pot is my call, and how often does my card come?', drill: 'potodds' },
+    'post-paid-off': { label: 'Calling bets with hands that usually lose', count: 'called a bet with a hand that usually loses', why: 'A bet usually means a real hand. A weak pair or a high card wins only when they had nothing, and that happens too rarely to pay for the other calls.', rule: 'Before calling, ask which hands would bet like this and how many of them you beat. If that share is smaller than your call\'s share of the final pot, fold.', ask: 'Which hands bet like this, and do I beat enough of them?', drill: 'potodds' },
+    'post-folded-call': { label: 'Folding hands good enough to call', count: 'folded a hand good enough to call', why: 'A call only needs to win as often as its share of the pot after you call, and this hand would have won more often than that.', rule: 'Call 10 to win 30 and your call is 10 of the final 40: you need to win only 1 time in 4. Many medium hands do.', ask: 'What share of the final pot is my call?', drill: 'potodds' },
+    'post-checked-strong': { label: 'Checking strong hands instead of betting', count: 'checked a strong hand', why: 'Worse hands would have called a bet, and each call adds chips to a pot you win. When you check, those chips never go in.', rule: 'With a strong hand, bet about half to three quarters of the pot after each new card, while worse hands can still call.', ask: 'Which worse hands would call if I bet?' },
+    'post-checked-initiative': { label: 'Checking when a bet would often win the pot', count: 'checked when a bet would often have won the pot', why: 'Players with good hands usually bet them, so when the others check, they are usually weak, and a bet often makes them all fold.', rule: 'With one other player left who checks to you, bet about a third to half the pot most of the time. A small bet is enough to make a weak hand fold, and costs little when it doesn\'t.', ask: 'They checked: would they fold to a bet?' },
+    'post-called-not-raised': { label: 'Calling with hands strong enough to raise', count: 'called with a hand strong enough to raise', why: 'A raise makes worse hands put in more chips while you are ahead, and charges anyone waiting for one card a higher price to see it.', rule: 'When your hand beats most of what bets like this, raise to about 3 times their bet.', ask: 'Do I beat most of the hands that bet here?' },
+    'post-overplayed': { label: 'Betting medium hands too hard', count: 'bet or raised a medium hand where checking was better', why: 'Only better hands call big bets; worse hands fold. So when you win, you win only the small pot that was there, and when you lose, you lose your big bet too.', rule: 'With one medium pair, keep the pot small: check, or bet small once.', ask: 'If I bet big, which worse hands still call?' },
+    'post-bluffed': { label: 'Betting with nothing when a fold was unlikely', count: 'bet with nothing where a fold was unlikely', why: 'Against several players, or a player who calls a lot, a bet with nothing rarely makes everyone fold.', rule: 'Bet with nothing only against one player who has checked, never against someone who calls almost everything.', ask: 'Who is left, and will they fold to a bet?' },
+    'allin-called': { label: 'Calling all-ins without a strong enough hand', count: 'called an all-in without a strong enough hand', why: 'People rarely risk all their chips without a strong hand, so a medium hand is usually behind.', rule: 'Call an all-in only when your chance of winning beats your call\'s share of the final pot.', ask: 'What share of the final pot is my call, and how often do I win against the hands that go all in here?', drill: 'potodds' },
+    'allin-folded': { label: 'Folding to all-ins with hands good enough to call', count: 'folded to an all-in with a hand good enough to call', why: 'Some players go all in with weak hands too. When the pot is big next to your call, you don\'t need to win often: the wins pay for the losses.', rule: 'Call an all-in when your chance of winning beats your call\'s share of the final pot.', ask: 'What share of the final pot is my call?', drill: 'potodds' },
     'sizing': { label: 'Right move, wrong size', count: 'chose a bet size far from the coach\'s', why: 'Too small lets players hoping for one card see it cheaply; too big makes worse hands fold.', rule: 'Before the flop, raise first to about 2.5–3 big blinds. After it, bet about half to three quarters of the pot with strong hands.', ask: 'Which hands do I want to call this bet?' },
     'folded-free': { label: 'Folding when checking was free', count: 'folded when you could have checked for free', why: 'Checking costs nothing and keeps your cards, and you might still win.', rule: 'If nobody has bet, check instead of folding.', ask: 'Has anyone bet? If not, check.' }
   };
@@ -93,16 +93,19 @@
   // the number behind a decision: the price for calls and folds, the seat's line for a hand you raised or folded first
   function numLine(d, n) {
     if (d.street !== 'preflop' && d.required != null && d.eq != null && d.toCall > 0 && (d.action === 'call' || d.action === 'fold'))
-      return `You needed to win ${oneIn(d.required)} and ${d.action === 'call' ? 'won' : 'would have won'} about ${pct(d.eq)}.`;
+      return `You needed to win ${oneIn(d.required)}. This hand wins about ${pct(d.eq)} of the time here, so calling ${d.eq >= d.required ? 'makes' : 'loses'} chips over many hands.`;
     if (d.street === 'preflop' && (d.spot === 'open' || d.spot === 'vs-limp') && d.pos && d.pos !== 'BB' && d.hole && (stg() >= 2 || P.lessonRead('starting-hands'))) {
       const cls = PK.Cards.handClass(d.hole[0], d.hole[1]), p = PK.Equity.percentile(cls), line = PK.Reads.rfiPct(d.pos, n || 6);
-      return `${esc(PK.Cards.className(cls))} is in the top ${Math.max(1, Math.round(p * 100))}% of hands; from this seat the coach raises the top ${Math.round(line * 100)}%.`;
+      const top = Math.max(1, Math.round(p * 100)), L = Math.round(line * 100), k = PK.Pos.behind(d.pos, n || 6), ks = `${k} player${k === 1 ? '' : 's'}`;
+      return `${esc(PK.Cards.className(cls))} is in the top ${top}% of hands: about 1 hand in ${Math.max(1, Math.round(100 / top))} is this good or better. From this seat the coach raises the top ${L}%. `
+        + (!AGGR(d.rec) ? `${cap(ks)} still ${k === 1 ? 'acts' : 'act'} after you, and each could hold something better, so a hand this far down usually isn't worth the risk.`
+          : `With ${ks} left to act, a hand this good is usually the best one at the table.`);
     }
     return '';
   }
   function decLine(d, n) {
     const seat = d.street === 'preflop' && d.pos ? ` ${low(seatLabel(d.pos, n))}` : '';
-    return `${cap(where(d.street))}${seat} you ${esc(didTxt(d))}; the coach would ${esc(low(String(d.better || d.rec || '').replace(/\.$/, '')))}. ${numLine(d, n)}`.trim();
+    return `${cap(where(d.street))}${seat}, you ${esc(didTxt(d))}; the coach would ${esc(low(String(d.better || d.rec || '').replace(/\.$/, '')))}. ${numLine(d, n)}`.trim();
   }
 
   // ---------- session analysis: built once when the session ends, stored with the review ----------
@@ -208,8 +211,8 @@
   const PAST = { fold: 'folded', check: 'checked', call: 'called', bet: 'bet', raise: 'raised', allin: 'went all in' };
   const plain = t => String(t || '').replace(/\[\[[^|\]]+\|([^\]]*)\]\]/g, '$1').replace(/\[\[([^\]]+)\]\]/g, (m, id) => id.replace(/-/g, ' ')).replace(/<[^>]+>/g, '');
   // grade thresholds match the coach's grading scale (coach.js scale())
-  const SCORE_HELP = 'Decision score: how close your choices were to the coach\'s, whatever the cards did. Each decision scores great 100 (the coach\'s play), good 85 (loses under 3% of the pot compared with it), inaccuracy 50 (3–8%), mistake 15 (8–18%) or blunder 0 (more), and the score is the average. Before the flop, grades follow how clear-cut the choice was.';
-  const COST_HELP = 'The cost is what the play loses on average, in big blinds, if you made it every time, even though it sometimes wins.';
+  const SCORE_HELP = 'Decision score: how close your choices were to the coach\'s, whatever the cards did. Each decision scores great 100 (the coach\'s play), good 85 (loses under 3% of the pot compared with it), inaccuracy 50 (3–8%), mistake 15 (8–18%) or blunder 0 (more), and the score is the average. Before the flop the coach can\'t measure that share, so the grade depends on how far your hand was from its line for the seat: the clearer the choice, the harsher the grade for getting it wrong.';
+  const COST_HELP = 'The cost is how many big blinds the play gives away on average compared with the coach\'s. It sometimes wins, but made every time it loses this much per hand.';
 
   function build(G) {
     const s = G.session, g = G.g;
@@ -267,12 +270,12 @@
     if (!me || me.hands < 12) return [];
     const acc = (g.obs || {})[0] || {}, out = [], P0 = x => Math.round(x * 100);
     if ((acc.f2bOpp || 0) >= 6 && me.f2b > 0.6) out.push(`You folded ${P0(me.f2b)}% of the times someone bet into you after the flop, so the better players bet into you more, often with nothing.`);
-    else if ((acc.f2bOpp || 0) >= 6 && me.f2b < 0.3) out.push(`You folded only ${P0(me.f2b)}% of the times someone bet into you after the flop, so the better players stopped bluffing you and bet bigger with good hands.`);
-    if (me.vpip < 0.16) out.push(`You played only ${P0(me.vpip)}% of hands, so players raised more often when only your blind stood in their way, and gave your raises more respect.`);
+    else if ((acc.f2bOpp || 0) >= 6 && me.f2b < 0.3) out.push(`You folded only ${P0(me.f2b)}% of the times someone bet into you after the flop, so the better players stopped betting with nothing against you and bet bigger with good hands.`);
+    if (me.vpip < 0.16) out.push(`You played only ${P0(me.vpip)}% of hands, so players raised more often when only your blind stood in their way, and folded more when you raised, knowing you raise only strong hands.`);
     else if (me.vpip > 0.4) out.push(`You played ${P0(me.vpip)}% of hands, so players assumed your hands were often weak and called you more.`);
-    if (me.pfr > 0.3) out.push(`You raised ${P0(me.pfr)}% of hands before the flop, so players re-raised and called your raises with more hands.`);
-    if ((acc.aggr + acc.passive) >= 8 && me.af > 3.5) out.push('You bet and raised far more than you called after the flop, so players called your bets with weaker hands.');
-    if (g.image && g.image[0]) out.push('You were caught bluffing at least once, and for the next few hands everyone called you more.');
+    if (me.pfr > 0.3) out.push(`You raised ${P0(me.pfr)}% of hands before the flop, so players knew many of your raises were weak and re-raised or called them with more hands.`);
+    if ((acc.aggr + acc.passive) >= 8 && me.af > 3.5) out.push('You bet and raised far more than you called after the flop. Nobody gets that many good hands, so players guessed many of your bets were weak and called them with weaker hands.');
+    if (g.image && g.image[0]) out.push('At least once you showed a hand you had bet with nothing, so for the next few hands everyone called you more.');
     return out;
   }
 
@@ -298,9 +301,9 @@
       t += '.';
       if (s.showdown && s.opp && s.opp.hand) t += ` ${who} showed ${s.opp.hole ? U.minis(s.opp.hole) + ' ' : ''}for ${esc(aHand(s.opp.hand))}.`;
       else if (s.endFold) t += ` You folded ${where(s.endFold)}.`;
-      if (s.cost < 1.5) t += s.showdown && s.lastEq != null && s.lastEq >= 0.5 ? ` When your last chips went in you were the favourite, winning about ${pct(s.lastEq)} of the time. That was the cards, not a mistake.`
-        : s.lastEq != null && s.lastReq != null && s.lastEq >= s.lastReq ? ` Your calls had the right price: you needed ${pct(s.lastReq)} and had about ${pct(s.lastEq)}. A sound decision that lost.`
-        : s.endFold ? ' Folding was right: the chips already in were gone either way.' : ' Your decisions here matched the coach\'s, so this one was the cards.';
+      if (s.cost < 1.5) t += s.showdown && s.lastEq != null && s.lastEq >= 0.5 ? ` When your last chips went in you were ahead: from there you would win about ${pct(s.lastEq)} of the time. The cards went against you, and the decision was right.`
+        : s.lastEq != null && s.lastReq != null && s.lastEq >= s.lastReq ? ` Your calls had the right price: you needed to win ${pct(s.lastReq)} of the time and would win about ${pct(s.lastEq)}. Calls like that make chips over many hands, even though this one lost.`
+        : s.endFold ? ' Folding was right. The chips you had already put in were lost whatever you did next; calling would only have risked more.' : ' Your decisions here matched the coach\'s, so this one was the cards.';
       else if (s.worst) t += ` The costly moment: ${low(decLine(s.worst, n))}`;
     } else {
       t += (s.myHand ? ` with ${esc(aHand(s.myHand))}${s.opp && /,/.test(s.myHand) ? ',' : ''}` : s.showdown ? '' : ' when everyone else folded') + (s.opp ? ` against ${who}` : '') + '.';
@@ -314,10 +317,10 @@
     const net = r.netBB, out = [], ss = c.stories, inBig = ss.reduce((t, s) => t + s.net, 0);
     out.push(`<p>You ${net >= 0 ? 'won' : 'lost'} ${bbW(net)} over ${r.hands} hands.${ss.length ? ` ${ss.length === 1 ? 'Your biggest pot' : `Your ${ss.length} biggest pots`}${Math.abs(inBig) >= Math.abs(c.total) * 0.5 ? ' decided most of it' : ''}:` : ' No single pot was big: it came from many small ones.'}</p>`);
     if (ss.length) out.push(`<ul class="rf-list">${ss.map(s => storyHTML(s, r.n)).join('')}</ul>`);
-    if (ss.length && c.restHands) out.push(`<p>The other ${c.restHands} hands: you ${c.rest >= 0 ? 'won' : 'lost'} ${bbW(c.rest)}.${c.blinds <= -3 ? ` ${cap(bbW(c.blinds))} of that was blinds you put in before folding. Everyone pays those; raising more of the hands where everyone folds to you is how you win them back.` : ''}</p>`);
+    if (ss.length && c.restHands) out.push(`<p>The other ${c.restHands} hands: you ${c.rest >= 0 ? 'won' : 'lost'} ${bbW(c.rest)}.${c.blinds <= -3 ? ` ${cap(bbW(c.blinds))} of that was blinds you put in before folding. Everyone pays blinds, so this is normal. You get them back by raising more often when everyone before you has folded: each time the rest fold too, you win the chips already in the pot.` : ''}</p>`);
     const m = c.mistakes, sw = Math.round(9 * Math.sqrt(Math.max(1, c.hands)));
     out.push(`<p class="rf-note">${net < 0 && m < Math.abs(net) * 0.5 ? `The coach puts the cost of your mistakes at about ${bbW(m)}. Most of the rest was the cards: over ${c.hands} hands, luck alone moves a result about ${sw} big blinds either way, even for a perfect player.`
-      : net < 0 ? `The coach puts the cost of your mistakes at about ${bbW(m)}, so this result was mostly decisions, not bad luck. The habits below show which ones.`
+      : net < 0 ? `The coach puts the cost of your mistakes at about ${bbW(m)}, so most of this loss came from decisions. The habits below show which ones.`
         : m >= 3 ? `You won, but the coach puts the cost of your mistakes at about ${bbW(m)}: on average those plays give that much away, even when the cards make up for it.`
           : `Your mistakes cost under ${bbW(Math.max(1, m))}. Over ${c.hands} hands luck moves a result about ${sw} big blinds either way, so some of this was the cards too.`}</p>`);
     return out.join('');
@@ -328,7 +331,7 @@
     if (p.focus && HABITS[p.focus.key]) {
       const H = HABITS[p.focus.key], now = (r.habits || []).find(h => h.key === p.focus.key), n = now ? now.n : 0;
       const rn = n / Math.max(1, r.hands), rp = p.focus.n / Math.max(1, p.hands);
-      out.push(`Last session's focus was <b>${esc(low(H.label))}</b>: ${p.focus.n} time${p.focus.n === 1 ? '' : 's'} in ${p.hands} hands. This session: ${n === 0 ? 'none' : `${n} in ${r.hands}`}. ${n === 0 ? '' : rn < rp * 0.6 ? 'Clearly better.' : rn > rp * 1.2 ? `More often, not less.${r.focus && r.focus.key === p.focus.key ? ' It stays the focus.' : ''}` : 'About the same.'}`);
+      out.push(`Last session's focus was <b>${esc(low(H.label))}</b>: ${p.focus.n} time${p.focus.n === 1 ? '' : 's'} in ${p.hands} hands. This session: ${n === 0 ? 'none' : `${n} in ${r.hands}`}. ${n === 0 ? '' : rn < rp * 0.6 ? 'Clearly better.' : rn > rp * 1.2 ? `More often than last time.${r.focus && r.focus.key === p.focus.key ? ' It stays the focus.' : ''}` : 'About the same.'}`);
     } else {
       // reviews from before this version kept no focus: compare the costliest kind of situation instead
       const w = Object.entries(p.skills || {}).filter(([, v]) => v.n >= 2).sort((a, b) => b[1].ev - a[1].ev)[0];
@@ -352,24 +355,24 @@
   function playedHTML(r) {
     const pl = r.played; if (!pl || pl.hands < 8) return '<p>Too few hands to read how you play. After 8 or more, the coach describes it here.</p>';
     const out = [], vp = pl.vpip / pl.hands;
-    let a = `You played ${pl.vpip} of ${pl.hands} hands (${pct(vp)}; winners play 18–28%) and raised with ${pl.pfr} of them before the flop.`;
+    let a = `You played (called or raised with) ${pl.vpip} of ${pl.hands} hands, ${pct(vp)}. Winning players play 18–28%, about 1 hand in 4. You raised with ${pl.pfr} of yours before the flop.`;
     const limpSaid = pl.limps >= 2;
-    if (vp >= 0.15 && vp <= 0.31 && pl.vpip >= 4 && pl.pfr < pl.vpip * 0.5) a += ` So the number of hands is about right. What's off is how you played them: winners raise most of the hands they play${limpSaid ? `, and ${pl.limps} times you just called the big blind when you could have raised first` : ''}.`;
-    else if (vp >= 0.15 && vp <= 0.31 && pl.pfr >= pl.vpip * 0.5 && pl.vpip >= 4) a += ' Both about where winners sit.';
-    else if (vp > 0.31) a += ' That\'s more than winners play: the extra hands are usually behind the hands that call or raise them.';
-    else if (vp < 0.15 && pl.hands >= 15) a += ' That\'s fewer than winners play, so the blinds you pay add up while you wait.';
+    if (vp >= 0.15 && vp <= 0.31 && pl.vpip >= 4 && pl.pfr < pl.vpip * 0.5) a += ` So the number of hands is about right, but winning players raise most of the hands they play, because a raise can make everyone fold and a call can't.${limpSaid ? ` ${pl.limps} times you just called the big blind when you could have raised first.` : ''}`;
+    else if (vp >= 0.15 && vp <= 0.31 && pl.pfr >= pl.vpip * 0.5 && pl.vpip >= 4) a += ' Both are about where winning players sit.';
+    else if (vp > 0.31) a += ' That\'s more than winning players play. The extra hands are the weakest ones, and anyone who calls or raises you usually holds better.';
+    else if (vp < 0.15 && pl.hands >= 15) a += ' That\'s fewer than winning players play, so the blinds you pay add up while you wait for a hand.';
     out.push(a);
     const seats = Object.entries(r.seatPlay || {}).map(([pos, x]) => { const line = PK.Reads.rfiPct(pos, r.n); return Object.assign({ pos, line, exp: x.opp * line }, x); })
       .filter(x => x.opp >= 4 && Math.abs(x.raise - x.exp) >= 1.5).sort((a, b) => Math.abs(b.raise - b.exp) - Math.abs(a.raise - a.exp)).slice(0, 2);
-    for (const x of seats) out.push(`${seatLabel(x.pos, r.n)}, you had the chance to raise first ${x.opp} times and raised ${x.raise}. The coach raises about ${Math.round(x.line * 100)}% of hands there, so about ${Math.round(x.exp)} of those ${x.opp}. ${x.raise < x.exp ? (PK.Pos.behind(x.pos, r.n) <= 3 ? 'Few players are left to act after this seat, so more hands are worth a raise.' : '') : 'Many players are still to act after this seat, so one of them often holds a better hand.'}`.trim());
+    for (const x of seats) out.push(`${seatLabel(x.pos, r.n)}, you had the chance to raise first ${x.opp} times and raised ${x.raise}. The coach raises about ${Math.round(x.line * 100)}% of hands there, so about ${Math.round(x.exp)} of those ${x.opp}. ${x.raise < x.exp ? (PK.Pos.behind(x.pos, r.n) <= 3 ? 'Only a few players are left to act after this seat, so the chance one holds a better hand is small, and more hands are worth a raise.' : 'The coach\'s list for this seat is already short, and the hands you folded were on it.') : 'Each player still to act after you could hold a better hand, so the extra hands you raised were often behind.'}`.trim());
     const shown = (r.habits || []).slice(0, 2).map(h => h.key);
-    if (limpSaid && !a.includes('just called') && !shown.includes('pre-limped')) out.push(`You just called the big blind ${pl.limps} times when you could have raised first. A raise can win the blinds at once; a call can't.`);
-    if (pl.postBets + pl.postCalls >= 6) out.push(`After the flop you bet or raised ${pl.postBets} times and called ${pl.postCalls} times.${pl.postCalls >= 2 * pl.postBets + 2 ? ' Each call lets the other player decide how big the pot gets. With good hands, bet and make them decide.' : ''}`);
+    if (limpSaid && !a.includes('just called') && !shown.includes('pre-limped')) out.push(`You just called the big blind ${pl.limps} times when you could have raised first. A raise can make everyone fold, so you win the chips already in the pot at once; a call can't make anyone fold.`);
+    if (pl.postBets + pl.postCalls >= 6) out.push(`After the flop you bet or raised ${pl.postBets} times and called ${pl.postCalls} times.${pl.postCalls >= 2 * pl.postBets + 2 ? ' When you only call, you win just what the other player chose to bet, and you never win a pot by making them fold. With good hands, bet and make them decide.' : ''}`);
     return out.map(x => `<p>${x}</p>`).join('');
   }
   function habitsHTML(r) {
     const hs = (r.habits || []).filter(h => h.cost >= 1 || (h.n >= 2 && h.cost >= 0.3)).slice(0, 2);
-    if (!hs.length) return '<p>No costly habits this session: your mistakes were one-offs, not patterns.</p>';
+    if (!hs.length) return '<p>No costly habits this session. Your mistakes were small or happened only once.</p>';
     // moments the chip stories above already told are not repeated here
     const told = new Set(((r.chips && r.chips.stories) || []).flatMap(s => [s.worst, s.missed]).filter(Boolean).map(d => d.handId + ':' + d.street));
     return hs.map(h => {
@@ -383,15 +386,15 @@
     const out = [], b = r.bestPlay, goods = r.grades.great + r.grades.good;
     if (b) {
       const nums = b.required != null && b.eq != null;
-      const why = AGGR(b.action) ? (b.bucket === 'strong' || b.skill === 'value' ? 'With a strong hand, a bet makes worse hands pay.' : 'They had shown weakness, and a bet often makes weak hands fold.')
-        : b.action === 'call' ? (nums ? `You needed to win ${oneIn(b.required)} and had about ${pct(b.eq)}.` : '')
-          : b.action === 'fold' ? `Letting a decent hand go is hard.${nums ? ` You needed to win ${oneIn(b.required)} and had only about ${pct(b.eq)}.` : ''}` : '';
+      const why = AGGR(b.action) ? (b.bucket === 'strong' || b.skill === 'value' ? 'Your hand was strong, so a bet got more chips from the worse hands that called.' : 'Nobody had bet, which usually means weak hands, and weak hands often fold to a bet.')
+        : b.action === 'call' ? (nums ? `You needed to win ${oneIn(b.required)} and had about ${pct(b.eq)}, so the call makes chips over many hands.` : '')
+          : b.action === 'fold' ? (nums ? `You needed to win ${oneIn(b.required)} and had only about ${pct(b.eq)}, so calling would have lost chips over many hands.` : 'A bet there usually meant a better hand than yours.') : '';
       const end = b.handNet > 0 ? ` You won ${bbW(b.handNet)} in that hand.` : b.handNet <= -10 ? ' The hand still lost, but the decision was right.' : '';
       out.push(`<b>Hand #${b.handId}</b> ${cardsAt(b)}: ${where(b.street)} you ${esc(didTxt(b))}, the coach's play. ${why}${end}`);
     }
     const sk = Object.entries(r.skills || {}).filter(([, v]) => v.n >= 5 && v.acc >= 0.85).sort((a, b) => b[1].acc - a[1].acc || b[1].n - a[1].n)[0];
     if (sk) out.push(`Your strongest kind of decision: ${esc(low((PK.Coach.SKILLS[sk[0]] || {}).label || sk[0]))}, with a score of ${pct(sk[1].acc)} over ${sk[1].n} decisions.`);
-    if (!out.length) out.push(goods ? `${goods} of your ${r.decisions} decisions were good or great.` : 'None of your decisions were graded good or great this time. That\'s normal early on.');
+    if (!out.length) out.push(goods ? `${goods} of your ${r.decisions} decisions ${goods === 1 ? 'was' : 'were'} good or great.` : 'None of your decisions were graded good or great this time. That\'s normal early on.');
     return out.map(x => `<p>${x}</p>`).join('');
   }
   function oppHTML(r) {
@@ -408,10 +411,10 @@
       const told = ` After the flop ${who} bet into you ${o.faced} times and you folded ${o.folded === o.faced ? 'every time' : o.folded === 0 ? 'none of them' : o.folded}.`;
       if (o.faced >= 3 && bluffy && rate >= 0.75) t += `${told} Players like this often bet with nothing, so folding this much hands them those pots. When the bet is half the pot or less, you only need to win 1 time in 4: call with any pair.`;
       else if (o.faced >= 3 && strongBets && rate <= 0.35 && o.netBB < 0) t += `${told} This kind of player rarely bets without a strong hand, so those calls paid them.`;
-      else if (calls && o.bluffs >= 2) t += ` You bet ${o.bluffs} times with nothing against ${them}. They call with almost anything, so bet only when your hand is good.`;
-      else if (o.faced >= 3 && strongBets && rate >= 0.6) t += `${told} Right against this kind of player: they rarely bet without a strong hand.`;
-      else if (o.faced >= 3 && bluffy && rate <= 0.4) t += `${told} Right against this kind of player: many of those bets are bluffs.`;
-      else if (o.faced >= 3 && o.arch === 'newbie') t += `${told} This kind of player bets weak hands as often as strong ones: call with any pair, fold with nothing.`;
+      else if (calls && o.bluffs >= 2) t += ` You bet ${o.bluffs} times with nothing against ${them}. They call with almost anything, so a bet with nothing rarely makes them fold. Bet only when your hand is good.`;
+      else if (o.faced >= 3 && strongBets && rate >= 0.6) t += `${told} That was right: this kind of player rarely bets without a strong hand.`;
+      else if (o.faced >= 3 && bluffy && rate <= 0.4) t += `${told} That was right: this kind of player often bets with nothing.`;
+      else if (o.faced >= 3 && o.arch === 'newbie') t += `${told} This kind of player bets weak hands as often as strong ones, so a bet from them means little. Call with any pair and fold with nothing.`;
       else if (o.faced >= 3 && o.arch === 'shark') t += `${told} This kind of player bets strong hands and some bluffs, so their bets are hard to read. Let the price decide each call.`;
       else if (o.faced >= 3) t += told;
       return `<li>${t}</li>`;
@@ -419,11 +422,11 @@
   }
   function practiceHTML(r) {
     const f = r.focus;
-    if (!f || !HABITS[f.key]) return '<p>No pattern to fix this time. Next session, name the coach\'s play to yourself before you peek at it.</p>';
+    if (!f || !HABITS[f.key]) return '<p>No pattern to fix this time. Next session, name the coach\'s play to yourself before you peek at it: each time you guess wrong, you find a spot where your thinking differs from the coach\'s.</p>';
     const H = HABITS[f.key], { streak, counts } = focusStreak(r);
     let t = `<b>${esc(H.label)}.</b> `;
     if (streak === 0) t += esc(H.rule);
-    else if (streak === 1) t += `Second session in a row. ${esc(H.rule)}${H.drill ? ' The drill below gives you ten of these spots in a row.' : ''}`;
+    else if (streak === 1) t += `Second session in a row. ${esc(H.rule)}${H.drill ? ' Its drill gives you ten of these spots in a row.' : ''}`;
     else t += `${streak + 1} sessions running: ${counts.slice().reverse().concat(f.n).join(', ')} times, oldest first. Try a new habit: before you act in this spot, ask yourself “${esc(H.ask)}”`;
     t += ` Next session the review counts how often you ${esc(H.count)}. This session: ${f.n} time${f.n === 1 ? '' : 's'} in ${r.hands} hands.`;
     return `<p>${t}</p>`;
@@ -431,135 +434,6 @@
   const lessonsFor = key => /^pre-/.test(key) ? ['starting-hands', 'position'] : /draw|chased/.test(key) ? ['outs-and-draws', 'pot-odds'] : /paid-off|folded-call|allin/.test(key) ? ['pot-odds', 'reading-hands']
     : /bluffed/.test(key) ? ['bluffing', 'player-types'] : ['betting-basics', 'board-texture'];
   function offlineReflection(r) {
-    if (!r.v2) return legacyReflection(r).map(([h, p]) => [h, `<p>${esc(p)}</p>`]);
-    const out = [['Where your chips went', chipsHTML(r)]];
-    const since = sinceHTML(r); if (since) out.push(['Since last session', since]);
-    out.push(['How you played', playedHTML(r)]);
-    out.push([(r.habits || []).some(h => h.n >= 2 && h.cost >= 0.3) ? 'Habits that cost you' : 'What cost you', habitsHTML(r)]);
-    out.push(['What went well', wellHTML(r)]);
-    const opp = oppHTML(r); if (opp) out.push(['Against each opponent', opp]);
-    out.push(['One thing to practise next', practiceHTML(r)]);
-    return out;
-  }
-
-  // ---------- the visual review: short steps, each with its picture ----------
-  const ARROW = '<i class="vr-arrow" aria-hidden="true">→</i>';
-  const chain = steps => `<div class="vr-chain">${steps.filter(Boolean).map(s => `<div class="vr-step${s.tone ? ' ' + s.tone : ''}"><span class="vr-k">${s.k}</span><span>${s.t}</span></div>`).join(ARROW)}</div>`;
-  const chipBB = v => `<span class="vr-chip ${v >= 0 ? 'up' : 'down'}">${v >= 0 ? '+' : '−'}${bbN(v)} bb</span>`;
-  const coachSays = d => esc(cap(String(d.better || d.rec || '').replace(/\.$/, '')));
-  // one decision as three steps: what you did, what the coach does, why
-  function decChain(d, n, why) {
-    const seat = d.street === 'preflop' && d.pos ? ` ${low(seatLabel(d.pos, n))}` : '';
-    const num = numLine(d, n);
-    return chain([{ k: cap(where(d.street)) + seat, t: `You ${esc(didTxt(d))}.` }, { k: 'Coach', t: coachSays(d) + '.', tone: 'coach' }, (num || why) && { k: 'Why', t: num || esc(why) }]);
-  }
-  function rangeBar(label, v, lo, hi, so) {
-    const max = Math.max(0.5, hi + 0.1, v + 0.05), x = p => Math.min(100, p / max * 100);
-    const inR = v >= lo && v <= hi;
-    return `<div class="vr-range"><div class="vr-rl"><b>${label}</b></div>
-      <div class="vr-bar"><div class="vr-band" style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></div><div class="vr-mark${inR ? ' ok' : ''}" style="left:${x(v)}%"></div></div>
-      ${chain([{ k: 'You', t: pct(v) }, { k: 'Winners', t: `${pct(lo)}–${pct(hi)}` }, { k: 'So', t: so, tone: inR ? 'good' : 'warn' }])}</div>`;
-  }
-  const trend = (vals, labels) => { const m = Math.max(1, ...vals); return `<div class="vr-trend">${vals.map((v, i) => `<div class="vr-tcol"><div class="vr-tb${i === vals.length - 1 ? ' now' : ''}" style="height:${8 + v / m * 48}px"><span>${v}</span></div><small>${labels[i]}</small></div>`).join('')}</div>`; };
-  function oppItems(r) {
-    return (r.oppNotes || []).filter(o => o.hands >= 2).sort((a, b) => Math.abs(b.netBB) - Math.abs(a.netBB)).slice(0, 3).map(o => {
-      const A = ARCH[o.arch] || {}, many = o.names.length > 1;
-      const kind = stg() >= 5 ? `${(A.label || o.arch).toLowerCase()}${many ? 's' : ''}` : many ? (A.plain || '').replace(/\b(plays|bets|calls|raises|bluffs|makes|checks)\b/g, w => w.slice(0, -1)) : (A.plain || '');
-      const bluffy = ['lag', 'maniac'].includes(o.arch), strongBets = ['rock', 'trapper', 'station'].includes(o.arch), calls = ['station', 'newbie'].includes(o.arch);
-      const rate = o.faced ? o.folded / o.faced : null, who = many ? 'They' : esc(o.names[0]);
-      const told = o.faced >= 3 ? `${who} bet ${o.faced} times after the flop. You folded ${o.folded === o.faced ? 'every time' : o.folded === 0 ? 'never' : o.folded}.` : '';
-      let tip = '', tone = '';
-      if (o.faced >= 3 && bluffy && rate >= 0.75) { tip = 'They bluff a lot. Call half-pot bets with any pair.'; tone = 'warn'; }
-      else if (o.faced >= 3 && strongBets && rate <= 0.35 && o.netBB < 0) { tip = 'Their bets mean strong hands. Fold more against them.'; tone = 'warn'; }
-      else if (calls && o.bluffs >= 2) { tip = `You bluffed ${o.bluffs} times. They call everything. Bet only good hands.`; tone = 'warn'; }
-      else if (o.faced >= 3 && strongBets && rate >= 0.6) { tip = 'Their bets mean strong hands. Folding was right.'; tone = 'good'; }
-      else if (o.faced >= 3 && bluffy && rate <= 0.4) { tip = 'Many of their bets are bluffs. Calling was right.'; tone = 'good'; }
-      else if (o.arch === 'newbie') tip = 'They bet weak hands too. Call with any pair. Fold with nothing.';
-      else if (o.arch === 'shark') tip = 'Their bets are hard to read. Let the price decide.';
-      else if (A.beat && A.beat[0]) tip = cap(plain(A.beat[0])) + '.';
-      return { names: andList(o.names), kind, net: o.netBB, hands: o.hands, told, tip, tone };
-    });
-  }
-  function visualHTML(r) {
-    const c = r.chips || { stories: [], mistakes: 0, hands: r.hands }, net = r.netBB, m = c.mistakes || 0, prev = prevSessions(r)[0];
-    const sw = Math.round(9 * Math.sqrt(Math.max(1, c.hands || r.hands)));
-    const out = [];
-    // 1. the result, split into cards and decisions
-    const cards = +(net + m).toFixed(1);
-    out.push(`<div class="vr-sec"><h3>Luck or decisions?</h3>
-      ${chain([{ k: 'Result', t: `You ${net >= 0 ? 'won' : 'lost'} ${bbW(net)}.`, tone: net >= 0 ? 'good' : 'bad' }, { k: 'Mistakes', t: `Your mistakes cost ${bbW(m)}.`, tone: m >= 3 ? 'warn' : '' }, { k: 'So', t: m < 0.5 ? 'This was all the cards.' : `The cards ${cards >= 0 ? 'gave you' : 'cost you'} ${bbW(cards)}.` }])}
-      <p class="vr-note">${m > Math.abs(net) * 0.5 && net < 0 ? 'Most of the loss was decisions. The habits below show which.' : `Luck moves ${c.hands || r.hands} hands by about ${sw} big blinds either way. Judge yourself on decisions, not chips.`}</p></div>`);
-    // 2. the biggest pots, each as a short chain
-    if (c.stories.length) out.push(`<div class="vr-sec"><h3>Your biggest pots</h3>${c.stories.map(s => {
-      const who = s.opp ? esc(s.opp.name) : 'them';
-      let what, verdict;
-      if (s.net < 0) {
-        what = s.showdown && s.opp && s.opp.hand ? `${who} showed ${s.opp.hole ? U.minis(s.opp.hole) : ''} for ${esc(aHand(s.opp.hand))}.` : s.endFold ? `You folded ${where(s.endFold)}.` : `${who} won it.`;
-        verdict = s.cost < 1.5 ? { k: 'Verdict', t: s.lastEq != null && s.lastReq != null && s.lastEq >= s.lastReq ? `The cards. You needed ${pct(s.lastReq)} and had ${pct(s.lastEq)}.` : 'The cards. You played it like the coach.', tone: 'good' } : { k: 'Verdict', t: 'Your decision. See below.', tone: 'bad' };
-      } else {
-        what = s.myHand ? `You won with ${esc(aHand(s.myHand))}${s.opp ? ` against ${who}` : ''}.` : 'Everyone else folded.';
-        verdict = s.missed ? { k: 'But', t: 'You could have won more. See below.', tone: 'warn' } : { k: 'Verdict', t: s.bets >= 2 ? `You bet ${s.bets} times, so ${who} kept paying.` : 'Well played.', tone: 'good' };
-      }
-      const bad = s.net < 0 && s.cost >= 1.5 ? s.worst : s.net > 0 ? s.missed : null;
-      return `<div class="vr-hand"><div class="vr-hh"><span class="faint num">#${s.id}</span> ${cardsAt(s)} ${chipBB(s.net)}<button class="linkbtn" data-replay="${s.at}">Replay</button></div>
-        ${chain([{ k: 'What happened', t: what }, verdict])}${bad ? decChain(bad, r.n) : ''}</div>`;
-    }).join('')}</div>`);
-    // 3. since last session
-    if (prev) {
-      const rows = [];
-      if (prev.focus && HABITS[prev.focus.key]) {
-        const H = HABITS[prev.focus.key], now = (r.habits || []).find(h => h.key === prev.focus.key), n = now ? now.n : 0;
-        const rn = n / Math.max(1, r.hands), rp = prev.focus.n / Math.max(1, prev.hands);
-        const v = n === 0 ? ['None this time.', 'good'] : rn < rp * 0.6 ? ['Much better.', 'good'] : rn > rp * 1.2 ? ['Worse. It stays your focus.', 'bad'] : ['About the same.', 'warn'];
-        rows.push(`<div class="vr-row">${trend([prev.focus.n, n], ['Last', 'Now'])}<div><b>${esc(H.label)}</b><p>Last time: ${prev.focus.n} in ${prev.hands} hands. This time: ${n} in ${r.hands}.</p><span class="vr-chip ${v[1]}">${v[0]}</span></div></div>`);
-      }
-      if (prev.accuracy != null && r.accuracy != null) rows.push(`<p>Decision score: ${pct(prev.accuracy)} ${ARROW} <b>${pct(r.accuracy)}</b></p>`);
-      if (rows.length) out.push(`<div class="vr-sec"><h3>Since last session</h3>${rows.join('')}</div>`);
-    }
-    // 4. how you played: two bars against the winners' range
-    if (r.rates && r.rates.hands >= 8) {
-      const v = r.rates.vpip, p = r.rates.pfr;
-      out.push(`<div class="vr-sec"><h3>How you played</h3>
-        ${rangeBar('Hands you played', v, IDEAL.vpip[0], IDEAL.vpip[1], v < IDEAL.vpip[0] ? 'Play more hands. Start with the last seats to act.' : v > IDEAL.vpip[1] ? 'Fold more of your weakest hands.' : 'Keep it there.')}
-        ${rangeBar('Hands you raised first', p, IDEAL.pfr[0], IDEAL.pfr[1], p < IDEAL.pfr[0] ? 'Raise more of the hands you play. When everyone folds to a raise, you take the pot without a fight.' : p > IDEAL.pfr[1] ? 'Raise fewer weak hands.' : 'Keep it there.')}</div>`);
-    }
-    // 5. habits: what you did, what the coach does, why
-    const told = new Set(c.stories.flatMap(s => [s.worst, s.missed]).filter(Boolean).map(d => d.handId + ':' + d.street));
-    const hs = (r.habits || []).filter(h => h.cost >= 1 || (h.n >= 2 && h.cost >= 0.3)).slice(0, 2);
-    out.push(`<div class="vr-sec"><h3>${hs.some(h => h.n >= 2) ? 'Habits that cost you' : 'What cost you'}</h3>${hs.length ? hs.map(h => {
-      const H = HABITS[h.key], fresh = h.ex.filter(d => !told.has(d.handId + ':' + d.street)), first = fresh[0];
-      return `<div class="vr-habit"><div class="vr-hh"><b>${esc(H.label)}</b><span class="vr-chip down">${h.n}× · ${bbN(h.cost)} bb</span></div>
-        ${first ? `<div class="vr-ex"><span class="faint num">#${first.handId}</span> ${cardsAt(first)}</div>${decChain(first, r.n, H.why)}` : `<p>Hand #${h.ex[0].handId}, above. Why it costs: ${esc(H.why)}</p>`}
-        ${fresh.length > 1 ? `<details class="vr-more"><summary>${fresh.length - 1} more hand${fresh.length > 2 ? 's' : ''}</summary>${fresh.slice(1, 3).map(d => `<div class="vr-ex"><span class="faint num">#${d.handId}</span> ${cardsAt(d)}</div>${decChain(d, r.n)}`).join('')}</details>` : ''}</div>`;
-    }).join('') : '<p>No costly habits. Your mistakes were one-offs.</p>'}</div>`);
-    // 6. what went well
-    const lostIds = new Set(c.stories.filter(s => s.net < 0).map(s => s.id)), b = r.bestPlay && !lostIds.has(r.bestPlay.handId) ? r.bestPlay : null;
-    if (b) {
-      const nums = b.required != null && b.eq != null;
-      const why = AGGR(b.action) ? (b.bucket === 'strong' || b.skill === 'value' ? 'Your hand was strong. Worse hands paid.' : 'They looked weak. A bet makes weak hands fold.')
-        : nums ? `You needed ${pct(b.required)}. You had ${pct(b.eq)}.` : 'It was the coach\'s play.';
-      out.push(`<div class="vr-sec"><h3>What went well</h3><div class="vr-hand"><div class="vr-hh"><span class="faint num">#${b.handId}</span> ${cardsAt(b)}${b.handNet ? chipBB(b.handNet) : ''}</div>
-        ${chain([{ k: cap(where(b.street)), t: `You ${esc(didTxt(b))}.` }, { k: 'Coach', t: 'Same play.', tone: 'good' }, { k: 'Why', t: why }])}</div></div>`);
-    }
-    // 7. opponents
-    const ops = oppItems(r);
-    if (ops.length) out.push(`<div class="vr-sec"><h3>Against each opponent</h3>${ops.map(o => `<div class="vr-opp"><div class="vr-hh"><b>${esc(o.names)}</b>${o.kind ? `<span class="faint">${esc(o.kind)}</span>` : ''}${chipBB(o.net)}</div>
-      ${o.told || o.tip ? chain([o.told && { k: 'You', t: o.told }, o.tip && { k: 'So', t: o.tip, tone: o.tone }]) : ''}</div>`).join('')}</div>`);
-    // 8. one thing to practise
-    const f = r.focus;
-    if (f && HABITS[f.key]) {
-      const H = HABITS[f.key], { streak, counts } = focusStreak(r), vals = counts.slice().reverse().concat(f.n).slice(-5);
-      const drill = H.drill ? (PK.Drills || []).find(d => d.id === H.drill && (!PK.DrillsInfo || PK.DrillsInfo.open(d))) : null;
-      out.push(`<div class="vr-sec vr-focus"><h3>Practise next${streak ? ` · ${streak + 1} sessions running` : ''}</h3>
-        <div class="vr-row">${vals.length > 1 ? trend(vals, vals.map((_, i) => i === vals.length - 1 ? 'Now' : '')) : ''}<div><b>${esc(H.label)}</b><p>${esc(H.rule)}</p>
-        ${streak >= 1 ? `<p class="vr-ask">Before you act, ask: “${esc(H.ask)}”</p>` : ''}<p class="faint">Next session, the review counts this again. Target: 0.</p>
-        ${drill ? `<button class="btn sm" data-go="drills/${drill.id}">Drill: ${esc(drill.title)}</button>` : ''}</div></div></div>`);
-    } else out.push('<div class="vr-sec vr-focus"><h3>Practise next</h3><p>No pattern to fix. Next session, say the coach\'s play to yourself before you peek.</p></div>');
-    return `<div class="vr">${out.join('')}</div>`;
-  }
-
-  // reviews saved before the session analysis existed
-  function legacyReflection(r) {
     const out = [];
     const sk = Object.entries(r.skills).filter(([, v]) => v.n >= 2).map(([k, v]) => ({ k, label: (PK.Coach.SKILLS[k] || {}).label || k, ...v }));
     const strong = sk.slice().sort((a, b) => b.acc - a.acc)[0], weak = sk.slice().sort((a, b) => b.ev - a.ev || a.acc - b.acc)[0];
@@ -569,17 +443,18 @@
       ? `${stg() >= 5 ? `You played like a ${r.style.label.toLowerCase()}: you` : 'You'} chose to play ${pct(rt.vpip)} of your hands and raised with ${pct(rt.pfr)} before the flop. Winning players at six-player tables play 18–28% (about 1 hand in 4) and raise 13–22%. ${r.style.desc}`
       : `Too few hands to read your style. Play at least 8 in a session and the coach will describe how you play.`]);
     const goods = r.grades.great + r.grades.good;
-    out.push(['What went well', goods ? `${goods} of your ${r.decisions} decisions were good or great${strong && strong.acc >= 0.75 ? `, and you were strongest at ${strong.label.toLowerCase()} (decision score ${pct(strong.acc)})` : ''}. ${r.moments.best[0] ? `Your best moment: ${where(r.moments.best[0].street)} with ${r.moments.best[0].hole.map(c => PK.Cards.pretty(c)).join(' ')}, you ${PAST[r.moments.best[0].action] || r.moments.best[0].action}, exactly the coach\'s play. ${plain(r.moments.best[0].note)}` : ''}` : 'None of your decisions were graded good or great this time. That\'s normal at the start; the next part shows what to change.']);
+    out.push(['What went well', goods ? `${goods} of your ${r.decisions} decisions ${goods === 1 ? 'was' : 'were'} good or great${strong && strong.acc >= 0.75 ? `, and you were strongest at ${strong.label.toLowerCase()} (decision score ${pct(strong.acc)})` : ''}. ${r.moments.best[0] ? `Your best moment: ${where(r.moments.best[0].street)} with ${r.moments.best[0].hole.map(c => PK.Cards.pretty(c)).join(' ')}, you ${PAST[r.moments.best[0].action] || r.moments.best[0].action}, exactly the coach\'s play. ${plain(r.moments.best[0].note)}` : ''}` : 'None of your decisions were graded good or great this time. That\'s normal at the start; the next part shows what to change.']);
     const w0 = r.moments.worst[0];
-    out.push(['What cost you', w0 ? `Your costliest decision came ${where(w0.street)}: you ${PAST[w0.action] || w0.action}${w0.amount && (w0.action === 'bet' || w0.action === 'raise') ? ' ' + w0.amount : ''} where the coach would ${String(w0.better || '').replace(/^./, c => c.toLowerCase())}. Made every time, that play loses about ${w0.evLoss.toFixed(1)} big blinds on average${w0.estimate ? ' (a rough estimate, because before the flop the coach can\'t measure it exactly)' : ''}, even though it sometimes wins. ${weak && weak.acc < 0.75 ? `Most of the chips you lost went in one kind of situation: ${weak.label.toLowerCase()}.` : ''}` : 'No costly mistakes this session.']);
+    const why0 = w0 && w0.why ? (w0.why.map(plain).find(t => t && !/^where /i.test(t) && t.length < 240) || '') : '';
+    out.push(['What cost you', w0 ? `Your costliest decision came ${where(w0.street)}: you ${PAST[w0.action] || w0.action}${w0.amount && (w0.action === 'bet' || w0.action === 'raise') ? ' ' + w0.amount : ''} where the coach would ${String(w0.better || '').replace(/^./, c => c.toLowerCase())}. Made every time, that play loses about ${w0.evLoss.toFixed(1)} big blinds on average${w0.estimate ? ' (a rough estimate, because before the flop the coach can\'t measure it exactly)' : ''}, even though it sometimes wins. ${why0 ? 'Why: ' + why0 + ' ' : ''}${weak && weak.acc < 0.75 ? `Most of the chips you lost went in one kind of situation: ${weak.label.toLowerCase()}.` : ''}` : 'No costly mistakes this session.']);
     const vs = Object.entries(r.vsArch).filter(([, v]) => v.hands || v.decisions).map(([a, v]) => {
       const A = ARCH[a]; const fold = v.faced ? v.folded / v.faced : null;
       const many = r.opponents.filter(o => o.arch === a); const who = many.length > 1 ? `the ${many.length} ${A.label.toLowerCase()} players (${many.map(o => o.name.split(' ')[0]).join(' and ')})` : many.length ? `${many[0].name.split(' ')[0]} (the ${A.label.toLowerCase()})` : `the ${A.label.toLowerCase()}`;
-      return `Against ${who} you were ${v.netBB >= 0 ? 'up' : 'down'} ${Math.abs(v.netBB).toFixed(1)} big blinds${v.acc != null ? ` with a decision score of ${pct(v.acc)}` : ''}${fold != null && v.faced >= 2 ? `, folding ${pct(fold)} of the time they bet` : ''}.`;
+      return `Against ${who} you ${Math.abs(v.netBB) < 0.05 ? 'broke even' : `were ${v.netBB >= 0 ? 'up' : 'down'} ${Math.abs(v.netBB).toFixed(1)} big blinds`}${v.acc != null ? ` with a decision score of ${pct(v.acc)}` : ''}${fold != null && v.faced >= 2 ? `, folding ${pct(fold)} of the time they bet` : ''}.`;
     });
     out.push(['Against each type of player', vs.length ? vs.join(' ') : 'Too few shared pots to say anything yet.']);
     const tip = weak && SKILL_TIP[weak.k];
-    out.push(['One thing to practise next', tip ? tip.tip : 'Keep the coach on, and guess its play before you peek.']);
+    out.push(['One thing to practice next', tip ? tip.tip : 'Keep the coach on, and guess its play before you peek.']);
     return out;
   }
   function reflectionText(r) {
@@ -592,23 +467,12 @@
     lines.push('Versus each type: ' + Object.entries(r.vsArch).map(([a, v]) => `${ARCH[a].label}: ${v.hands} shared hands, ${v.netBB.toFixed(1)} big blinds, ${v.decisions} decisions at ${pct(v.acc)}, folded ${v.folded} of ${v.faced} times facing their bets`).join('; ') + '.');
     if (r.moments.worst.length) lines.push('Biggest mistakes: ' + r.moments.worst.map(d => `${d.street}${seatNamed(d.pos) ? ` (seat: ${PK.Pos.name(d.pos)})` : ''}, holding ${d.hole.map(c => PK.Cards.pretty(c)).join(' ')}${d.board.length ? ' on ' + d.board.map(c => PK.Cards.pretty(c)).join(' ') : ''}: they ${d.action}, coach preferred "${d.better}" (${d.grade}, ${d.evLoss.toFixed(1)} big blinds lost on average). Coach note: ${String(d.note).replace(/\[\[[^|\]]+\|?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '')}`).join(' | '));
     if (r.moments.best.length) lines.push('Best plays: ' + r.moments.best.map(d => `${d.street}: ${d.action} with ${d.hole.map(c => PK.Cards.pretty(c)).join(' ')}`).join('; ') + '.');
-    if (r.v2) {
-      const ct = cs => (cs || []).map(c => PK.Cards.pretty(c)).join(' ');
-      const c = r.chips;
-      if (c) lines.push(`Where the chips went: ${c.total} big blinds over ${c.hands} hands. Biggest pots: ${c.stories.length ? c.stories.map(s => `hand #${s.id}, ${ct(s.hole)}${s.board.length ? ' on ' + ct(s.board) : ''}: ${s.net >= 0 ? 'won' : 'lost'} ${bbN(s.net)} big blinds${s.opp ? ` against ${s.opp.name}${s.opp.hand ? ` (showed ${s.opp.hand})` : ''}` : ''}; mistakes in that hand cost ${s.cost} big blinds${s.lastEq != null ? `; win chance when the last chips went in ${pct(s.lastEq)}` : ''}${s.worst ? `; costliest decision: ${s.worst.street}, ${s.worst.action} where the coach would ${s.worst.better}` : ''}`).join(' | ') : 'none over 10 big blinds'}. All other hands: ${c.rest} big blinds, of which ${c.blinds} was blinds in hands the player folded. Estimated cost of all mistakes: ${c.mistakes} big blinds.`);
-      if (r.played) lines.push(`Before the flop: played ${r.played.vpip} of ${r.played.hands} hands, raised ${r.played.pfr}, just called the big blind when first in ${r.played.limps} times. After the flop: ${r.played.postBets} bets or raises, ${r.played.postCalls} calls.`);
-      const sp = Object.entries(r.seatPlay || {}).filter(([, x]) => x.opp >= 3);
-      if (sp.length) lines.push('Chances to raise first, by seat: ' + sp.map(([pos, x]) => `${PK.Pos.name(pos)}: raised ${x.raise} of ${x.opp} (coach raises about ${Math.round(PK.Reads.rfiPct(pos, r.n) * 100)}%)`).join('; ') + '.');
-      if ((r.habits || []).length) lines.push('Costly habits: ' + r.habits.map(h => `${HABITS[h.key].label}: ${h.n} times, about ${h.cost} big blinds (for example ${h.ex.map(d => `hand #${d.handId}, ${ct(d.hole)} ${d.street}: ${d.action}, coach would ${d.better}`).join('; ')})`).join(' | ') + '.');
-      const since = sinceHTML(r); if (since) lines.push('Compared with the last session: ' + plain(since.replace(/<\/li>/g, ' ')).replace(/\s+/g, ' ').trim());
-      if (r.focus) { const fs = focusStreak(r); lines.push(`Suggested focus: ${HABITS[r.focus.key].label} (${r.focus.n} times this session${fs.streak ? `; also the focus of the previous ${fs.streak} session${fs.streak === 1 ? '' : 's'}` : ''}).`); }
-    }
     lines.push(`Coach was ${r.coachOn ? 'on' : 'off'}. Words learned this session: ${r.words.length}. Quick checks: ${r.checks.r} right, ${r.checks.w} wrong.`);
     lines.push(`Writing guide: the learner has been taught up to stage ${stg()} of 5 (1 = the basics, 2 = seats and starting hands, 3 = odds and outs, 4 = expected value, ranges and board texture, 5 = player types and reads). Explain anything from a later stage in plain everyday words instead of naming it. Name seats in full ("the hijack", never "HJ"${stg() < 2 ? '; at this stage name only the button and the blinds, and describe other seats by how many players act after them' : ''}). Write "big blinds", never "bb". Give a reason for every piece of advice and say what every number means.`);
     return lines.join('\n');
   }
   function reflectionHTML(text) {
-    const heads = ['Where your chips went', 'Since last session', 'How you played', 'The player you were today', 'Habits that cost you', 'What went well', 'What cost you', 'Against each opponent', 'One thing to practise next'];
+    const heads = ['The player you were today', 'What went well', 'What cost you', 'Against each opponent', 'One thing to practice next'];
     return esc(text).split(/\n+/).map(l => heads.some(h => l.trim().replace(/[#*:]/g, '').trim() === h) ? `<h4>${l.replace(/[#*:]/g, '').trim()}</h4>` : `<p>${l}</p>`).join('');
   }
 
@@ -661,26 +525,18 @@
     const weakSkill = Object.entries(r.skills).filter(([, v]) => v.n >= 2).sort((a, b) => b[1].ev - a[1].ev)[0];
     const tip = weakSkill && SKILL_TIP[weakSkill[0]];
     // suggest lessons from the learner's current or next stage only; anything further ahead would lean on ideas not taught yet
-    const focusH = r.focus && HABITS[r.focus.key];
-    const focusDrill = focusH && focusH.drill ? (PK.Drills || []).find(d => d.id === focusH.drill && (!PK.DrillsInfo || PK.DrillsInfo.open(d))) : null;
-    const lessons = (focusH ? lessonsFor(r.focus.key) : tip ? tip.lessons : ['how-a-hand-works', 'hand-rankings']).filter(id => lessonStage(id) <= stg() + 1)
+    const lessons = (tip ? tip.lessons : ['how-a-hand-works', 'hand-rankings']).filter(id => lessonStage(id) <= stg() + 1)
       .map(id => (PK.LESSONS || []).find(l => l.id === id)).filter(Boolean);
-    const refl = r.reflection ? reflectionHTML(r.reflection) : r.v2 ? '<p class="faint">Everything above, written out as one text.</p>' + offlineReflection(r).map(([h, p]) => `<h4>${h}</h4>${p}`).join('') : offlineReflection(r).map(([h, p]) => `<h4>${h}</h4>${p}`).join('');
+    const refl = r.reflection ? reflectionHTML(r.reflection) : offlineReflection(r).map(([h, p]) => `<h4>${h}</h4><p>${esc(p)}</p>`).join('');
     const llm = PK.LLM.mode();
-    const nextHTML = `${!r.v2 && focusH ? `<div class="panel"><h3>Focus</h3><p style="margin:0 0 6px;font-size:14px;font-weight:600">${esc(focusH.label)}</p><p class="muted" style="margin:0;font-size:14px">${esc(focusH.rule)}</p>${focusDrill ? `<button class="btn sm" style="margin-top:12px" data-go="drills/${focusDrill.id}">Drill: ${esc(focusDrill.title)}</button>` : ''}</div>`
-          : !r.v2 && tip ? `<div class="panel"><h3>Focus</h3><p class="muted" style="margin:0;font-size:14px">${esc(tip.tip)}</p></div>` : ''}
-        ${lessons.map(l => `<button class="lcard" data-lesson="${l.id}"><span class="faint" style="font-size:12px;font-weight:650">LESSON · ${l.minutes} MIN</span><span class="t">${esc(l.title)}</span><span class="muted" style="font-size:13.5px">${esc(l.summary)}</span></button>`).join('')}
-        <div class="panel"><h3>Play again</h3><p class="muted" style="font-size:14px;margin:0 0 12px">Your table settings are saved. Change them, or just deal.</p><button class="btn primary" data-go="play">Set up the next session</button></div>`;
 
     view.innerHTML = `<div class="page">
       <div class="row" style="gap:14px;align-items:flex-start;flex-wrap:nowrap">
-        <div style="flex:1"><div class="faint" style="font-size:13px;font-weight:600">${esc(date)} · ${r.hands} hand${r.hands === 1 ? "" : "s"} · ${dur} min · ${r.mode === 'tournament' ? `tournament${r.place ? ` · finished ${r.place === 1 ? '1st' : r.place + (r.place === 2 ? 'nd' : r.place === 3 ? 'rd' : 'th')}` : ''}` : 'cash game'}</div>
+        <div style="flex:1"><div class="faint" style="font-size:13px;font-weight:600">${esc(date)} · ${r.hands} hand${r.hands === 1 ? '' : 's'} · ${dur} min · ${r.mode === 'tournament' ? `tournament${r.place ? ` · finished ${r.place === 1 ? '1st' : r.place + (r.place === 2 ? 'nd' : r.place === 3 ? 'rd' : 'th')}` : ''}` : 'cash game'}</div>
           <h1>${esc(verdict)}.</h1>
           <p class="lede">Luck decides single hands. Your decisions decide who wins over hundreds of hands, so the coach grades decisions.</p></div>
         ${U.mascot('', r.accuracy >= 0.65 ? 'happy' : 'hmm').replace('<svg class=""', '<svg style="width:70px;height:70px;flex:none"')}
       </div>
-      ${r.v2 ? `<div class="panel">${visualHTML(r)}</div>` : ''}
-      ${r.v2 ? `<h2>What to do next</h2><div class="grid3">${nextHTML}</div><details class="vr-detail"><summary>More detail: charts, every graded moment, your style, the players</summary>` : ''}
       <div class="stats4">
         <div class="stat"><div class="v num" style="color:${netBB >= 0 ? 'var(--great)' : 'var(--blunder)'}">${netBB >= 0 ? '+' + netBB.toFixed(1) : Math.abs(netBB).toFixed(1)}</div><div class="l">${md(T('bb-unit', 'big blinds'))} ${netBB >= 0 ? 'won' : 'lost'}</div></div>
         <div class="stat" title="${esc(SCORE_HELP)}"><div class="v num">${pct(r.accuracy)}</div><div class="l">decision score <span class="qmark">?</span></div></div>
@@ -693,7 +549,7 @@
         <div class="panel"><h3>Decision quality</h3>
           <div style="display:flex;height:14px;border-radius:99px;overflow:hidden;margin:10px 0 14px;background:var(--line)">${GRADES.map(g => r.grades[g] ? `<div style="width:${r.grades[g] / gTot * 100}%;background:var(--${g})" title="${g}: ${r.grades[g]}"></div>` : '').join('')}</div>
           ${GRADES.map(g => `<div class="row" style="justify-content:space-between;font-size:14px;padding:3px 0"><span class="row" style="gap:8px"><span class="dot" style="background:var(--${g})"></span><span style="text-transform:capitalize">${g}</span></span><b class="num">${r.grades[g]}</b></div>`).join('')}
-          <div class="faint" style="font-size:12px;margin-top:8px">${esc(SCORE_HELP)}</div>
+          <div class="faint" style="font-size:12px;margin-top:8px">Each decision scores 100 (the coach's play), 85, 50, 15 or 0; the score is the average. Hover the ? above for details.</div>
           ${r.coachOn ? `<div class="faint" style="font-size:12.5px;margin-top:6px">${r.autoShown ? `The coach's suggestion showed on its own for ${r.autoShown} decision${r.autoShown === 1 ? '' : 's'}${r.peeked ? `, and you peeked on ${r.peeked} more` : ''}.` : `You peeked at the coach's suggestion on ${r.peeked || 0} of ${r.decisions} decisions.`}</div>` : '<div class="faint" style="font-size:12.5px;margin-top:6px">The coach was off, so every decision was yours alone.</div>'}</div>
       </div>
 
@@ -717,7 +573,7 @@
           <div class="row" style="justify-content:space-between"><b>${esc(o.name)}</b><span class="tag" style="background:${A.color};color:#fff;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px">${A.label}</span></div>
           <div class="faint" style="font-size:12.5px">${stg() >= 5 ? `${md(`[[${A.term}|${esc(A.style)}]]`)} · ` : ''}${esc(A.short)}</div>
           ${r.hideTypes ? `<div style="font-size:13px;margin-top:6px">Your read: <b>${o.read ? ARCH[o.read].label : 'none'}</b> ${mark}</div>` : ''}
-          ${o.rates ? `<div style="font-size:12.5px;margin-top:4px" class="muted">Played ${pct(o.rates.vpip)} of hands and raised ${pct(o.rates.pfr)} before the flop (over ${o.rates.hands} hands)</div>` : ''}
+          ${o.rates ? `<div style="font-size:12.5px;margin-top:4px" class="muted">Played ${pct(o.rates.vpip)} of hands and raised ${pct(o.rates.pfr)} before the flop (over ${o.rates.hands} hand${o.rates.hands === 1 ? '' : 's'})</div>` : ''}
           ${v.hands ? `<div style="font-size:12.5px;margin-top:2px" class="muted">Pots you shared: ${v.hands} · you ${v.netBB >= 0 ? 'won' : 'lost'} ${Math.abs(v.netBB).toFixed(1)} big blinds${v.acc != null ? ` · decision score ${pct(v.acc)}` : ''}</div>` : ''}
           <div style="font-size:12.5px;margin-top:6px"><b>To beat them:</b> ${md(A.beat[0])}.</div></div></div>`;
       }).join('')}</div>
@@ -728,15 +584,15 @@
       <div class="panel reflection"><div id="refl">${refl}</div>
         ${llm ? `<div class="row" style="margin-top:14px"><button class="btn sm" id="deep">${icon('sparkle').replace('<svg', '<svg width="15" height="15"')} ${r.reflection ? 'Rewrite with AI' : 'Get a personal write-up from the AI coach'}</button><span class="faint" style="font-size:12.5px" id="deepNote"></span></div>` : '<div class="faint" style="font-size:12.5px;margin-top:10px">For a personal write-up from the AI coach, add an API key in Settings.</div>'}</div>
 
-      ${r.v2 ? '</details>' : `<h2>What to do next</h2><div class="grid3">${nextHTML}</div>`}
+      <h2>What to do next</h2>
+      <div class="grid3">
+        ${tip ? `<div class="panel"><h3>Focus</h3><p class="muted" style="margin:0;font-size:14px">${esc(tip.tip)}</p></div>` : ''}
+        ${lessons.map(l => `<button class="lcard" data-lesson="${l.id}"><span class="faint" style="font-size:12px;font-weight:650">LESSON · ${l.minutes} MIN</span><span class="t">${esc(l.title)}</span><span class="muted" style="font-size:13.5px">${esc(l.summary)}</span></button>`).join('')}
+        <div class="panel"><h3>Play again</h3><p class="muted" style="font-size:14px;margin:0 0 12px">Your last table settings are kept; change them or just deal.</p><button class="btn primary" data-go="play">Set up the next session</button></div>
+      </div>
     </div>`;
     $$('[data-go]', view).forEach(b => b.onclick = () => U.go(b.dataset.go));
     $$('[data-lesson]', view).forEach(b => b.onclick = () => U.go('lesson/' + b.dataset.lesson));
-    view.addEventListener('click', e => {
-      const b = e.target.closest('[data-replay]'); if (!b) return;
-      const h = (P.data.hands || []).find(x => String(x.at) === b.dataset.replay);
-      if (h && PK.History) PK.History.replay(h); else U.toast('That hand is no longer stored: only your last 150 hands are kept.');
-    });
     const deep = $('#deep', view);
     if (deep) deep.onclick = async () => {
       deep.disabled = true; $('#deepNote', view).textContent = 'Writing…';

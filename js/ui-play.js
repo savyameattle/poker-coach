@@ -778,7 +778,7 @@
         <div class="muted" style="font-size:13px">${esc(pre ? (hp1 <= 50 ? `Starting hand · top ${hp1}%: only about ${hp1} in every 100 hands you're dealt are this good or better` : `Starting hand · top ${hp1}%: it beats only about ${100 - hp1} in every 100 starting hands`) : (a.info.detail || ''))}</div>
         <div class="meter">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= meterN(a.strength) ? 'on' : ''}"></i>`).join('')}</div>
         ${spotLine ? `<div class="spotline"><span class="faint">In this spot</span><span>${esc(spotLine)}</span></div>` : ''}
-        <div class="row" style="justify-content:space-between;margin-top:6px;font-size:12px;gap:8px"><span class="faint">${pre ? `In general: <b style="color:var(--ink)">${esc(a.strength)}</b>${lineP ? ` · here the line is top ${lineP}%` : ''}` : `Here: <b style="color:var(--ink)">${esc(a.strength)}</b>`}</span><button class="seatchip" data-seatinfo="${a.pos}" title="See where everyone sits and who acts after you">${esc(seatTxt)}${seatSub ? ` · ${esc(seatSub)}` : ''}</button></div></div>`);
+        <div class="row" style="justify-content:space-between;margin-top:6px;font-size:12px;gap:8px"><span class="faint">${pre ? `In general: <b style="color:var(--ink)">${esc(a.strength)}</b>${lineP ? ` · here the line (the weakest hand worth playing) is top ${lineP}%` : ''}` : `Here: <b style="color:var(--ink)">${esc(a.strength)}</b>`}</span><button class="seatchip" data-seatinfo="${a.pos}" title="See where everyone sits and who acts after you">${esc(seatTxt)}${seatSub ? ` · ${esc(seatSub)}` : ''}</button></div></div>`);
       // math
       if (st >= 3 && (a.toCall > 0 || a.outs) && (a.street !== 'preflop' || a.spot === 'vs-allin')) {
         out.push(`<div class="cc"><h5>The math</h5>
@@ -810,7 +810,7 @@
     else if (G.prevHand && !(G.needNext || (G.g.hand && G.g.hand.done))) out.push(prevHandHTML());
     const h = G.g.hand;
     if (G.needNext || (h && h.done)) out.push(recapHTML());
-    else if (!G.lastFeedback) out.push(`<div class="cc"><h5>${U.mascot()} Watching</h5><div class="muted" style="font-size:13.5px">${h && h.players[0] && h.players[0].folded ? 'You folded. Watch how the others play it: who bets, and who only calls.' : 'Waiting for your turn. Watch what the others do before you act.'}</div></div>`);
+    else if (!G.lastFeedback) out.push(`<div class="cc"><h5>${U.mascot()} Watching</h5><div class="muted" style="font-size:13.5px">${h && h.players[0] && h.players[0].folded ? 'You folded. Watch who bets and who only calls: it shows who bets only with strong hands and who bets with anything.' : 'Waiting for your turn. Watch what the others do before you act.'}</div></div>`);
     return out.join('');
   }
   const streetName = st => ({ preflop: 'before the flop', flop: 'flop', turn: 'turn', river: 'river' })[st] || st;
@@ -835,8 +835,8 @@
         <li><b>Great</b>: the coach's own play.</li>
         <li><b>Good</b>: gives up less than about 3% of the pot on average, compared with the coach's play.</li>
         <li><b>Inaccuracy</b>: gives up 3–8% of the pot on average. <b>Mistake</b>: 8–18%. <b>Blunder</b>: more than that.</li>
-        <li>Before the flop there's no exact number, so a grade depends on how far your hand was from the line: close calls are "good", hands far outside it are mistakes.</li></ul></details>
-      ${d.estimate && d.evLoss ? `<div class="faint" style="font-size:11.5px;margin-top:6px">Cost shown in reviews is an estimate (≈${d.evLoss.toFixed(1)} big blinds), because before the flop there's no exact number.</div>` : ''}
+        <li>Before the flop the coach doesn't work out the chips won or lost, so the grade depends on how far your hand was from the line (the weakest hand worth playing from your seat). Close calls are "good"; hands far outside it are mistakes.</li></ul></details>
+      ${d.estimate && d.evLoss ? `<div class="faint" style="font-size:11.5px;margin-top:6px">Cost shown in reviews is an estimate (≈${d.evLoss.toFixed(1)} big blinds), because before the flop the coach doesn't work out an exact amount.</div>` : ''}
       ${held ? `<div class="row" style="justify-content:space-between;margin-top:10px;gap:8px"><span class="faint" style="font-size:12.5px">The table is paused so you can read this.</span><button class="btn sm primary" data-ack="1">Continue</button></div>` : ''}</div>`;
   }
   function prevHandHTML() {
@@ -1031,7 +1031,7 @@
   }
 
   async function bustPrompt() {
-    const v = await U.modal(`<h2>Out of chips</h2><p class="muted">Good decisions still lose some hands, and over a few hands luck can go either way. Buy back in for ${U.fmt(G.session.startStack)} chips and keep practising, or end the session and see your review.</p>
+    const v = await U.modal(`<h2>Out of chips</h2><p class="muted">Good decisions still lose some hands, and over a few hands luck can go either way. Buy back in for ${U.fmt(G.session.startStack)} chips and keep practicing, or end the session and see your review.</p>
       <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-close="end">End & review</button><button class="btn primary" data-close="rebuy">Buy back in</button></div>`, { locked: true });
     if (v === 'rebuy') { G.g.players[0].stack = G.session.startStack; G.session.buyins += G.session.startStack; G.session.rebuys++; renderAll(); saveGame(); return true; }
     endSession();
@@ -1042,7 +1042,7 @@
     if (g.cfg.mode === 'tournament') {
       const won = g.players[0].status === 'in' && g.players[0].stack > 0;
       if (won) s.place = 1;
-      await U.modal(`<h2>${won ? 'You won the tournament' : `You finished ${ordinal(s.place || g.players.length)}`}</h2><p class="muted">${won ? 'You were the last player with chips.' : 'In a tournament, lasting longer is what counts. Your review shows which decisions mattered most.'}</p>
+      await U.modal(`<h2>${won ? 'You won the tournament' : `You finished ${ordinal(s.place || g.players.length)}`}</h2><p class="muted">${won ? 'You were the last player with chips.' : 'In a tournament your place depends on how long you last before running out of chips. Your review shows which decisions mattered most.'}</p>
         <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn primary" data-close="ok">See my review</button></div>`, { confetti: won, locked: true });
     }
     endSession();

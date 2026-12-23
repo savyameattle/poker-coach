@@ -137,10 +137,9 @@
       nav();
       if (i === steps.length) { finish(); return; }
       const s = steps[i];
-      // the caption stays short; anything longer waits behind "Why?"
-      say.innerHTML = md(s.say || '') + (s.more ? `<button type="button" class="lx-more" aria-expanded="false">Why?</button><div class="lx-more-t" hidden>${md(s.more)}</div>` : '');
-      const mb = $('.lx-more', say);
-      if (mb) mb.onclick = () => { const t = $('.lx-more-t', say), open = t.hidden; t.hidden = !open; mb.textContent = open ? 'Hide' : 'Why?'; mb.setAttribute('aria-expanded', String(open)); };
+      // headline, then the explanation in full: what you're looking at and why it's true
+      const body = s.body || s.more;
+      say.innerHTML = `<div class="lx-hl">${md(s.say || '')}</div>${body ? `<p class="lx-body">${md(body)}</p>` : ''}`;
       scene(false); drawTry();
     }
     back.onclick = () => show(i - 1);
@@ -257,7 +256,7 @@
       const pickLine = rfi => {
         if (!picked) return 'Tap any hand to see where it ranks.';
         const p = PK.Equity.percentile(picked), nm = esc(C.className(picked)), co = PK.Coach;
-        const verdict = co.close(p, rfi) ? 'close call: raise or fold, either is fine' : p <= rfi ? '<b>raise</b>' : '<b>fold</b>';
+        const verdict = co.close(p, rfi) ? 'close call: so near the line that raising and folding work out about the same, so either is fine' : p <= rfi ? '<b>raise</b>. From this seat, hands this good win chips on average' : '<b>fold</b>. From this seat, hands this weak lose chips on average, because a player still to act too often holds something better';
         const trap = p > rfi ? (co.trapNotes(picked, p, { type: 'fold' }, { pos: cur, spot: 'open', raises: 0 })[0] || '') : '';
         return `<b>${nm}</b> is top ${Math.max(1, Math.round(p * 100))}%, ${co.lineWord(p, rfi)} the top ${Math.round(rfi * 100)}% line here: ${verdict}.${trap ? `<br>${trap}` : ''}`;
       };
@@ -265,7 +264,7 @@
         const rfi = PK.Reads.rfiPct(cur, 6);
         box.querySelector('.handgrid').innerHTML = cls.map(c => { const p = PK.Equity.percentile(c); return `<div data-c="${c}" style="cursor:pointer" class="${p <= rfi ? 'in' : PK.Coach.close(p, rfi) ? 'edge' : ''}${c === picked ? ' picked' : ''}" title="${esc(C.className(c))} · top ${Math.max(1, Math.round(p * 100))}%">${c.replace(/[so]$/, '')}<sup style="font-size:7px;opacity:.7">${c.length === 3 ? c[2] : ''}</sup></div>`; }).join('');
         const t = Math.round(rfi * 100), k = PK.Pos.behind(cur, 6);
-        box.querySelector('.hc-cap').innerHTML = `Six players, you're ${md(PK.Pos.at(cur))}, and everyone before you folded: raise with about the <b>top ${t}%</b> of hands: the best ${t} of every 100 you could be dealt. ${k} player${k === 1 ? '' : 's'} still act${k === 1 ? 's' : ''} after you; the more there are, the likelier one holds a better hand, so the fewer hands you raise. Dark cells are inside the line; light cells are close calls just outside it. Top-right triangle = suited, bottom-left = offsuit, diagonal = pairs.`;
+        box.querySelector('.hc-cap').innerHTML = `Six players, you're ${md(PK.Pos.at(cur))}, and everyone before you has folded. Raise with about the <b>top ${t}%</b> of hands: the best ${t} of every 100 you could be dealt. ${k} player${k === 1 ? '' : 's'} still act${k === 1 ? 's' : ''} after you, and ${k === 1 ? 'that player gets' : 'each of them gets'} to look at their cards and raise you back. Each holds a very strong hand about 1 time in 10, so the more of them there are, the likelier one does, and the fewer hands you should raise. Dark cells: raise. Light cells: close calls just outside the line. Top-right triangle = suited, bottom-left = offsuit, diagonal = pairs.`;
         box.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.p === cur));
         box.querySelector('.hc-pick').innerHTML = pickLine(rfi);
       };
@@ -317,7 +316,7 @@
           return `<div class="pseat" style="left:${x}%;top:${y}%;width:48px;height:48px;background:${COL[g]};color:#fff;font-size:11px;font-weight:750;overflow:visible" title="${esc(PK.Pos.name(l))}">${l}<span style="position:absolute;top:52px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;font-weight:600;color:var(--ink-2)">${esc(PK.Pos.name(l))}</span></div>`;
         }).join('')}</div>
         <div class="row" style="justify-content:center;gap:14px;font-size:13px">${Object.entries(COL).map(([k, c]) => `<span class="row" style="gap:6px"><span class="dot" style="background:${c}"></span>${k[0].toUpperCase() + k.slice(1)}</span>`).join('')}</div>
-        <p class="caption" style="text-align:center;margin-top:10px">Colours show the groups. Play moves clockwise. Before the flop, action starts left of the big blind (under the gun), so early seats act first, late seats act just before the blinds, and the big blind acts last. After the flop, the first player still in to the left of the button acts first and the <b>button acts last</b>, which makes it the best seat.</p>`;
+        <p class="caption" style="text-align:center;margin-top:10px">Colors show the groups. Play moves clockwise. Before the flop, action starts left of the big blind (under the gun), so early seats act first, late seats act just before the blinds, and the big blind acts last. After the flop, the first player still in to the left of the button acts first and the <b>button acts last</b>. That makes the button the best seat: you see what everyone else does before you decide.</p>`;
         box.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', +b.dataset.n === n));
       };
       box.innerHTML = `<h3>The seats</h3><div class="seg"><button data-n="6">6 players</button><button data-n="9">9 players</button></div><div class="pw"></div>`;
