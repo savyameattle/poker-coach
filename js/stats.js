@@ -32,7 +32,7 @@
     const d = (a, b) => b ? a / b : 0;
     return {
       hands: acc.hands, vpip: d(acc.vpip, acc.hands), pfr: d(acc.pfr, acc.hands), threeBet: d(acc.threeBet, acc.threeBetOpp),
-      cbet: d(acc.cbet, acc.cbetOpp), f2cb: d(acc.f2cb, acc.f2cbOpp), af: acc.passive ? acc.aggr / acc.passive : acc.aggr ? acc.aggr : 0,
+      cbet: d(acc.cbet, acc.cbetOpp), f2cb: d(acc.f2cb, acc.f2cbOpp), af: Math.min(10, (acc.aggr || 0) / Math.max(1, acc.passive || 0)), // capped: with almost no calls the ratio means little
       wtsd: d(acc.wtsd, acc.sawFlop), wsd: d(acc.wsd, acc.wtsd), bb100: d(acc.netBB, acc.hands) * 100, limp: d(acc.limp, acc.hands),
       steal: d(acc.steal, acc.stealOpp), f2b: d(acc.f2b || 0, acc.f2bOpp || 0), f2bOpp: acc.f2bOpp || 0, postN: (acc.aggr || 0) + (acc.passive || 0)
     };

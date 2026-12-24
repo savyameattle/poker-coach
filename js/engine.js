@@ -30,11 +30,17 @@
     return ['BTN', 'SB', 'BB'].concat(early);
   }
 
+  // About half again each level, rounded to the values a real blind clock uses: 1, 2, 3, 5, 8, 15, 25, 40, 60, 100...
+  function niceBlind(x) {
+    const m = Math.pow(10, Math.floor(Math.log10(x)));
+    const steps = m === 1 ? [1, 2, 3, 4, 5, 6, 8, 10] : [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+    return Math.round(m * steps.find(v => v * m >= x - 1e-9));
+  }
   function startHand(g) {
     const events = [];
     // blinds schedule (tournament)
     if (g.cfg.mode === 'tournament' && g.cfg.blindUpEvery && g.handNo > 0 && g.handNo % g.cfg.blindUpEvery === 0) {
-      g.level++; g.sb = Math.round(g.sb * 1.5); g.bb = g.sb * 2;
+      g.level++; g.sb = niceBlind(g.sb * 1.5); g.bb = g.sb * 2;
       events.push({ t: 'blinds', sb: g.sb, bb: g.bb, level: g.level });
     }
     // busts & rebuys
@@ -261,8 +267,9 @@
     for (const pot of pots) {
       let best = -1, winners = [];
       for (const s of pot.eligible) { if (scores[s] > best) { best = scores[s]; winners = [s]; } else if (scores[s] === best) winners.push(s); }
-      // order winners clockwise from dealer for odd chips
-      winners.sort((a, b) => ((a - h.dealer + g.players.length) % g.players.length) - ((b - h.dealer + g.players.length) % g.players.length));
+      // an odd chip goes to the first winner clockwise from the dealer button (the button itself last), the usual rule
+      const N = g.players.length, fromBtn = s => (s - h.dealer - 1 + 2 * N) % N;
+      winners.sort((a, b) => fromBtn(a) - fromBtn(b));
       const share = Math.floor(pot.amount / winners.length);
       let rem = pot.amount - share * winners.length;
       for (const w of winners) { const amt = share + (rem > 0 ? 1 : 0); if (rem > 0) rem--; won[w] = (won[w] || 0) + amt; }

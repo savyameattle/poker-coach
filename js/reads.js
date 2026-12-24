@@ -13,6 +13,15 @@
     if (nPlayers === 3 && pos === 'BTN') v = 0.48;
     return v;
   }
+  // How often the big blind raises when nobody raised and it can check. If only the small blind limped, its range is
+  // capped (it would raise its best hands), so solved play attacks it often: about 40% at 100 big blinds in cash
+  // (GTO Preflop, blind vs blind). Against limps from other seats the coach's rule is the top 12%: several players
+  // will see the flop, so a raise needs a hand that is likely ahead of all of them.
+  function bbRaiseOverLimp(hand, bbSeat) {
+    const callers = hand.actions.filter(a => a.street === 'preflop' && a.type === 'call' && a.seat !== bbSeat);
+    const sbOnly = callers.length === 1 && hand.pos[callers[0].seat] === 'SB';
+    return { pct: sbOnly ? 0.4 : 0.12, sbOnly };
+  }
   // How often the big blind keeps playing (calls or re-raises) against a single raise, by the raiser's seat.
   // Simple GTO solver, six players, 100 big blinds, cash (numbers as of Oct 2026): against UTG 26.5%, HJ 29.0%,
   // CO 33.7%, BTN 46.0%, SB 58.0%. Those face a standard raise (1.5 big blinds more to call, 2 against the small
@@ -31,6 +40,28 @@
   // After raising first and facing a re-raise: keep playing slightly more hands than they re-raise with.
   // About the top 7% against a typical re-raiser; more against one who re-raises often.
   function vs3betCall(w) { return Math.max(0.06, Math.min(0.3, w * 1.15)); }
+  // The same, for the player who raised first: never fold most of a wide opening range. From the button, and above all
+  // heads-up, a re-raise is often aimed at how many hands you open, so keep about a third of your opens (half heads-up).
+  function vs3betContinue(w, pos, nPlayers) {
+    const own = rfiPct(pos, nPlayers), floor = own * (nPlayers === 2 ? 0.5 : 0.3);
+    return { pct: Math.max(vs3betCall(w), floor), own, floored: floor > vs3betCall(w) };
+  }
+  // On the turn, after `seat` bet the flop and was only called: the spot for a second bet (a barrel).
+  // scare: the turn is a queen, king or ace above every flop card, a card the bettor's story says they could hold.
+  function barrelSpot(hand, seat) {
+    if (hand.street !== 'turn' || hand.board.length < 4) return null;
+    const flop = hand.actions.filter(a => a.street === 'flop');
+    const lastAgg = flop.filter(a => a.type === 'bet' || a.type === 'raise').pop();
+    if (!lastAgg || lastAgg.seat !== seat) return null;
+    const r = hand.board[3] >> 2;
+    return { scare: r >= 10 && hand.board.slice(0, 3).every(c => (c >> 2) < r), rank: r };
+  }
+  // On the river: did `seat` make the last bet or raise on the turn (and get called)?
+  function lastTurnAggressor(hand, seat) {
+    if (hand.street !== 'river') return false;
+    const agg = hand.actions.filter(a => a.street === 'turn' && (a.type === 'bet' || a.type === 'raise')).pop();
+    return !!agg && agg.seat === seat;
+  }
   const POS_GROUP = { 'UTG': 'early', 'UTG+1': 'early', 'UTG+2': 'early', 'LJ': 'middle', 'HJ': 'middle', 'CO': 'late', 'BTN': 'late', 'SB': 'blinds', 'BB': 'blinds' };
 
   // Describe each seat's preflop line in the current hand: 'open', 'limp', 'call', '3bet', '4bet', 'check', 'blind', 'allin'
@@ -136,7 +167,7 @@
     return bestSeat === seat;
   }
 
-  PK.Reads = { inPosition, rfiPct, bbDefendPct, threeBetWidth, vs3betCall, POS_GROUP, preflopLine, preflopRange, postflopHistory, opponents, equityVsField };
+  PK.Reads = { inPosition, rfiPct, bbDefendPct, bbRaiseOverLimp, threeBetWidth, vs3betCall, vs3betContinue, barrelSpot, lastTurnAggressor, POS_GROUP, preflopLine, preflopRange, postflopHistory, opponents, equityVsField };
 
   // ---------- seats, in plain words ----------
   // Everything the learner reads names seats in full ("the hijack"), with the short label the table shows in brackets.

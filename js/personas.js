@@ -117,7 +117,7 @@
     },
     lag: {
       win: ['Big bets work.', 'Thanks for the chips.', 'Smooth.'], lose: ['You got me there.', 'Nice call.', 'Respect.'],
-      bigBet: ['Let\'s turn it up.', 'Raise — you sure about that hand?'], fold: ['I\'ll let you have that one.'], allin: ['All in. Think it over.'],
+      bigBet: ['Let\'s turn it up.', 'Raise. You sure about that hand?'], fold: ['I\'ll let you have that one.'], allin: ['All in. Think it over.'],
       greet: ['May the best guesser win.']
     },
     newbie: {
@@ -127,7 +127,7 @@
     },
     trapper: {
       win: ['Gotcha.', 'Patience is a weapon.', 'Didn\'t see that coming, did you?'], lose: ['Clever.', 'The trick was on me.', 'Touché.'],
-      bigBet: ['Raise.', 'Ah — now it gets interesting.'], fold: ['Another time.'], allin: ['All in. Your move.'],
+      bigBet: ['Raise.', 'Ah, now it gets interesting.'], fold: ['Another time.'], allin: ['All in. Your move.'],
       greet: ['Good evening. Shall we?']
     }
   };
@@ -195,7 +195,9 @@
       if (want === 'random') want = null;
       const free = CHARACTERS.filter(p => !used.has(p.name));
       const same = want ? free.filter(p => p.archetype === want) : [];
-      const c = same.length ? same[Math.floor(Math.random() * same.length)] : weighted(free, W);
+      // once the characters this temperament favors are all seated, fill from any type the skill level allows
+      const pool = free.filter(p => W[p.archetype] > 0), ok = free.filter(p => (K[p.archetype] || 0) > 0);
+      const c = same.length ? same[Math.floor(Math.random() * same.length)] : pool.length ? weighted(pool, W) : ok.length ? ok[Math.floor(Math.random() * ok.length)] : weighted(free, W);
       used.add(c.name);
       out.push(c);
     }

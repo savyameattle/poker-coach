@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Poker Coach tests</title>
+  <style>
+    body { font: 14px/1.5 ui-monospace, Menlo, monospace; margin: 24px; background: #fff; color: #111; }
+    .fail { color: #b00020; }
+    .ok { color: #1b6e2a; }
+  </style>
+</head>
+<body>
+  <h1>Poker Coach tests</h1>
+  <p id="status">Running (about half a minute)...</p>
+  <pre id="out"></pre>
+  <script>
+    // Each test reports here. The test file runs synchronously, so results appear all at once.
+    let passes = 0, failures = 0;
+    function report(name, err) {
+      const line = document.createElement('div');
+      line.className = err ? 'fail' : 'ok';
+      line.textContent = err ? `FAIL ${name}\n     ${err.message}` : `ok   ${name}`;
+      document.getElementById('out').appendChild(line);
+      err ? failures++ : passes++;
+    }
+  </script>
+  <script src="../js/cards.js"></script>
+  <script src="../js/preflop-data.js"></script>
+  <script src="../js/equity.js"></script>
+  <script src="../js/engine.js"></script>
+  <script src="../js/personas.js"></script>
+  <script src="../js/reads.js"></script>
+  <script src="../js/stats.js"></script>
+  <script src="../js/curriculum.js"></script>
+  <script src="../js/settings.js"></script>
+  <script src="../js/progress.js"></script>
+  <script src="../js/coach.js"></script>
+  <script src="../js/bots.js"></script>
+  <script>
+    // Run after a paint so the "Running" line shows, and keep the app's saved progress untouched.
+    setTimeout(() => {
+      const saved = {};
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); saved[k] = localStorage.getItem(k); }
+      const s = document.createElement('script');
+      s.src = 'tests.js';
+      s.onload = () => {
+        localStorage.clear();
+        for (const k in saved) localStorage.setItem(k, saved[k]);
+        document.getElementById('status').textContent = `${passes} passed, ${failures} failed`;
+      };
+      document.body.appendChild(s);
+    }, 50);
+  </script>
+</body>
+</html>

@@ -58,6 +58,34 @@ Plain HTML, CSS and JavaScript. No build step, no dependencies. `index.html` loa
 
 `COPY-STYLE.md` is the writing guide for all text in the app.
 
+## Where the numbers come from
+
+The strongest computer players (the **Pros** table) and the coach use published solver results rather than guesses, so their habits match real strong play. Used directly in the code, and cited next to it in `js/reads.js` and `js/bots.js`:
+
+- How often the big blind defends against each seat, and the small blind's mix of raising and calling: [Simple GTO](https://simplegto.com/learn/preflop-statistics), six players, 100 big blinds, cash.
+- How often the big blind raises when only the small blind limped (about 40%): GTO Preflop's [blind vs blind](https://gtopreflop.com/posts/blind-vs-blind-strategy) results.
+
+Used as benchmarks: long simulated sessions were checked against these, and the players were tuned until they fell inside them.
+
+- How often each seat raises first: Simple GTO (the opening ranges are set close to these).
+- How often a raiser folds to a re-raise, and how often each seat re-raises: BeyondGTO's preflop statistics.
+- Small blind raise-or-fold play and big blind folding rates: Pokalab.
+- The usual statistics of winning players (hands played, raises, aggression, how often they reach and win showdowns), which the session review also compares you with.
+
+Some of these benchmarks are still missed: in long simulations the Pros bet and raise after the flop a little less often than winning players do (an aggression factor of about 2 rather than 2.5 to 3).
+
+## Tests
+
+`tests/` checks the game logic: hand ranking, side pots, chip totals after every hand at 2, 6 and 9 players, and that the coach's advice is always a legal move, including against unusual play (always all in, never folding). Random numbers are seeded, so every run deals the same cards.
+
+- In a browser: open `tests/index.html`.
+- On macOS, in a terminal: `sh tests/run.sh` (uses JavaScriptCore, which ships with macOS).
+
+Other checks, in `scripts/`:
+
+- `check-copy.js` flags text that breaks `COPY-STYLE.md` (`jsc scripts/check-copy.js` on macOS). `pre-commit` runs it, plus a syntax check, before each commit.
+- `walk-lessons.js` steps through every lesson screen in the browser and reports layout problems. Instructions are at the top of the file.
+
 ## License
 
 [MIT](LICENSE)

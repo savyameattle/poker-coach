@@ -22,7 +22,7 @@
   function errorFrom(status, body) {
     const msg = body && body.error && body.error.message || '';
     if (status === 401) return Object.assign(new Error('Your API key was rejected. Check it in Settings.'), { code: 'auth' });
-    if (status === 429) return Object.assign(new Error('Rate limited by the API — slow down or try again shortly.'), { code: 'rate' });
+    if (status === 429) return Object.assign(new Error('The API is limiting how fast you can send requests. Try again shortly.'), { code: 'rate' });
     if (status === 400 && /credit|balance/i.test(msg)) return Object.assign(new Error('Your API account is out of credits.'), { code: 'credits' });
     return Object.assign(new Error(msg || `API error ${status}`), { code: 'api', status, msg });
   }

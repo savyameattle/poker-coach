@@ -48,7 +48,9 @@
   function seatXY(seat) {
     const n = G.g.players.length;
     const ang = (90 + seat * 360 / n) * Math.PI / 180;
-    return { x: 50 + 42 * Math.cos(ang), y: 50 + 34 * Math.sin(ang) };
+    // on a phone the table is taller than wide: stretch the ring of seats up and down so plates don't overlap
+    const narrow = G.dom && G.dom.arena && G.dom.arena.clientWidth < 560;
+    return narrow ? { x: 50 + 39 * Math.cos(ang), y: 50 + 40 * Math.sin(ang) } : { x: 50 + 42 * Math.cos(ang), y: 50 + 34 * Math.sin(ang) };
   }
   const toward = (p, f) => ({ x: 50 + (p.x - 50) * f, y: 50 + (p.y - 50) * f });
 
@@ -92,12 +94,14 @@
   function buildSeats() {
     const { arena } = G.dom;
     $$('.seat, .bet', arena).forEach(x => x.remove());
+    arena.dataset.n = G.g.players.length;
+    const short = arena.clientWidth < 560; // phones: first names only
     for (const p of G.g.players) {
       const xy = seatXY(p.seat), b = toward(xy, 0.56);
       const seat = U.el(`<div class="seat ${p.isHuman ? 'me' : ''} ${xy.y < 36 ? 'top' : ''} ${xy.x > 68 ? 'right' : xy.x < 32 ? 'left' : ''}" data-seat="${p.seat}" style="left:${xy.x}%;top:${xy.y}%">
         <div class="hole"></div>
         <div class="ava"><div class="ring"></div>${U.avatar(p.name, { me: p.isHuman })}</div>
-        <div class="plate"><div class="nm">${esc(p.isHuman ? (p.name === 'You' ? 'You' : p.name + ' (you)') : p.name)}</div><div class="stk num"></div>${p.isHuman ? '' : '<button class="tag" type="button"></button>'}</div>
+        <div class="plate"><div class="nm" title="${esc(p.name)}">${esc(p.isHuman ? (p.name === 'You' ? 'You' : (short ? p.name.split(' ')[0] : p.name) + ' (you)') : short ? p.name.split(' ')[0] : p.name)}</div><div class="stk num"></div>${p.isHuman ? '' : '<button class="tag" type="button"></button>'}</div>
         <span class="pos" hidden></span>
         <span class="lastslot"></span><span class="shownslot"></span>
       </div>`);
@@ -292,7 +296,7 @@
         }
         case 'post': {
           G.view.bets[ev.seat] = ev.amount;
-          G.view.last[ev.seat] = { type: 'post', text: ev.blind === 'sb' ? `Small blind ${ev.amount}` : `Big blind ${ev.amount}`, k: 'p' + ev.seat + G.g.handNo };
+          G.view.last[ev.seat] = { type: 'post', text: (G.dom && G.dom.arena && G.dom.arena.clientWidth < 560) ? `${ev.blind === 'sb' ? 'SB' : 'BB'} ${ev.amount}` : ev.blind === 'sb' ? `Small blind ${ev.amount}` : `Big blind ${ev.amount}`, k: 'p' + ev.seat + G.g.handNo };
           renderSeat(ev.seat); renderBets();
           break;
         }
@@ -454,7 +458,7 @@
         d = await PK.LLM.decide(g, seat, ctrl.signal); clearTimeout(tm);
       } catch (e) {
         if (['auth', 'credits', 'none'].includes(e.code)) { G.llmOff = true; U.toast(`AI opponents paused: ${esc(e.message)} Using built-in opponents.`, 6000); }
-        else if (!G.llmWarned) { G.llmWarned = true; U.toast('An AI opponent took too long, so a built-in bot played that turn.', 4200); }
+        else if (!G.llmWarned) { G.llmWarned = true; U.toast(e.name === 'AbortError' ? 'An AI opponent took too long, so a built-in bot played that turn.' : e.code === 'rate' ? 'The API is limiting requests, so a built-in bot played that turn.' : 'An AI opponent gave an answer the game couldn\'t use, so a built-in bot played that turn.', 4200); }
       }
     }
     if (!d) {
@@ -1026,7 +1030,15 @@
     for (const st of involvedSeats(rec)) { const v = s.vsSeat[st] = s.vsSeat[st] || { hands: 0, netBB: 0 }; v.hands++; v.netBB += share; }
     const talk = PK.Bots.afterHand(g, rec);
     talk.forEach((t, i) => setTimeout(() => { if (!G) return; bubble(t.seat, t.text); log(`<span class="faint">${esc(nameOf(t.seat))}: “${esc(t.text)}”</span>`); }, 400 + i * 900));
-    if (g.cfg.mode === 'tournament' && g.players[0].stack <= 0) s.place = g.players.filter(p => p.status === 'in' && p.stack > 0).length + 1;
+    if (g.cfg.mode === 'tournament' && g.players[0].stack <= 0) {
+      // players who went out in this same hand share the place below everyone left, so count them as finishing ahead
+      // only if they started the hand with more chips (the usual tournament rule)
+      const left = g.players.filter(p => p.status === 'in' && p.stack > 0).length;
+      const start = seat => { const q = (rec.players || []).find(x => x.seat === seat); return q ? q.stack0 : null; };
+      const myStart = start(0);
+      const sameHand = myStart == null ? [] : g.players.filter(p => p.seat !== 0 && p.stack <= 0 && start(p.seat) != null && start(p.seat) > myStart);
+      s.place = left + 1 + sameHand.length;
+    }
     G.needNext = true;
     saveGame();
     U.renderSidebar();
