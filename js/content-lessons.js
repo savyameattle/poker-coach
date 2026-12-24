@@ -213,17 +213,17 @@ PK.LESSONS = [
       { t: "p", html: "Each seat further round the table has fewer players still to act, so less chance one of them holds a big hand: about 2 in 5 [[utg|under the gun (UTG)]], with five still to act, but 1 in 5 on the [[btn|button (BTN)]], with two. A weaker hand is fine when it's less likely to run into a better one. Later seats also act after more players on the flop, turn and river, so each seat can open more hands than the one before." },
       { t: "widget", name: "handChart" },
       { t: "h", text: "What to open from each seat (six players)" },
-      { t: "p", html: "These are the lines the coach and drills use: six players, each starting with 100 big blinds of chips. When it's [[folded-to|folded to you]], raise these hands and fold the rest." },
+      { t: "p", html: "These are the lines the coach and drills use: six players, each starting with 100 big blinds of chips. When it's [[folded-to|folded to you]], raise the hands the chart lights up for your seat and fold the rest. The lists below show each seat's main hands; the chart shows every one." },
       { t: "list", items: [
-        "<b>[[utg|Under the gun]] (UTG)</b>, 5 still to act: <b>top 15%</b>, about 1 hand in 7. 55+, AK, AQ, KQ, ATs+, KJs, QJs, JTs. Close calls: 44, AJo, KJo, A9s, A5s.",
-        "<b>[[hijack|Hijack]] (HJ)</b>, 4 still to act: <b>top 21%</b>, about 1 in 5. One fewer player who might hold a big hand, so add 44, A9s, K9s, T9s, AJo, KJo. Close calls: 33, ATo, JTo, QTo.",
+        "<b>[[utg|Under the gun]] (UTG)</b>, 5 still to act: <b>top 15%</b>, about 1 hand in 7. 55+, AK, AQ, KQ, ATs+, KTs+, QTs+, JTs. Close calls: 44, AJo, KJo, QJo, A9s, A5s.",
+        "<b>[[hijack|Hijack]] (HJ)</b>, 4 still to act: <b>top 21%</b>, about 1 in 5. One fewer player who might hold a big hand, so add 44, A9s, K9s, T9s, AJo, KJo, QJo. Close calls: 33, ATo, JTo, QTo.",
         "<b>[[cutoff|Cutoff]] (CO)</b>, 3 still to act: <b>top 28%</b>, just over 1 in 4. Add 33, all suited aces, K8s, 98s, ATo, KTo, QTo, JTo. Close calls: 22, 87s, T9o, A9o.",
         "<b>[[btn|Button]] (BTN)</b>, 2 still to act, and last on the flop, turn and river: <b>top 45%</b>, nearly half. All pairs and suited kings, [[suited-connectors|suited connectors]] like 76s, 65s, 54s, plus A7o, K9o, Q9o, J9o, T9o. Close calls: A5o, K8o, A4o, 64s.",
         "<b>[[sb|Small blind]] (SB)</b>, 1 still to act: <b>top 38%</b>, about 2 in 5, tighter than the button because you act first after the flop. All pairs, suited aces and kings, 76s, A9o, A8o, Q9o, J9o, T9o. Close calls: K9o, 65s, A7o.",
         "<b>[[bb|Big blind]] (BB)</b>, facing a raise: you've already paid 1 big blind, so calling is cheap. Call small raises with many hands, especially suited and connected ones ([[blind-defense|defending your blind]]). At 1/2, if the button raises to 5 and the small blind folds, you call 3 more for a shot at the 8 already in, so you need to win only a little over 1 time in 4 to break even.",
-        "<b>After someone raises</b>: re-raise (a [[three-bet|3-bet]]) with QQ+ and AK; call with other pairs and AQs, AJs, KQs, best when you'll act after the raiser; fold the rest. A raiser usually holds a good hand, so it takes a better one to play back; the betting lesson explains more."
+        "<b>After someone raises</b>: re-raise (a [[three-bet|3-bet]]) with about the best 5%: 99+, AK, AQs, KQs. Call with the next few, such as 66-88, AQo, AJs and KJs, and a few more when you'll act after the raiser or they raised from a late seat; fold the rest, including small pairs when you'd act first. A raiser usually holds a good hand, so it takes a better one to play back; the betting lesson explains more."
       ] },
-      { t: "p", html: "<i>Full tables play tighter.</i> With seven or more players, under the gun has six or more players still to act, about an even chance one holds a big hand. So this app opens only the top 11% there (about 1 hand in 9), and the seats after it tighten too." },
+      { t: "p", html: "<i>Full tables play tighter.</i> With seven or more players, under the gun has six or more players still to act, about an even chance one holds a big hand. So this app opens only the top 11% there (about 1 hand in 9), and the next few early seats open only 13–17%." },
       { t: "tip", html: "When it's folded to you, raise or fold; don't just call the big blind ([[limp|limping]]). If everyone folds to your raise, the hand ends and you take the blinds' chips. If someone calls, your raise has told them you're strong, so a bet on the flop often makes them fold." },
       { t: "quiz", q: "Six players. A hand ranks top 35%. It's folded to you. In which seat does it first become a clear raise?", options: ["The cutoff", "The button", "The small blind"], answer: 1, explain: "The button. Top 35% means about 35 in 100 hands are this good or better, roughly 1 in 3. The cutoff opens only the best 28, so this hand is too weak there; the button opens the best 45, so it's comfortably in. A smaller number means a stronger hand." },
       { t: "quiz", q: "Which hands does 'KTs+' include?", options: ["KTs, KJs and KQs", "KTs and every suited king below it", "Any king with a ten or better, suited or not"], answer: 0, explain: "The + raises the second card one step at a time (T, then J, then Q) until it's just below the king, and the s keeps them all suited." },
@@ -468,7 +468,7 @@ PK.LESSONS = [
         ["High card", "17.4%"]
       ] },
       { t: "quiz", q: "You call 6 with {4c} {4d}, planning to fold unless you flop a set. On average, how much must you win each time you do flop one for these calls to pay?", options: ["About 12", "About 45", "About 200"], answer: 1, explain: "A set comes about 1 flop in 8.5, so for every hit you miss about 7.5 times and lose 6 each time: 7.5 × 6 = 45. That's why small pairs need [[implied-odds|implied odds]]: you and the raiser both need plenty of chips left for a hit to win that much." },
-      { t: "quiz", q: "You hold {Jh} {Jd}, all-in before the flop against {Ac} {Qs}. About how often do you win?", options: ["About 80%", "About 55%", "About 30%"], answer: 1, explain: "Both their cards are higher than your jacks, so it's a pair against two overcards: close to a [[coin-flip|coin flip]], about 55% for you. They win when an ace or queen comes and you don't improve." },
+      { t: "quiz", q: "You hold {Jh} {Jd}, all-in before the flop against {Ac} {Qs}. About how often do you win?", options: ["About 80%", "About 57%", "About 30%"], answer: 1, explain: "Both their cards are higher than your jacks, so it's a pair against two overcards: close to a [[coin-flip|coin flip]], about 57% for you. They win when an ace or queen comes and you don't improve." },
       { t: "quiz", q: "You hold A-K. How often does the flop give you at least a pair?", options: ["About 1 in 3", "About 2 in 3", "About 9 in 10"], answer: 0, explain: "A-K misses 67.6% of flops, so it pairs about 1 time in 3. The other 2 flops in 3 you have only ace high and must decide whether to bet anyway." }
     ]
   },
@@ -488,8 +488,8 @@ PK.LESSONS = [
       { t: "math", title: "Worked example: a flush draw facing a small bet", lines: [
         "Turn. Pot 100, they bet 25. [[flush-draw|Flush draw]]: 9 [[outs]], 19.6% [[equity]].",
         "Hit (19.6%): you win the 125 in the middle. Miss (80.4%): you lose your 25.",
-        "EV = 0.196 × 125 − 0.804 × 25 = 24.5 − 20.1 = <b>+4.4 chips</b>"
-      ], result: "You lose 4 times in 5, yet each call earns 4.4 chips on average. (This ignores any betting on the river.)" },
+        "EV = 0.196 × 125 − 0.804 × 25 = 24.46 − 20.11 ≈ <b>+4.3 chips</b>"
+      ], result: "You lose 4 times in 5, yet each call earns about 4.3 chips on average. (This ignores any betting on the river.)" },
       { t: "math", title: "The same draw facing a bigger bet", lines: [
         "Turn. Pot 100, they bet 100.",
         "EV = 0.196 × 200 − 0.804 × 100 = <b>−41.2 chips</b>"
@@ -608,16 +608,16 @@ PK.LESSONS = [
       { t: "list", items: [
         "<b>[[vpip|VPIP]]</b>: the % of hands they choose to play before the flop (blinds don't count). High means loose.",
         "<b>[[pfr|PFR]]</b>: the % of hands they raise before the flop. Close to VPIP means they raise most hands they play (aggressive); far below means they mostly call (passive).",
-        "<b>[[aggression-factor|Aggression factor]]</b>: (bets + raises) ÷ calls after the flop. Under 1 is passive; 2 to 3, aggressive."
+        "<b>[[aggression-factor|Aggression factor]]</b>: (bets + raises) ÷ calls after the flop. Under 2 is passive; winning regulars land between 2 and 4."
       ] },
       { t: "tip", html: "Stats need a [[sample-size|sample]]: 20 hands say little, 100 start to mean something. When cards are shown at the end, you see exactly what someone plays." },
       { t: "h", text: "The main types" },
       { t: "table", head: ["Type", "Typical VPIP / PFR", "Style"], rows: [
-        ["[[nit|Nit]] / [[rock]]", "10-14% / 6-10%", "Plays about 1 hand in 8, so when they bet, they usually have it."],
-        ["[[tag|TAG]]", "18-25% / 15-21%", "Plays about 1 hand in 5 and usually raises with them. Hard to push around."],
-        ["[[lag|LAG]]", "26-35% / 21-30%", "Plays about 1 hand in 3 and bets often, so many of their bets are weaker than they look."],
-        ["[[calling-station|Calling station]]", "40%+ / under 10%", "Plays 2 hands in 5 or more and calls far more often than they raise or fold."],
-        ["[[maniac|Maniac]]", "50%+ / 35%+", "Plays half their hands or more and raises most of them, often with nothing."]
+        ["[[nit|Nit]] / [[rock]]", "under 18% / under 12%", "Plays fewer than 1 hand in 5, so when they bet, they usually have it."],
+        ["[[tag|TAG]]", "18-24% / 15-22%", "Plays about 1 hand in 5 and usually raises with them. Hard to push around."],
+        ["[[lag|LAG]]", "25-35% / 20-30%", "Plays 1 hand in 4 to 1 in 3 and bets often, so many of their bets are weaker than they look."],
+        ["[[calling-station|Calling station]]", "35%+ / under 15%", "Plays more than 1 hand in 3 and calls far more often than they raise or fold."],
+        ["[[maniac|Maniac]]", "35%+ (often 50%+) / close to VPIP", "Plays more than 1 hand in 3, often half or more, and raises most of them, often with nothing."]
       ] },
       { t: "p", html: "These are six-player numbers; full tables run a few points tighter." },
       { t: "h", text: "How to adjust" },

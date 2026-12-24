@@ -58,11 +58,16 @@
 
   function postflopHistory(hand, seat) {
     const out = [];
+    let flopBet = false;
+    const sawFlop = hand.players.filter(p => p && !hand.actions.some(x => x.street === 'preflop' && x.seat === p.seat && x.type === 'fold')).length;
     for (const a of hand.actions) {
+      if (a.street === 'flop' && (a.type === 'bet' || a.type === 'raise') && a.seat !== seat) flopBet = true;
       if (a.street === 'preflop' || a.seat !== seat) continue;
       const n = a.street === 'flop' ? 3 : a.street === 'turn' ? 4 : 5;
       const board = hand.board.slice(0, n);
-      if (a.type === 'bet') out.push({ board, action: 'bet' });
+      // a continuation bet: the preflop raiser bets the flop first. Raisers do this with most hands, strong or not.
+      if (a.type === 'bet' && a.street === 'flop' && !flopBet && seat === hand.preflopRaiser) { out.push({ board, action: 'cbet', multi: sawFlop > 2 }); flopBet = true; }
+      else if (a.type === 'bet') out.push({ board, action: 'bet' });
       else if (a.type === 'raise') out.push({ board, action: 'raise' });
       else if (a.type === 'call') out.push({ board, action: 'call' });
       else if (a.type === 'check') out.push({ board, action: 'check' });
@@ -71,20 +76,34 @@
   }
 
   // Model of all live opponents of `heroSeat` for equity simulation.
-  function opponents(hand, heroSeat, obsBySeat) {
+  // How often a player bets weak hands compared with strong ones, measured from how the app's players bet. It follows what you
+  // can see: players who raise most of the hands they play (PFR close to VPIP) bluff far more than ones who mostly call, and
+  // pros keep bluffing on the turn and river, where everyone else mostly stops. table: { pro, aggro } from the game settings.
+  function bluffModel(obs, table) {
+    const known = obs && obs.hands >= 12 && obs.vpip > 0;
+    const pr = known ? Math.max(0, Math.min(1, obs.pfr / obs.vpip)) : table && table.pro ? 0.8 : 0.5;
+    let base = 0.06 + 0.45 * Math.max(0, Math.min(1, (pr - 0.1) / 0.75));
+    const lvl = PK.Personas && table ? PK.Personas.aggro(table.aggro) : null;
+    if (lvl) base *= 1 + (lvl.f - 1) * (table.pro ? 0.17 : 0.5);
+    return { bluff: base, streetF: table && table.pro ? [0.9, 1.0, 0.85] : [1.0, 0.55, 0.55] };
+  }
+
+  function opponents(hand, heroSeat, obsBySeat, table) {
     const out = [];
     for (const hp of hand.players) {
       if (!hp || hp.folded || hp.seat === heroSeat) continue;
       const obs = obsBySeat && obsBySeat[hp.seat];
-      let aggr = 0;
+      let aggr = 0, cbet = 0.65;
       if (obs && obs.hands >= 12) aggr = Math.max(-0.6, Math.min(1, (obs.af - 1.5) / 2));
-      out.push({ seat: hp.seat, range: preflopRange(hand, hp.seat, obs), history: postflopHistory(hand, hp.seat), aggr, line: preflopLine(hand, hp.seat) });
+      if (obs && obs.hands >= 12 && obs.cbet > 0) cbet = Math.max(0.3, Math.min(0.9, obs.cbet)); // how often they c-bet; unknown players get a typical 65%
+      const bm = bluffModel(obs, table);
+      out.push({ seat: hp.seat, range: preflopRange(hand, hp.seat, obs), history: postflopHistory(hand, hp.seat), aggr, cbet, bluff: bm.bluff, streetF: bm.streetF, line: preflopLine(hand, hp.seat) });
     }
     return out;
   }
 
   function equityVsField(hand, heroSeat, hole, obsBySeat, opts) {
-    const opps = opponents(hand, heroSeat, obsBySeat);
+    const opps = opponents(hand, heroSeat, obsBySeat, opts && opts.table);
     const r = EQ.simulate(hole, hand.board, opps, opts || { iters: 1800, maxMs: 70 });
     r.opps = opps;
     return r;

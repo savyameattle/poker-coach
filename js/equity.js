@@ -129,12 +129,21 @@
   // Generic likelihood of an action given bucket. Index: [air, weak, draw, medium, strong, monster]
   const LIKE = {
     bet:   [0.28, 0.22, 0.55, 0.55, 0.85, 0.9],
-    raise: [0.10, 0.06, 0.32, 0.18, 0.55, 1.0],
-    call:  [0.06, 0.55, 0.8, 0.95, 0.85, 0.55],
+    raise: [0.15, 0.04, 0.8, 0.2, 0.5, 1.0],   // measured: draws raise (semi-bluff) about as often as the very best hands
+    call:  [0.25, 0.62, 0.85, 0.85, 0.85, 0.75],
     check: [1.0, 1.0, 0.75, 0.8, 0.5, 0.45],
   };
   // aggression in [-1,1] shifts bluff frequency
-  function likelihood(action, b, aggr = 0) {
+  // A continuation bet, measured from how the bots c-bet: nearly every strong hand bets, and so do most weak ones,
+  // in proportion to how often this player c-bets (f). Weak hands c-bet less into several players.
+  const CBET = [0.75, 0.95, 1.1, 1.15, 1.15, 1.2];
+  function likelihood(action, b, aggr = 0, ctx) {
+    if (action === 'cbet') { const f = (ctx && ctx.cbet) || 0.65; return Math.min(0.97, CBET[b] * f * (ctx && ctx.multi && b <= 1 ? 0.65 : 1)); }
+    // a bet, given how often this player bets weak hands compared with their best ones (r, from reads.js bluffModel)
+    if (action === 'bet' && ctx && ctx.r != null) {
+      const r = Math.min(0.9, ctx.r);
+      return 0.9 * [r, r * 1.15, Math.min(1, 0.45 + r), Math.min(1, 0.45 + 0.6 * r), Math.min(1, 0.7 + 0.5 * r), 1][b];
+    }
     const t = LIKE[action];
     if (!t) return 1;
     let v = t[b];
@@ -188,7 +197,7 @@
         }
         if (hist && tries < 39) {
           let p = 1;
-          for (const h of hist) { p *= likelihood(h.action, bucket(a, b, h.board), o.aggr || 0); if (p < 0.02) break; }
+          for (const h of hist) { p *= likelihood(h.action, bucket(a, b, h.board), o.aggr || 0, h.action === 'cbet' ? { cbet: o.cbet, multi: h.multi } : h.action === 'bet' && o.bluff != null ? { r: o.bluff * o.streetF[Math.min(2, h.board.length - 3)] } : null); if (p < 0.02) break; }
           if (Math.random() > p) continue;
         }
         take(a); take(b);

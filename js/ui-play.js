@@ -770,7 +770,7 @@
       // after the flop: the estimate you could make yourself comes first, the simulation second
       const simEq = a.eqUse != null ? a.eqUse : a.eq;
       const spotLine = pre ? (a.spotLine || '') : a.toCall
-        ? (a.est != null ? `Calling must win ${pct(a.required)} to break even. Your estimate: about ${pct(a.est)} (${a.estShort}); the simulation: ${pct(simEq)}` : `Calling must win ${F(a.required)} (${pct(a.required)}) to break even; you win ${F(simEq)} (${pct(simEq)}). On these numbers alone, calling ${simEq >= a.required ? 'makes money' : 'loses chips'}`)
+        ? (a.keep != null && a.keep < 1 ? `Calling must win ${pct(a.required)} to break even. The simulation says you'd win ${pct(a.eqRaw)} if you saw every card, but with more bets to come, count on roughly ${pct(simEq)}` : a.est != null ? `Calling must win ${pct(a.required)} to break even. Your estimate: about ${pct(a.est)} (${a.estShort}); the simulation: ${pct(simEq)}` : `Calling must win ${F(a.required)} (${pct(a.required)}) to break even; you win ${F(simEq)} (${pct(simEq)}). On these numbers alone, calling ${simEq >= a.required ? 'makes money' : 'loses chips'}`)
         : (a.est != null ? `Your estimate: you win about ${pct(a.est)} (${a.estShort}); the simulation: ${pct(a.eq)}` : `Against their likely hands you win ${F(a.eq)} (${pct(a.eq)})`);
       const hp1 = Math.max(1, Math.round((a.handPct || 0) * 100));
       const lineP = a.ladder && a.ladder.thr != null ? Math.max(1, Math.round(a.ladder.thr * 100)) : null;
@@ -786,7 +786,7 @@
       // math
       if (st >= 3 && (a.toCall > 0 || a.outs) && (a.street !== 'preflop' || a.spot === 'vs-allin')) {
         out.push(`<div class="cc"><h5>The math</h5>
-          <div class="kv">${a.est != null ? `<span>Your estimate (${esc(a.estShort)})</span><b>${pct(a.est)}</b>` : ''}<span>Simulated win chance (${md('[[equity|equity]]')})</span><b>${pct(a.eq)}</b>
+          <div class="kv">${a.est != null ? `<span>Your estimate (${esc(a.estShort)})</span><b>${pct(a.est)}</b>` : ''}<span>Simulated win chance (${md('[[equity|equity]]')})</span><b>${pct(a.eq)}</b>${a.toCall && a.keep != null && a.keep < 1 ? `<span>Counting the bets still to come</span><b>${pct(a.eqUse)}</b>` : ''}
           ${a.toCall ? `<span>How often calling needs to win (${md('[[pot-odds|pot odds]]')})</span><b>${pct(a.required)}</b>` : ''}
           ${a.outs && a.outs.count ? `<span>${md('[[outs|Outs]]')} · chance on the next card</span><b>${a.outs.count} · ${pct(a.outs.next)}</b>` : ''}
           ${st >= 4 && a.spr != null ? `<span>${md('[[spr|SPR]]')}</span><b>${a.spr.toFixed(1)}</b>` : ''}</div>
@@ -1001,12 +1001,13 @@
 
 
   // ---------- hand end bookkeeping ----------
-  function involvedArchs(rec) {
+  // the players you shared a pot with: you put chips in by choice (or played past the flop), and so did they
+  function involvedSeats(rec) {
     const humanIn = rec.actions.some(a => a.s === 0 && ['call', 'bet', 'raise'].includes(a.ty)) || rec.actions.some(a => a.s === 0 && a.st !== 'preflop');
     if (!humanIn) return [];
-    const seats = new Set(rec.actions.filter(a => a.s !== 0 && ['call', 'bet', 'raise'].includes(a.ty)).map(a => a.s));
-    return [...seats].map(s => G.g.players[s].persona && G.g.players[s].persona.archetype).filter(Boolean);
+    return [...new Set(rec.actions.filter(a => a.s !== 0 && ['call', 'bet', 'raise'].includes(a.ty)).map(a => a.s))].filter(s => G.g.players[s].persona);
   }
+  function involvedArchs(rec) { return involvedSeats(rec).map(s => G.g.players[s].persona.archetype); }
   function handEnded(rec) {
     const g = G.g, s = G.session;
     const hs = PK.Stats.recordHand(g, rec);
@@ -1020,12 +1021,9 @@
     if (rec.result.pots.some(p => p.winners.includes(0))) s.biggestPot = Math.max(s.biggestPot, potTotal);
     const share = inv.length ? net / rec.bb / inv.length : 0;
     for (const a of inv) { const v = s.vsArch[a] = s.vsArch[a] || { hands: 0, netBB: 0 }; v.hands++; v.netBB += share; }
-    if (hs[0]) {
-      s.vsSeat = s.vsSeat || {};
-      const seats = [...new Set(rec.actions.filter(a => a.s !== 0 && ['call', 'bet', 'raise'].includes(a.ty)).map(a => a.s))];
-      const per = seats.length ? net / rec.bb / seats.length : 0;
-      for (const st of seats) { const v = s.vsSeat[st] = s.vsSeat[st] || { hands: 0, netBB: 0 }; v.hands++; v.netBB += per; }
-    }
+    // the same pots and the same split as the totals by player type above, so the two always agree
+    s.vsSeat = s.vsSeat || {};
+    for (const st of involvedSeats(rec)) { const v = s.vsSeat[st] = s.vsSeat[st] || { hands: 0, netBB: 0 }; v.hands++; v.netBB += share; }
     const talk = PK.Bots.afterHand(g, rec);
     talk.forEach((t, i) => setTimeout(() => { if (!G) return; bubble(t.seat, t.text); log(`<span class="faint">${esc(nameOf(t.seat))}: “${esc(t.text)}”</span>`); }, 400 + i * 900));
     if (g.cfg.mode === 'tournament' && g.players[0].stack <= 0) s.place = g.players.filter(p => p.status === 'in' && p.stack > 0).length + 1;
@@ -1035,7 +1033,9 @@
   }
 
   async function bustPrompt() {
-    const v = await U.modal(`<h2>Out of chips</h2><p class="muted">Good decisions still lose some hands, and over a few hands luck can go either way. Buy back in for ${U.fmt(G.session.startStack)} chips and keep practicing, or end the session and see your review.</p>
+    const decs = G.session.decisions, acc = decs.length ? decs.reduce((t, d) => t + (P.W[d.grade] || 0), 0) / decs.length : 1;
+    const why = acc >= 0.8 ? 'Your decisions were mostly good. Good decisions still lose some hands, and over a few hands luck can go either way.' : 'Some of those chips went on costly decisions; the review shows which ones. Luck played a part too: over a few hands it can go either way.';
+    const v = await U.modal(`<h2>Out of chips</h2><p class="muted">${why} Buy back in for ${U.fmt(G.session.startStack)} chips and keep practicing, or end the session and see your review.</p>
       <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" data-close="end">End & review</button><button class="btn primary" data-close="rebuy">Buy back in</button></div>`, { locked: true });
     if (v === 'rebuy') { G.g.players[0].stack = G.session.startStack; G.session.buyins += G.session.startStack; G.session.rebuys++; renderAll(); saveGame(); return true; }
     endSession();

@@ -19,7 +19,9 @@
     'initiative': { tip: 'When everyone checks to you, they usually have weak hands, because players with good hands tend to bet them. So a bet often makes them all fold and you win the pot at once. Bet when you have something, and sometimes when you don\'t.', lessons: ['betting-basics', 'bluffing'], drill: 'name' },
     'all-in': { tip: 'People rarely risk all their chips without a strong hand, so call a big all-in only with a strong one. Even then, check the price: your chance of winning must beat your call\'s share of the pot after you call.', lessons: ['pot-odds', 'expected-value'], drill: 'potodds' }
   };
-  const IDEAL = { vpip: [0.18, 0.28], pfr: [0.13, 0.22], af: [1.5, 3.5], wtsd: [0.24, 0.33], f2b: [0.35, 0.55], threeBet: [0.06, 0.11], cbet: [0.5, 0.75], steal: [0.25, 0.4], limp: [0, 0.05], wsd: [0.48, 0.6] };
+  // Winning six-player regulars, from published tracker benchmarks (PokerTracker player types, PokerPro, BlackRain79, GipsyTeam).
+  // f2b (folding to any bet after the flop) has no standard benchmark; it follows the published fold-to-c-bet ranges, which vary.
+  const IDEAL = { vpip: [0.18, 0.28], pfr: [0.15, 0.23], af: [2, 4], wtsd: [0.22, 0.30], f2b: [0.35, 0.6], threeBet: [0.05, 0.10], cbet: [0.5, 0.75], steal: [0.25, 0.4], limp: [0, 0.05], wsd: [0.48, 0.56] };
   // What the learner has been taught so far (stage 1–5). Glossary words and seat names wait for their stage.
   const stg = () => P.stage();
   const T = (id, label) => ((CU.TERM_STAGE[id] || 1) <= stg() ? `[[${id}|${label}]]` : label);
@@ -36,9 +38,9 @@
   const HABITS = {
     'pre-folded-open': { label: 'Folding hands worth raising when no one had raised', count: 'folded a hand worth raising', why: 'With only a few players left to act, the chance that one of them holds a better hand is small, so a hand like this is usually the best at the table. A raise often makes them all fold, and you win the chips already in the pot.', rule: 'When only two or three players are left to act, raise at least any pair, any suited ace and any two cards ten or higher. With two left, add suited kings and suited cards next to each other, like 7-6.', ask: 'How many players act after me? If three or fewer, is it likely that one of them holds better than this?', drill: 'preflop' },
     'pre-limped': { label: 'Calling the big blind when you could raise first', count: 'just called the big blind when you could have raised first', why: 'A call can\'t make anyone fold. If everyone folds to a raise, you win the chips already in the pot. If someone calls, a bet on the flop often makes them fold, because your raise told them you were strong.', rule: 'When everyone before you has folded, raise or fold. A hand too weak to raise is too weak to play.', ask: 'Is this hand good enough to raise? If not, it\'s a fold.', drill: 'preflop' },
-    'pre-raised-weak': { label: 'Raising hands too weak for your seat', count: 'raised a hand too weak for the seat', why: 'Every player after you looks at their cards and can re-raise. Each has about a 1-in-10 chance of a very strong hand, so with five of them, one has it about 4 times in 10. Then you either fold the chips you raised or play on with the worse hand.', rule: 'With four or five players still to act, raise only pairs from 5-5 up, A-Q or better, suited aces from A-10 up, and two high cards of one suit like K-Q or J-10.', ask: 'How many players act after me? More than three: is this hand near the very top?', drill: 'preflop' },
-    'pre-called-weak': { label: 'Calling raises with hands that are usually behind', count: 'called a raise with a hand that is usually behind', why: 'A raise usually means a strong hand, often with the same high card as yours. When you both pair that card, their second card is usually higher, so you lose, and by then the pot is big.', rule: 'Facing a raise, call with pairs and with two high cards of one suit, like A-Q or K-Q. Fold hands like K-7 or Q-8.', ask: 'If I pair my highest card, does the raiser often hold the same card with a better one beside it?', drill: 'preflop' },
-    'pre-folded-vs-raise': { label: 'Folding hands good enough to call a raise', count: 'folded a hand good enough to call a raise', why: 'Some hands win often enough against a raiser to be worth a call. The big blind gets the best price: against a raise to 3 big blinds, your forced 1 is already in, so you add 2 to a pot of about 4½ and need to win only about 1 time in 3.', rule: 'In the big blind facing one small raise, call with any pair, two high cards of one suit, and suited cards next to each other, like 8-7.', ask: 'How much more do I need to put in, compared with what is already in the pot?', drill: 'preflop' },
+    'pre-raised-weak': { label: 'Raising hands too weak for your seat', count: 'raised a hand too weak for the seat', why: 'Every player after you looks at their cards and can re-raise. Each has about a 1-in-10 chance of a very strong hand, so with five of them, one has it about 4 times in 10. Then you either fold the chips you raised or play on with the worse hand.', rule: 'With five players still to act, raise only about the best 15% of hands: pairs from 4-4 up, A-J or better, K-Q, K-J, suited aces from A-7 up, and two high cards of one suit like K-10, Q-10 or J-10. With four still to act, add a few more, like A-10 and small suited aces.', ask: 'How many players act after me? More than three: is this hand near the very top?', drill: 'preflop' },
+    'pre-called-weak': { label: 'Calling raises with hands that are usually behind', count: 'called a raise with a hand that is usually behind', why: 'A raise usually means a strong hand, often with the same high card as yours. When you both pair that card, their second card is usually higher, so you lose, and by then the pot is big.', rule: 'Facing a raise, call with pairs from 6-6 up and two high cards of one suit, like A-Q or K-Q, and fold hands like K-7 or Q-8. Against a raise from an early seat, when you will act before the raiser after the flop, keep only 9-9 and up, A-K, A-Q and K-Q of one suit.', ask: 'If I pair my highest card, does the raiser often hold the same card with a better one beside it?', drill: 'preflop' },
+    'pre-folded-vs-raise': { label: 'Folding hands good enough to call a raise', count: 'folded a hand good enough to call a raise', why: 'Some hands win often enough against a raiser to be worth a call. The big blind gets the best price: against a raise to 3 big blinds, your forced 1 is already in, so you add 2 to a pot of about 4½ and need to win only about 1 time in 3.', rule: 'In the big blind facing one small raise from the button, call with any pair, two high cards of one suit, and suited cards next to each other, like 8-7. Against a raise from an earlier seat, drop the smallest pairs and those suited cards.', ask: 'How much more do I need to put in, compared with what is already in the pot?', drill: 'preflop' },
     'pre-called-not-3bet': { label: 'Calling raises with hands worth re-raising', count: 'called a raise with a hand worth re-raising', why: 'Hands like Q-Q, K-K, A-A and A-K beat most of what a raiser holds. A call keeps the pot small while you are ahead; a re-raise makes their worse hands pay more.', rule: 'Facing a raise, re-raise with Q-Q, K-K, A-A and A-K: to about 3 times their raise, or 4 times from the blinds, where you will act first after the flop.', ask: 'Does my hand beat most of the hands that raise from that seat?', drill: 'preflop' },
     'post-folded-draw': { label: 'Folding when one card from a flush or straight, at a good price', count: 'folded a hand one card from a flush or straight when the price was good', why: 'When the call is small next to the pot, hitting even 1 time in 5 pays for all the misses. Call 10 to win 40: one hit brings in 40, which covers four misses of 10.', rule: 'Count the cards that would complete your hand. Each one is worth about 2% on the next card. If that total beats your call\'s share of the pot after you call, call.', ask: 'What share of the final pot is my call, and how many cards complete my hand?', drill: 'outs' },
     'post-chased': { label: 'Chasing a flush or straight when the bet was too big', count: 'called a big bet hoping for a flush or straight', why: 'A big bet makes every miss expensive, and you miss far more often than you hit. The pot you win on a hit is too small to cover all those misses.', rule: 'A half-pot bet needs you to win 1 time in 4; a pot-size bet, 1 time in 3. A flush draw with one card to come wins about 1 time in 5.', ask: 'What share of the final pot is my call, and how often does my card come?', drill: 'potodds' },
@@ -243,7 +245,15 @@
     const rs = { right: 0, close: 0, wrong: 0, none: 0 };
     opponents.forEach(o => rs[o.score || 'none']++);
     const worst = decs.filter(d => ['blunder', 'mistake', 'inaccuracy'].includes(d.grade)).sort((a, b) => b.evLoss - a.evLoss).slice(0, 4).map(slim);
-    const best = decs.filter(d => d.grade === 'great' && d.street !== 'preflop').sort((a, b) => b.pot - a.pot).slice(0, 3).map(slim);
+    // best plays: real decisions, not routine ones (a check, or folding a hand that was nowhere near the price)
+    const best = decs.filter(d => d.grade === 'great' && d.street !== 'preflop' && d.action !== 'check' && !(d.action === 'call' && d.required != null && d.required < 0.12) && !(d.action === 'fold' && !(d.eq != null && d.required != null && d.eq >= d.required * 0.6)))
+      .sort((a, b) => b.pot - a.pot).slice(0, 3).map(slim);
+    // a style far from the winners' band, built from preflop choices the coach agreed with, is the cards talking
+    const preDecs = decs.filter(d => d.street === 'preflop'), preAcc = preDecs.length >= 10 ? acc(preDecs) : null;
+    const offBand = me && me.hands >= 8 && (me.vpip > IDEAL.vpip[1] || me.vpip < IDEAL.vpip[0] || me.pfr > IDEAL.pfr[1]);
+    const preBad = preDecs.filter(d => d.grade === 'mistake' || d.grade === 'blunder').length;
+    const cardsNote = offBand && preAcc != null && preAcc >= 0.93 && !preBad
+      ? `Your choices before the flop matched the coach's (decision score ${Math.round(preAcc * 100)}%), so this comes from the cards you were dealt, not from your choices. Over ${me.hands} hands these numbers swing a lot; over a few hundred they settle near the winners' range.` : null;
     let an = null;
     try { an = analyse(s, decs, opponents); } catch (e) { console.error(e); }
     return {
@@ -253,7 +263,7 @@
       hands: s.hands, decisions: decs.length, accuracy: acc(decs), grades, skills: group(decs, 'skill'), streets: group(decs, 'street'),
       peeked: decs.filter(d => d.peeked && d.coachOn).length, autoShown: decs.filter(d => d.shown && !d.peeked && d.coachOn).length, coachOn: s.coachOn, hideTypes: s.hideTypes, brain: s.brain,
       stack: s.stack.slice(-300), minStack: s.minStack, biggestPot: s.biggestPot, place: s.place,
-      rates: me ? ratesOut(me, (g.obs || {})[0]) : null, tableRead: tableRead(me, g), style: { id: style.id, label: style.label, desc: style.desc, term: style.term },
+      rates: me ? ratesOut(me, (g.obs || {})[0]) : null, tableRead: tableRead(me, g), style: { id: style.id, label: style.label, desc: style.desc, term: style.term }, cardsNote,
       moments: { worst, best }, opponents, vsArch, archetypes: [...new Set(opponents.map(o => o.arch))], readScore: rs,
       words: [...new Set(s.words)], checks: s.checks, comeback: s.minStack < s.startStack / 3 && net > 0, reflection: null
     };
@@ -263,7 +273,7 @@
   function ratesOut(me, acc) {
     acc = acc || {};
     return { vpip: me.vpip, pfr: me.pfr, af: me.af, wtsd: me.wtsd, hands: me.hands, threeBet: me.threeBet, cbet: me.cbet, f2b: me.f2b, steal: me.steal, wsd: me.wsd, limp: me.limp,
-      n: { threeBet: acc.threeBetOpp || 0, cbet: acc.cbetOpp || 0, f2b: acc.f2bOpp || 0, steal: acc.stealOpp || 0, wsd: acc.wtsd || 0, hands: acc.hands || 0 } };
+      n: { threeBet: acc.threeBetOpp || 0, cbet: acc.cbetOpp || 0, f2b: acc.f2bOpp || 0, steal: acc.stealOpp || 0, wsd: acc.wtsd || 0, hands: acc.hands || 0, wtsd: acc.sawFlop || 0, af: (acc.aggr || 0) + (acc.passive || 0) } };
   }
   // what the opponents noticed about you, and what the better ones did about it (the bots really adjust to these numbers)
   function tableRead(me, g) {
@@ -273,7 +283,7 @@
     else if ((acc.f2bOpp || 0) >= 6 && me.f2b < 0.3) out.push(`You folded only ${P0(me.f2b)}% of the times someone bet into you after the flop, so the better players stopped betting with nothing against you and bet bigger with good hands.`);
     if (me.vpip < 0.16) out.push(`You played only ${P0(me.vpip)}% of hands, so players raised more often when only your blind stood in their way, and folded more when you raised, knowing you raise only strong hands.`);
     else if (me.vpip > 0.4) out.push(`You played ${P0(me.vpip)}% of hands, so players assumed your hands were often weak and called you more.`);
-    if (me.pfr > 0.3) out.push(`You raised ${P0(me.pfr)}% of hands before the flop, so players knew many of your raises were weak and re-raised or called them with more hands.`);
+    if (me.pfr > 0.3) out.push(`You raised ${P0(me.pfr)}% of hands before the flop, so players assumed many of your raises were weak and re-raised or called them with more hands.`);
     if ((acc.aggr + acc.passive) >= 8 && me.af > 3.5) out.push('You bet and raised far more than you called after the flop. Nobody gets that many good hands, so players guessed many of your bets were weak and called them with weaker hands.');
     if (g.image && g.image[0]) out.push('At least once you showed a hand you had bet with nothing, so for the next few hands everyone called you more.');
     return out;
@@ -359,6 +369,7 @@
     const limpSaid = pl.limps >= 2;
     if (vp >= 0.15 && vp <= 0.31 && pl.vpip >= 4 && pl.pfr < pl.vpip * 0.5) a += ` So the number of hands is about right, but winning players raise most of the hands they play, because a raise can make everyone fold and a call can't.${limpSaid ? ` ${pl.limps} times you just called the big blind when you could have raised first.` : ''}`;
     else if (vp >= 0.15 && vp <= 0.31 && pl.pfr >= pl.vpip * 0.5 && pl.vpip >= 4) a += ' Both are about where winning players sit.';
+    else if (r.cardsNote && (vp > 0.31 || vp < 0.15)) a += ' ' + r.cardsNote;
     else if (vp > 0.31) a += ' That\'s more than winning players play. The extra hands are the weakest ones, and anyone who calls or raises you usually holds better.';
     else if (vp < 0.15 && pl.hands >= 15) a += ' That\'s fewer than winning players play, so the blinds you pay add up while you wait for a hand.';
     out.push(a);
@@ -433,28 +444,35 @@
   }
   const lessonsFor = key => /^pre-/.test(key) ? ['starting-hands', 'position'] : /draw|chased/.test(key) ? ['outs-and-draws', 'pot-odds'] : /paid-off|folded-call|allin/.test(key) ? ['pot-odds', 'reading-hands']
     : /bluffed/.test(key) ? ['bluffing', 'player-types'] : ['betting-basics', 'board-texture'];
+  const listNames = xs => xs.length <= 1 ? (xs[0] || '') : xs.slice(0, -1).join(', ') + ' and ' + xs[xs.length - 1];
+  // nothing in the session cost real chips: say so, and point at a harder test instead of inventing a weakness
+  const noneTip = r => r.coachOn
+    ? 'Nothing cost you chips this session. Next time, name the coach\'s play to yourself before it shows, or switch the coach off so every decision is yours.'
+    : 'Nothing cost you chips this session. Try a tougher table next: a more aggressive one, or the Pros.';
   function offlineReflection(r) {
     const out = [];
     const sk = Object.entries(r.skills).filter(([, v]) => v.n >= 2).map(([k, v]) => ({ k, label: (PK.Coach.SKILLS[k] || {}).label || k, ...v }));
-    const strong = sk.slice().sort((a, b) => b.acc - a.acc)[0], weak = sk.slice().sort((a, b) => b.ev - a.ev || a.acc - b.acc)[0];
+    const strong = sk.slice().sort((a, b) => b.acc - a.acc)[0], weak = sk.filter(v => v.ev >= 0.5 || v.acc < 0.85).sort((a, b) => b.ev - a.ev || a.acc - b.acc)[0];
     const rt = r.rates;
     const enough = rt && rt.hands >= 8; // the session style read needs at least 8 hands (build() calls styleOf(me, 8))
     out.push(['The player you were today', enough
-      ? `${stg() >= 5 ? `You played like a ${r.style.label.toLowerCase()}: you` : 'You'} chose to play ${pct(rt.vpip)} of your hands and raised with ${pct(rt.pfr)} before the flop. Winning players at six-player tables play 18–28% (about 1 hand in 4) and raise 13–22%. ${r.style.desc}`
+      ? `${stg() >= 5 ? `You played like a ${r.style.label.toLowerCase()}: you` : 'You'} chose to play ${pct(rt.vpip)} of your hands and raised with ${pct(rt.pfr)} before the flop. Winning players at six-player tables play ${Math.round(IDEAL.vpip[0] * 100)}–${Math.round(IDEAL.vpip[1] * 100)}% (about 1 hand in 4) and raise ${Math.round(IDEAL.pfr[0] * 100)}–${Math.round(IDEAL.pfr[1] * 100)}%. ${r.cardsNote || r.style.desc}`
       : `Too few hands to read your style. Play at least 8 in a session and the coach will describe how you play.`]);
     const goods = r.grades.great + r.grades.good;
     out.push(['What went well', goods ? `${goods} of your ${r.decisions} decisions ${goods === 1 ? 'was' : 'were'} good or great${strong && strong.acc >= 0.75 ? `, and you were strongest at ${strong.label.toLowerCase()} (decision score ${pct(strong.acc)})` : ''}. ${r.moments.best[0] ? `Your best moment: ${where(r.moments.best[0].street)} with ${r.moments.best[0].hole.map(c => PK.Cards.pretty(c)).join(' ')}, you ${PAST[r.moments.best[0].action] || r.moments.best[0].action}, exactly the coach\'s play. ${plain(r.moments.best[0].note)}` : ''}` : 'None of your decisions were graded good or great this time. That\'s normal at the start; the next part shows what to change.']);
     const w0 = r.moments.worst[0];
-    const why0 = w0 && w0.why ? (w0.why.map(plain).find(t => t && !/^where /i.test(t) && t.length < 240) || '') : '';
+    // the grade note says why this play was wrong; the coach's reasoning list is the fallback
+    const why0 = w0 ? (plain(w0.note).trim() || (w0.why || []).map(plain).find(t => t && !/^where /i.test(t) && t.length < 240) || '') : '';
     out.push(['What cost you', w0 ? `Your costliest decision came ${where(w0.street)}: you ${PAST[w0.action] || w0.action}${w0.amount && (w0.action === 'bet' || w0.action === 'raise') ? ' ' + w0.amount : ''} where the coach would ${String(w0.better || '').replace(/^./, c => c.toLowerCase())}. Made every time, that play loses about ${w0.evLoss.toFixed(1)} big blinds on average${w0.estimate ? ' (a rough estimate, because before the flop the coach can\'t measure it exactly)' : ''}, even though it sometimes wins. ${why0 ? 'Why: ' + why0 + ' ' : ''}${weak && weak.acc < 0.75 ? `Most of the chips you lost went in one kind of situation: ${weak.label.toLowerCase()}.` : ''}` : 'No costly mistakes this session.']);
     const vs = Object.entries(r.vsArch).filter(([, v]) => v.hands || v.decisions).map(([a, v]) => {
       const A = ARCH[a]; const fold = v.faced ? v.folded / v.faced : null;
-      const many = r.opponents.filter(o => o.arch === a); const who = many.length > 1 ? `the ${many.length} ${A.label.toLowerCase()} players (${many.map(o => o.name.split(' ')[0]).join(' and ')})` : many.length ? `${many[0].name.split(' ')[0]} (the ${A.label.toLowerCase()})` : `the ${A.label.toLowerCase()}`;
-      return `Against ${who} you ${Math.abs(v.netBB) < 0.05 ? 'broke even' : `were ${v.netBB >= 0 ? 'up' : 'down'} ${Math.abs(v.netBB).toFixed(1)} big blinds`}${v.acc != null ? ` with a decision score of ${pct(v.acc)}` : ''}${fold != null && v.faced >= 2 ? `, folding ${pct(fold)} of the time they bet` : ''}.`;
+      const many = r.opponents.filter(o => o.arch === a); const who = many.length > 1 ? `the ${many.length} ${A.label.toLowerCase()} players (${listNames(many.map(o => o.name.split(' ')[0]))})` : many.length ? `${many[0].name.split(' ')[0]} (the ${A.label.toLowerCase()})` : `the ${A.label.toLowerCase()}`;
+      return `Against ${who} you ${Math.abs(v.netBB) < 0.05 ? 'broke even' : `were ${v.netBB >= 0 ? 'up' : 'down'} ${Math.abs(v.netBB).toFixed(1)} big blinds`}${v.acc != null ? ` with a decision score of ${pct(v.acc)}` : ''}${fold != null && v.faced >= 2 ? `, folding ${v.folded} of the ${v.faced} times they bet or raised into you` : ''}.`;
     });
     out.push(['Against each type of player', vs.length ? vs.join(' ') : 'Too few shared pots to say anything yet.']);
-    const tip = weak && SKILL_TIP[weak.k];
-    out.push(['One thing to practice next', tip ? tip.tip : 'Keep the coach on, and guess its play before you peek.']);
+    // the session's focus habit says which way the mistakes went (betting too much or too little); the skill tip is the fallback
+    const H = r.focus && HABITS[r.focus.key], tip = weak && SKILL_TIP[weak.k];
+    out.push(['One thing to practice next', H ? `${H.label}: ${r.focus.n} time${r.focus.n === 1 ? '' : 's'} this session. ${H.why} ${H.rule}` : tip ? tip.tip : noneTip(r)]);
     return out;
   }
   function reflectionText(r) {
@@ -495,11 +513,13 @@
       <div class="faint" style="font-size:11.5px">${note(fmtv(ideal[0]), fmtv(ideal[1]))}</div></div>`;
   }
   // the four style bars, worded so they make sense from stage 1 (the shaded part of each bar is where winning players sit)
-  const bands = rt => '<div class="faint" style="font-size:12px;margin-bottom:10px">The shaded part of each bar is where winning players sit. The marker is you.</div>'
+  // a small count next to a bar measured only a few times, so 100% from two flops isn't read as a habit
+  const fewOf = (rt, k, w, w1) => rt.n && rt.n[k] != null && rt.n[k] < 30 ? ` <span class="faint">(from ${rt.n[k]} ${rt.n[k] === 1 ? w1 : w})</span>` : '';
+  const bands = (rt, seats = 6) => `<div class="faint" style="font-size:12px;margin-bottom:10px">The shaded part of each bar is where winning players sit. The marker is you.${seats < 6 ? ` These are six-player numbers. With only ${seats} at the table, winners play more hands and bet more, so treat the shading as a rough guide.` : ''}</div>`
     + band('Hands you play', rt.vpip, IDEAL.vpip, v => pct(v), 'vpip', (a, b) => `Winners at six-player tables play ${a}–${b}: about 1 hand in 4.`)
     + band('Hands you raise before the flop', rt.pfr, IDEAL.pfr, v => pct(v), 'pfr', (a, b) => `Winners raise ${a}–${b}: most of the hands they play.`)
-    + band('Bets and raises per call, after the flop', rt.af || 0, IDEAL.af, v => v.toFixed(1), 'aggression-factor', (a, b) => `Winners bet or raise ${a}–${b} times for every call. Lower means you mostly call, and a call never makes anyone fold.`, 6)
-    + band('Flops you saw that went all the way to showing cards', rt.wtsd || 0, IDEAL.wtsd, v => pct(v), 'showdown', (a, b) => `Winners stay in until the cards are shown in ${a}–${b} of the flops they see. Much more means calling to the end with hands that lose.`)
+    + (rt.n && rt.n.af === 0 ? '' : band('Bets and raises per call, after the flop', rt.af || 0, IDEAL.af, v => v.toFixed(1), 'aggression-factor', (a, b) => `Winners bet or raise ${a}–${b} times for every call.${fewOf(rt, 'af', 'bets, raises and calls', 'bet, raise or call')} Lower means you mostly call, and a call never makes anyone fold.`, 6))
+    + band('Flops you saw that went all the way to showing cards', rt.wtsd || 0, IDEAL.wtsd, v => pct(v), 'showdown', (a, b) => `Winners stay in until the cards are shown in ${a}–${b} of the flops they see.${fewOf(rt, 'wtsd', 'flops', 'flop')} Much more means calling to the end with hands that lose. At a table of players who call a lot, everyone's number runs higher.`)
     + moreBands(rt, rt.n || {}, band, T);
   // extra bars, each shown only once it has been measured enough times to mean something
   function moreBands(rt, n, band, T) {
@@ -507,7 +527,7 @@
     const of = k => ` <span class="faint">(from ${n[k]} chances)</span>`;
     return (sm('f2b', 6) ? band('Times you folded when someone bet into you after the flop', rt.f2b, IDEAL.f2b, v => pct(v), null, (a, b) => `Winners fold ${a}–${b}.${of('f2b')} Fold more and players win pots by betting at you with nothing; fold less and you pay off their good hands.`) : '')
       + (sm('threeBet', 5) ? band('Times you re-raised when someone raised before you', rt.threeBet, IDEAL.threeBet, v => pct(v), 'three-bet', (a, b) => `Winners re-raise ${a}–${b} of the time.${of('threeBet')} Less, and raisers get to play cheap pots against you; more, and you re-raise weak hands.`) : '')
-      + (sm('cbet', 4) ? band('Times you bet the flop after raising before it', rt.cbet, IDEAL.cbet, v => pct(v), 'c-bet', (a, b) => `Winners bet again ${a}–${b} of the time.${of('cbet')} They expect you to have a strong hand, so a bet often makes them fold.`) : '')
+      + (sm('cbet', 4) ? band('Times you bet the flop after raising before it', rt.cbet, IDEAL.cbet, v => pct(v), 'c-bet', (a, b) => `Winners bet again ${a}–${b} of the time.${of('cbet')} They expect you to have a strong hand, so a bet often makes them fold. With several players in, or players who rarely fold, the number runs lower.`) : '')
       + (sm('steal', 6) ? band('Hands you raised from the cutoff, button and small blind', rt.steal, IDEAL.steal, v => pct(v), 'steal', (a, b) => `Winners raise ${a}–${b} of hands from these seats.${of('steal')} Few players are left to act after you, so more hands are worth playing.`) : '')
       + ((n.hands || 0) >= 10 && rt.limp != null ? band('Hands where you just called the big blind instead of raising', rt.limp, IDEAL.limp, v => pct(v), 'limp', (a, b) => `Winners do this in ${a}–${b} of hands. A raise can win the chips in the pot at once; a call can't make anyone fold.`) : '')
       + (sm('wsd', 4) ? band('Times you won when the cards were shown', rt.wsd, IDEAL.wsd, v => pct(v), null, (a, b) => `Winners win ${a}–${b} of their showdowns.${of('wsd')} Much less means you call to the end with hands that usually lose.`) : '');
@@ -518,12 +538,14 @@
     if (!r) { view.innerHTML = `<div class="page"><div class="empty">${U.mascot('', 'hmm').replace('<svg class=""', '<svg')}<h2>No sessions yet</h2><p>Play a few hands, then press End session at the table to get your review.</p><button class="btn primary" data-go="play">Go to the table</button></div></div>`; $$('[data-go]', view).forEach(b => b.onclick = () => U.go(b.dataset.go)); return; }
     const dur = Math.max(1, Math.round((r.end - r.start) / 60000));
     const netBB = r.netBB;
-    const verdict = r.decisions < 3 ? 'A short session' : r.accuracy >= 0.8 ? (netBB >= 0 ? 'Good decisions, and you won chips' : 'Good decisions, unlucky result') : r.accuracy >= 0.65 ? (netBB >= 0 ? 'Mostly good decisions, and you won chips' : 'Decent decisions, a few costly habits') : (netBB >= 0 ? 'You won, but several decisions were costly' : 'Several decisions cost you chips');
+    const verdict = r.decisions < 3 ? 'A short session' : r.accuracy >= 0.8 ? (netBB >= 0 ? 'Good decisions, and you won chips' : (r.chips && r.chips.mistakes >= Math.abs(netBB) * 0.3 || (r.grades.blunder || 0) >= 3) ? 'Mostly good decisions, but a few big mistakes cost you' : 'Good decisions, unlucky result') : r.accuracy >= 0.65 ? (netBB >= 0 ? 'Mostly good decisions, and you won chips' : 'Decent decisions, a few costly habits') : (netBB >= 0 ? 'You won, but several decisions were costly' : 'Several decisions cost you chips');
     const date = new Date(r.start).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
     const gTot = Math.max(1, r.decisions);
     const sk = Object.entries(r.skills).sort((a, b) => b[1].n - a[1].n);
-    const weakSkill = Object.entries(r.skills).filter(([, v]) => v.n >= 2).sort((a, b) => b[1].ev - a[1].ev)[0];
-    const tip = weakSkill && SKILL_TIP[weakSkill[0]];
+    const weakSkill = Object.entries(r.skills).filter(([, v]) => v.n >= 2 && (v.ev >= 0.5 || v.acc < 0.85)).sort((a, b) => b[1].ev - a[1].ev)[0];
+    // the focus habit (the same one the reflection's last part names) leads; the weakest kind of situation is the fallback
+    const H0 = r.focus && HABITS[r.focus.key];
+    const tip = H0 ? { tip: `${H0.label}. ${H0.rule}`, lessons: lessonsFor(r.focus.key) } : weakSkill ? SKILL_TIP[weakSkill[0]] : r.decisions >= 10 ? { tip: noneTip(r), lessons: [] } : null;
     // suggest lessons from the learner's current or next stage only; anything further ahead would lean on ideas not taught yet
     const lessons = (tip ? tip.lessons : ['how-a-hand-works', 'hand-rankings']).filter(id => lessonStage(id) <= stg() + 1)
       .map(id => (PK.LESSONS || []).find(l => l.id === id)).filter(Boolean);
@@ -559,8 +581,8 @@
       <h2>The player you were today</h2>
       <div class="hero-style panel">
         <div><div class="faint" style="font-size:13px;font-weight:600">Your style this session</div><div class="bigstat" style="margin:4px 0 8px">${r.rates && r.rates.hands >= 8 ? (stg() >= 5 ? md(`[[${r.style.term}|${esc(r.style.label)}]]`) : esc(styleName(r.style))) : 'Still reading you'}</div>
-          <p class="muted" style="margin:0">${esc(r.rates && r.rates.hands >= 8 ? r.style.desc : 'Play at least 8 hands in a session and the coach will describe your style.')}</p></div>
-        <div>${r.rates ? bands(r.rates) : ''}</div>
+          <p class="muted" style="margin:0">${esc(r.rates && r.rates.hands >= 8 ? r.cardsNote || r.style.desc : 'Play at least 8 hands in a session and the coach will describe your style.')}</p></div>
+        <div>${r.rates ? bands(r.rates, r.n || 6) : ''}</div>
       </div>
       ${r.tableRead && r.tableRead.length ? `<div class="panel" style="margin-top:12px"><h3>How the other players read you</h3><ul style="margin:6px 0 0;padding-left:18px;font-size:14px">${r.tableRead.map(t => `<li style="margin:4px 0">${esc(t)}</li>`).join('')}</ul></div>` : ''}
 

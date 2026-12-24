@@ -601,7 +601,7 @@ PK.GLOSSARY = [
   {
     id: "sb", term: "Small blind (SB) seat", cat: "positions",
     short: "Just left of the button: posts the small blind, acts first after the flop.",
-    long: "The toughest seat: you act first against everyone after the flop. Folded to you, raise (about the top 38%, roughly 1 hand in 3) or fold; a limp invites the big blind to raise or see a cheap flop. Against a raise, mostly 3-bet or fold, because calling leaves you acting first with the big blind still to act.",
+    long: "The toughest seat: you act first against everyone after the flop. Folded to you, raise (about the top 38%, roughly 2 hands in 5) or fold; a limp invites the big blind to raise or see a cheap flop. Against a raise, play fewer hands than from the big blind and re-raise more of the ones you keep, because calling leaves you acting first with the big blind still to act.",
     example: "Folded to you in the small blind with A♦ 8♣: raise to about 3 bb.",
     related: ["small-blind", "bb", "out-of-position", "steal"]
   },
@@ -911,7 +911,7 @@ PK.GLOSSARY = [
   {
     id: "coin-flip", term: "Coin flip", cat: "hands",
     short: "A roughly 50–50 all-in, like a small pair against two higher cards.",
-    long: "The pair is a slight favorite, about 53–57% depending on the pair and suits. You can't avoid flips forever, but don't risk your whole stack on one when you could wait for a spot where you're a bigger favorite.",
+    long: "The pair is usually a slight favorite, about 50–57% depending on the pair and suits. You can't avoid flips forever, but don't risk your whole stack on one when you could wait for a spot where you're a bigger favorite.",
     example: "2♣ 2♦ against A♠ K♥ all-in before the flop: the pair wins about 53%.",
     related: ["equity", "variance", "pocket-pair", "overcards"]
   },
@@ -970,7 +970,7 @@ PK.GLOSSARY = [
     id: "equity-realization", term: "Equity realization", cat: "math",
     short: "How much of your equity you actually win, given your seat and hand.",
     long: "Raw equity assumes all the cards are dealt with no more betting, but real hands have folds and bluffs. Hands played in position, or that make strong pairs or nut draws, realize more; weak offsuit hands out of position realize less, because they often have to fold.",
-    example: "8♦ 4♣ may have about 35% equity against a raiser, but out of position it often folds on the flop, so it wins far less than 35% of the pot over time.",
+    example: "8♦ 4♣ may have about 30% equity against a raiser, but out of position it often folds on the flop, so it wins far less than 30% of the pot over time.",
     related: ["equity", "position", "in-position"]
   },
   {
@@ -1323,7 +1323,7 @@ PK.GLOSSARY = [
   {
     id: "vpip", term: "VPIP", cat: "players",
     short: "Voluntarily Put money In Pot: % of hands played (called or raised) before the flop.",
-    long: "It shows how loose a player is; posting blinds doesn't count. About 20–25% is typical for good six-max players; 40% or more is very loose. Check it first.",
+    long: "It shows how loose a player is; posting blinds doesn't count. About 20–28% is typical for winning six-max regulars; 40% or more is very loose. Check it first.",
     example: "A player who called or raised before the flop in 30 of 100 hands has a VPIP of 30%.",
     related: ["pfr", "aggression-factor", "player-type", "loose"]
   },
@@ -1337,7 +1337,7 @@ PK.GLOSSARY = [
   {
     id: "aggression-factor", term: "Aggression factor (AF)", cat: "players",
     short: "(Bets + raises) ÷ calls after the flop: how aggressive a player is.",
-    long: "Under 1 is passive, calling more than betting; 2 to 3 is aggressive, above 4 very aggressive. When a passive player bets, it usually means a strong hand.",
+    long: "Under 2 is passive (under 1 means more calls than bets and raises), winning regulars usually land between 2 and 4, and above 4 is very aggressive. When a passive player bets, it usually means a strong hand.",
     example: "30 bets and raises and 15 calls after the flop: AF = 30 ÷ 15 = 2.",
     related: ["vpip", "pfr", "aggressive", "passive"]
   },
@@ -1371,7 +1371,7 @@ PK.GLOSSARY = [
   },
   {
     id: "nit", term: "Nit", cat: "players",
-    short: "An extremely tight player: about 1 hand in 8 or fewer, rarely a bluff.",
+    short: "An extremely tight player: fewer than 1 hand in 5 (VPIP under 18%), rarely a bluff.",
     long: "When a nit bets big, believe it. Raise often when they're in the blinds (they fold, and you take their chips), fold medium hands when they bet or raise, and don't call their big bets.",
     example: "A nit with a 10% VPIP finally 3-bets you. Fold all but your very best hands.",
     related: ["rock", "tight", "steal", "player-type"]

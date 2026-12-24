@@ -4,7 +4,7 @@
   const U = PK.UI, C = PK.Cards, P = PK.Progress, S = PK.Settings, CU = PK.Curriculum;
   const ARCH = PK.Personas.ARCHETYPES;
   const { $, $$, esc, md, icon, pct } = U;
-  const IDEAL = { vpip: [0.18, 0.28], pfr: [0.13, 0.22], af: [1.5, 3.5], wtsd: [0.24, 0.33] };
+  const IDEAL = PK.Review && PK.Review.IDEAL ? PK.Review.IDEAL : { vpip: [0.18, 0.28], pfr: [0.15, 0.23], af: [2, 4], wtsd: [0.22, 0.30] };
   // What the learner has been taught so far (stage 1–5): glossary links and seat names wait for their stage.
   const stg = () => P.stage();
   const T = (id, label) => ((CU.TERM_STAGE[id] || 1) <= stg() ? `[[${id}|${label}]]` : label);
@@ -58,7 +58,7 @@
           + band('Hands you play', r.vpip, IDEAL.vpip, v => pct(v), 'vpip', (a, b) => `Winners at six-player tables play ${a}–${b}: about 1 hand in 4. Much more means playing weak hands that usually lose.`)
           + band('Hands you raise before the flop', r.pfr, IDEAL.pfr, v => pct(v), 'pfr', (a, b) => `Winners raise ${a}–${b}: most of the hands they play. A raise can win the pot at once if everyone folds; a call can't.`)
           + band('Bets and raises per call, after the flop', r.af || 0, IDEAL.af, v => v.toFixed(1), 'aggression-factor', (a, b) => `Winners bet or raise ${a}–${b} times for every call. Lower means you mostly call, and a call never makes anyone fold.`, 6)
-          + band('Flops you saw that went all the way to showing cards', r.wtsd || 0, IDEAL.wtsd, v => pct(v), 'showdown', (a, b) => `Winners stay in until the cards are shown in ${a}–${b} of the flops they see. Much more means calling to the end with hands that lose.`)
+          + band('Flops you saw that went all the way to showing cards', r.wtsd || 0, IDEAL.wtsd, v => pct(v), 'showdown', (a, b) => `Winners stay in until the cards are shown in ${a}–${b} of the flops they see. Much more means calling to the end with hands that lose. At a table of players who call a lot, everyone's number runs higher.`)
           + (PK.Review && PK.Review.moreBands ? PK.Review.moreBands(r, { threeBet: P.data.life.threeBetOpp, cbet: P.data.life.cbetOpp, f2b: P.data.life.f2bOpp, steal: P.data.life.stealOpp, wsd: P.data.life.wtsd, hands: P.data.life.hands }, (l, v, i, f, t, nt, m) => band(l, v, i, f, t, nt, m), T) : '')
           : '<div class="faint">Play 10 hands to see your numbers.</div>'}</div>
         <div class="panel"><h3>What the numbers say</h3>${pr.tendencies.length ? pr.tendencies.map(t => `<div class="row" style="gap:10px;align-items:flex-start;flex-wrap:nowrap;padding:6px 0;font-size:14px"><span style="color:${t.bad ? 'var(--mistake)' : 'var(--great)'};flex:none;margin-top:2px">${icon(t.bad ? 'target' : 'check').replace('<svg', '<svg width="16" height="16"')}</span><span>${md(t.text)}</span></div>`).join('') : '<div class="faint" style="font-size:14px">After 20 hands, the coach starts pointing out patterns in how you play.</div>'}</div></div>

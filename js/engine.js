@@ -323,18 +323,21 @@
     const pre = rec.actions.filter(a => a.st === 'preflop' && a.ty !== 'sb' && a.ty !== 'bb');
     for (const p of rec.players) out[p.seat] = { vpip: false, pfr: false, threeBetOpp: false, threeBet: false, cbetOpp: false, cbet: false,
       foldToCbetOpp: false, foldToCbet: false, aggr: 0, passive: 0, folds: 0, sawFlop: false, wtsd: false, wsd: false, net: rec.result.net[p.seat] || 0,
-      pos: p.pos, limp: false, steal: false, f2bOpp: 0, f2b: 0 };
-    let raises = 0, pfRaiser = -1;
+      pos: p.pos, limp: false, steal: false, stealOpp: false, f2bOpp: 0, f2b: 0 };
+    let raises = 0, pfRaiser = -1, entered = false;
     for (const a of pre) {
       const st = out[a.s];
+      // facing exactly one raise is a chance to re-raise, whatever they then do (counted before a re-raise changes the count)
+      if (raises === 1 && a.s !== pfRaiser && (a.ty === 'call' || a.ty === 'fold' || a.ty === 'raise')) st.threeBetOpp = true;
+      if (!entered && ['CO', 'BTN', 'SB'].includes(st.pos)) st.stealOpp = true; // folded to them
+      if (a.ty === 'call' || a.ty === 'raise' || a.ty === 'bet') entered = true;
       if (a.ty === 'call') { st.vpip = true; if (raises === 0) st.limp = true; }
       if (a.ty === 'raise' || a.ty === 'bet') {
         st.vpip = true; st.pfr = true;
         if (raises === 1) st.threeBet = true;
-        if (raises === 0 && ['CO', 'BTN', 'SB'].includes(st.pos)) st.steal = true;
+        if (raises === 0 && st.stealOpp) st.steal = true;
         raises++; pfRaiser = a.s;
       }
-      if (raises === 1 && a.s !== pfRaiser && (a.ty === 'call' || a.ty === 'fold' || a.ty === 'raise')) st.threeBetOpp = true;
     }
     const flopActs = rec.actions.filter(a => a.st === 'flop');
     const sawFlop = new Set(flopActs.map(a => a.s));

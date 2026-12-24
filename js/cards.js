@@ -262,9 +262,10 @@
     } else if (cat === 2) {
       const a = nib(score, 0), b = nib(score, 1);
       const usesBoth = h[0] !== h[1] && h.includes(a) && h.includes(b);
-      const pocketOverBoardPair = h[0] === h[1] && bCat >= 1;
+      const boardPair = r => bRanks.filter(x => x === r).length >= 2;
+      const pocketOverBoardPair = h[0] === h[1] && (a === h[0] || b === h[0]);
       if (usesBoth) { out.detail = `Two pair using both your cards (${RANK_PL[a]} and ${RANK_PL[b]})`; out.made = 4; }
-      else if (bCat === 2) { out.detail = `Both pairs are on the board, so everyone shares them: your highest other card decides`; out.made = h[0] >= 11 ? 1 : 0; out.terms.push('playing-the-board'); }
+      else if (boardPair(a) && boardPair(b)) { out.detail = `Both pairs are on the board, so everyone shares them: your highest other card decides`; out.made = h[0] >= 11 ? 1 : 0; out.terms.push('playing-the-board'); }
       else if (pocketOverBoardPair) { out.detail = `Your pocket pair plus a pair on the board`; out.made = h[0] > top ? 3 : 2; }
       else { out.detail = `Two pair, but one pair is on the board, so everyone shares it`; out.made = 2; }
     } else if (cat === 3) {
@@ -283,7 +284,7 @@
         if (myTop === nut) { out.detail = 'The nut flush: the best possible flush'; out.terms.push('nut-flush'); }
         else if (myTop >= 0) {
           const higher = 12 - myTop - onBoard.filter(r => r > myTop).length;
-          out.detail = `A flush, but your highest ${SUIT_NAME[fs] ? SUIT_NAME[fs].replace(/s$/, '') : 'card of that suit'} is the ${(RANK_NAME[myTop] || RANKS[myTop]).toLowerCase()}: a player holding any of the ${higher} higher one${higher === 1 ? '' : 's'} beats you`;
+          out.detail = `A flush, but your highest ${SUIT_NAME[fs] ? SUIT_NAME[fs].replace(/s$/, '') : 'card of that suit'} is the ${(RANK_NAME[myTop] || RANKS[myTop]).toLowerCase()}: ${onBoard.length >= 4 ? `a player holding any of the ${higher} higher one${higher === 1 ? '' : 's'} beats you` : `a player with two cards of that suit, one of them higher than your ${(RANK_NAME[myTop] || RANKS[myTop]).toLowerCase()}, beats you`}`;
         }
       }
       if (cat === 4 && !out.boardPlays) {
@@ -292,7 +293,7 @@
         for (let r1 = 0; r1 < 13 && !beat; r1++) for (let r2 = r1; r2 < 13; r2++) if (straightHigh(bm | (1 << r1) | (1 << r2)) > myHi) { beat = true; break; }
         if (beat) out.detail = 'Five cards in a row, but a player with the right two cards has a higher straight';
       }
-    } else { out.made = 6; out.detail = 'Very rare: almost nothing beats it'; }
+    } else { out.made = 6; out.detail = cat === 6 ? 'A full house: strong and rare, though a bigger full house can sometimes beat it' : 'Very rare: almost nothing beats it'; }
 
     const d = out.draws;
     if (d.flushDraw && (d.oesd || d.gutshot)) { out.drawLevel = 3; out.terms.push('combo-draw'); }
@@ -305,7 +306,7 @@
 
   // ---------- outs ----------
   function outs(hole, board) {
-    const res = { cards: [], groups: {}, count: 0, unseen: 0, next: 0, byRiver: null };
+    const res = { cards: [], groups: {}, count: 0, unseen: 0, next: 0, byRiver: null, dirty: [] };
     if (board.length < 3 || board.length > 4) return res;
     const known = new Set(hole.concat(board));
     const all = hole.concat(board);
@@ -341,7 +342,11 @@
           const sc = [0, 0, 0, 0]; nb.forEach(x => sc[suitOf(x)]++);
           const fourFlush = nb.length >= 4 && sc.some((n, su) => n >= 4 && !hole.some(x => suitOf(x) === su));
           const pairsBoard = board.some(x => rankOf(x) === rankOf(c));
-          if (!fourFlush && !pairsBoard) add(c, 'Straight');
+          if (!fourFlush && !pairsBoard) {
+            add(c, 'Straight');
+            // on the flop, a straight card that brings a third card of one suit can also give someone a flush: a dirty out
+            if (board.length === 3 && sc[suitOf(c)] === 3 && !hole.some(x => suitOf(x) === suitOf(c))) res.dirty.push(c);
+          }
           continue;
         }
       }
@@ -352,6 +357,11 @@
       // pairing your card next to a pair that is on the board helps little: any higher pair or one card of the board pair beats it
       const boardPaired = catOf(evaluate(board)) >= 1;
       if (curCat >= 1 && nCat >= 2 && curInfo.made <= 3 && !(boardPaired && nCat === 2)) add(c, nCat === 3 ? 'Trips' : 'Two pair');
+    }
+    // with a flush or straight draw, count the draw alone (as the lessons do): pairing an overcard is a weaker, extra chance
+    if (res.groups['Overcard to top pair'] && (res.groups['Flush'] || res.groups['Weak flush'] || res.groups['Straight'] || res.groups['Straight flush'])) {
+      const drop = new Set(res.groups['Overcard to top pair']);
+      res.cards = res.cards.filter(c => !drop.has(c)); delete res.groups['Overcard to top pair'];
     }
     res.count = res.cards.length;
     res.next = res.unseen ? res.count / res.unseen : 0;

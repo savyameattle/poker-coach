@@ -116,7 +116,7 @@
         'After each answer you can open "Follow the logic" to see the whole reasoning, step by step, with the seat map and the line.'] },
     { id: 'outs', title: 'Count the outs', desc: 'Your hand needs one more good card. How many of the unseen cards would give you a hand that probably wins?', needs: ['outs-and-draws'], gen: genOuts,
       how: ['You have two cards, and three shared cards are on the board (the flop). You don\'t have a strong hand yet.',
-        'Count the unseen cards that would give you a hand that probably wins: cards that finish your flush or straight, and, if you have nothing yet, cards that pair one of your cards above everything on the board.',
+        'Count the unseen cards that would give you a hand that probably wins: cards that finish your flush or straight. If you already have a pair, also count cards that give you two pair or three of a kind.',
         'Don\'t count cards that help everyone equally (like a card that pairs the board), and don\'t count the same card twice.',
         'The answer shows each out, and turns the count into a chance with the rule of 2 and 4.'] },
     { id: 'potodds', title: 'Is the call worth it?', desc: 'Someone bets. How often must you win for calling to break even?', needs: ['pot-odds'], gen: genPotOdds,
@@ -197,7 +197,7 @@
     const after = pos === 'SB' ? ' (only the big blind), but you\'ll act first on every round after the flop' : pos === 'BTN' ? ' (the two blinds), and you\'ll act last on every round after the flop' : '';
     const verdict = isClose
       ? `<b>Close call: raise and fold both count.</b> ${esc(name)} is top ${pN}%, ${PK.Coach.lineWord(p, rfi)} the top ${tN}% line. Hands this near the line win or lose very little either way; strong players differ on them.`
-      : `${esc(name)} is top ${pN}%: ${ok ? `inside the top ${tN}% line: <b>raise</b>` : `outside the top ${tN}% line: <b>fold</b>`}. ${ok ? 'Raise rather than just call: if everyone folds, you win the chips already in the pot at once; if someone calls, you usually hold the better hand.' : pos === 'BTN' || pos === 'SB' ? `Even with only ${pos === 'BTN' ? 'the two blinds' : 'the big blind'} still to act, a hand this weak loses more when they call or raise than it wins when they fold.` : `Each of the ${k} players still to act has about a 1 in 10 chance of a hand that beats yours, so about ${Math.round((1 - Math.pow(0.9, k)) * 100)} times in 100 one of them does. A hand this far down the list can't afford that.`}`;
+      : `${esc(name)} is top ${pN}%: ${ok ? `inside the top ${tN}% line: <b>raise</b>` : `outside the top ${tN}% line: <b>fold</b>`}. ${ok ? 'Raise rather than just call: if everyone folds, you win the chips already in the pot at once; if someone calls, you usually hold the better hand.' : pos === 'BTN' || pos === 'SB' ? `Even with only ${pos === 'BTN' ? 'the two blinds' : 'the big blind'} still to act, a hand this weak loses more when they call or raise than it wins when they fold.` : `Each of the ${k} players still to act has about a 1 in 10 chance of a very strong hand (the top 10%), so about ${Math.round((1 - Math.pow(0.9, k)) * 100)} times in 100 at least one of them has one. A hand this far down the list rarely beats it, and it often loses even when nobody does.`}`;
     const ladder = PK.Coach.openLadder({ p, thr: rfi, clsName: name, cls, pos, n, stage: Math.max(2, P.stage()) });
     const trap = ok ? '' : (PK.Coach.trapNotes(cls, p, { type: 'fold' }, { pos, spot: 'open', raises: 0 })[0] || '');
     return { prompt: `Six players. Everyone before you folded. You're ${Pos.at(pos)}, with <b>${k} player${k === 1 ? '' : 's'}</b> still to act after you${after}. What's the play?`,
@@ -209,7 +209,7 @@
   }
   function genOuts() {
     let h, b, o, info;
-    for (let t = 0; t < 600; t++) { const c = deal(5); h = c.slice(0, 2); b = c.slice(2); info = C.classify(h, b); if (info.made >= 1 && info.made < 2 && Math.random() < 0.7) continue; o = C.outs(h, b); if (o.count >= 4 && o.count <= 15 && info.drawLevel >= 1) break; }
+    for (let t = 0; t < 600; t++) { const c = deal(5); h = c.slice(0, 2); b = c.slice(2); info = C.classify(h, b); if (info.made >= 1 && info.made < 2 && Math.random() < 0.7) continue; o = C.outs(h, b); if (o.count >= 4 && o.count <= 15 && info.drawLevel >= 1 && !o.dirty.length) break; }
     const n = o.count;
     const est = n > 8 ? n * 4 - (n - 8) : n * 4;
     const OUTW = { 'Straight flush': 'a straight flush', 'Full house or better': 'a full house or better', Flush: 'a flush', 'Weak flush': 'a flush that a higher flush could beat', Straight: 'a straight', Set: 'three of a kind', Trips: 'three of a kind', 'Two pair': 'two pair', 'Overcard to top pair': 'a pair higher than every board card' };
@@ -225,8 +225,8 @@
     const f = pick([1 / 3, 1 / 2, 2 / 3, 3 / 4, 1, 1.5]);
     const bet = Math.max(2, Math.round(pot * f / 2) * 2);
     const req = bet / (pot + 2 * bet), r = Math.round(req * 100);
-    const fr = bet / pot, fWord = fr < 0.4 ? 'about a third of the pot' : fr < 0.6 ? 'about half the pot' : fr < 0.7 ? 'about two-thirds of the pot' : fr < 0.85 ? 'about three-quarters of the pot' : fr < 1.2 ? 'about the size of the pot' : `about ${fr.toFixed(1)} times the pot`;
-    const SHORT = [['a third of the pot', 20], ['half the pot', 25], ['two-thirds', 29], ['three-quarters', 30], ['the whole pot', 33]];
+    const fr = bet / pot, fWord = fr < 0.417 ? 'about a third of the pot' : fr < 0.583 ? 'about half the pot' : fr < 0.708 ? 'about two-thirds of the pot' : fr < 0.875 ? 'about three-quarters of the pot' : fr < 1.25 ? 'about the size of the pot' : `about ${fr.toFixed(1)} times the pot`;
+    const SHORT = [['a third of the pot', 20], ['half the pot', 25], ['two-thirds', 29], ['three-quarters', 30], ['the whole pot', 33], ['1.5 times the pot', 38]];
     const wrongPot = `${Math.round(bet / pot * 100)}%`, wrongNoCall = `${Math.round(bet / (pot + bet) * 100)}%`;
     const o = opts4(`${r}%`, [bet / pot, bet / (pot + bet)].map(x => Math.round(x * 100)).concat([r + 8, Math.max(5, r - 8), r + 15]).filter(x => x !== r && x > 0 && x < 100).map(x => `${x}%`));
     return Object.assign({ prompt: `The pot is <b>${pot}</b>. Your opponent bets <b>${bet}</b>. How often must you win for calling to break even?`, html: '',

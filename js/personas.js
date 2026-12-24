@@ -10,7 +10,7 @@
       short: 'Plays few hands, but bets and raises with them.',
       tells: ['Raises instead of just calling the big blind', 'Usually has a real hand when they bet', 'Folds when they think they\'re beaten'],
       beat: ['Bluff them rarely: they fold weak hands early, so when they\'re still in, they usually hold something worth calling with', 'Respect their raises, especially when they raise first with many players still to act after them: they need a strong hand for that', 'Play the same way: few hands, played with bets and raises. Get into pots with them when you act after them, so you see their move first'],
-      params: { vpip: 0.22, pfr: 0.18, threeBet: 0.07, aggr: 0.7, bluff: 0.25, callDown: 0.42, slowplay: 0.12, cr: 0.12, cbet: 0.65, noise: 0.5, limps: false, talk: 0.25, openSize: 2.5 }
+      params: { vpip: 0.22, pfr: 0.18, threeBet: 0.07, aggr: 0.84, bluff: 0.32, callDown: 0.42, slowplay: 0.12, cr: 0.18, cbet: 0.65, noise: 0.5, limps: false, talk: 0.25, openSize: 2.5 }
     },
     rock: {
       id: 'rock', label: 'Rock', style: 'Tight-passive', plain: 'plays few hands, rarely bets', term: 'rock', color: '#7f8898',
@@ -38,7 +38,7 @@
       short: 'Plays lots of hands aggressively, with real skill behind it.',
       tells: ['Raises first with lots of hands, especially from the last seats to act', 'Bets when a new card could have finished a straight or flush, even without one', 'Re-raises a lot'],
       beat: ['When they raise, fold less: they raise plenty of weak hands, so call or re-raise your decent ones', 'With strong hands, just check or call: they bet so often that they put the chips in for you', 'Play more pots when you act after them, fewer when you act before them: acting after, you see what they do before you decide'],
-      params: { vpip: 0.33, pfr: 0.26, threeBet: 0.11, aggr: 0.78, bluff: 0.42, callDown: 0.5, slowplay: 0.1, cr: 0.18, cbet: 0.75, noise: 0.6, limps: false, talk: 0.35, openSize: 2.5 }
+      params: { vpip: 0.33, pfr: 0.26, threeBet: 0.11, aggr: 0.78, bluff: 0.42, callDown: 0.5, slowplay: 0.1, cr: 0.24, cbet: 0.66, noise: 0.6, limps: false, talk: 0.35, openSize: 2.5 }
     },
     newbie: {
       id: 'newbie', label: 'Newcomer', style: 'Loose-passive, unpredictable', plain: 'plays many hands, makes mistakes', term: 'fish', color: '#3aa877',
@@ -170,7 +170,7 @@
       w: { station: 3, newbie: 3, rock: 1.5, trapper: 0.6, shark: 0.3, lag: 0.2, maniac: 0.3 } },
     { id: 'regulars', label: 'Casino regulars', desc: 'Like a real casino game: careful players, some loose callers, a few strong players, rarely a wild one.',
       w: { rock: 2, shark: 1.6, station: 1.4, newbie: 1.2, trapper: 0.8, lag: 0.7, maniac: 0.25 } },
-    { id: 'pros', label: 'Pros', desc: 'The hardest table: only skilled players. They adapt to you, bluff in sensible amounts, call often enough that bluffing them rarely works, and give nothing away. Breaking even here over many hands is a real achievement.',
+    { id: 'pros', label: 'Pros', desc: 'The hardest table: only skilled players. They adapt to you, bluff in sensible amounts, call often enough that bluffing them rarely works, and give little away, though each has one small habit you can learn to spot. Breaking even here over many hands is a real achievement. The "How aggressive is the table?" setting moves pros less than other players: they stay close to their best play.',
       w: { shark: 1.3, lag: 1, trapper: 0.4 }, pro: true,
       llm: 'Everyone at this table is a strong professional, you included. Play at that level: hard to read, bluff in sensible amounts, call often enough that you cannot be bluffed off every hand, and adjust to how the others play.' }
   ];
