@@ -485,7 +485,7 @@
     lines.push('Versus each type: ' + Object.entries(r.vsArch).map(([a, v]) => `${ARCH[a].label}: ${v.hands} shared hands, ${v.netBB.toFixed(1)} big blinds, ${v.decisions} decisions at ${pct(v.acc)}, folded ${v.folded} of ${v.faced} times facing their bets`).join('; ') + '.');
     if (r.moments.worst.length) lines.push('Biggest mistakes: ' + r.moments.worst.map(d => `${d.street}${seatNamed(d.pos) ? ` (seat: ${PK.Pos.name(d.pos)})` : ''}, holding ${d.hole.map(c => PK.Cards.pretty(c)).join(' ')}${d.board.length ? ' on ' + d.board.map(c => PK.Cards.pretty(c)).join(' ') : ''}: they ${d.action}, coach preferred "${d.better}" (${d.grade}, ${d.evLoss.toFixed(1)} big blinds lost on average). Coach note: ${String(d.note).replace(/\[\[[^|\]]+\|?([^\]]*)\]\]/g, '$1').replace(/<[^>]+>/g, '')}`).join(' | '));
     if (r.moments.best.length) lines.push('Best plays: ' + r.moments.best.map(d => `${d.street}: ${d.action} with ${d.hole.map(c => PK.Cards.pretty(c)).join(' ')}`).join('; ') + '.');
-    lines.push(`Coach was ${r.coachOn ? 'on' : 'off'}. Words learned this session: ${r.words.length}. Quick checks: ${r.checks.r} right, ${r.checks.w} wrong.`);
+    lines.push(`Coach was ${r.coachOn ? 'on' : 'off'}. Words learned this session: ${(r.words || []).length}. Quick checks: ${(r.checks || {}).r || 0} right, ${(r.checks || {}).w || 0} wrong.`);
     lines.push(`Writing guide: the learner has been taught up to stage ${stg()} of 5 (1 = the basics, 2 = seats and starting hands, 3 = odds and outs, 4 = expected value, ranges and board texture, 5 = player types and reads). Explain anything from a later stage in plain everyday words instead of naming it. Name seats in full ("the hijack", never "HJ"${stg() < 2 ? '; at this stage name only the button and the blinds, and describe other seats by how many players act after them' : ''}). Write "big blinds", never "bb". Give a reason for every piece of advice and say what every number means.`);
     return lines.join('\n');
   }
@@ -536,6 +536,7 @@
   function render(view, id) {
     const r = find(id);
     if (!r) { view.innerHTML = `<div class="page"><div class="empty">${U.mascot('', 'hmm').replace('<svg class=""', '<svg')}<h2>No sessions yet</h2><p>Play a few hands, then press End session at the table to get your review.</p><button class="btn primary" data-go="play">Go to the table</button></div></div>`; $$('[data-go]', view).forEach(b => b.onclick = () => U.go(b.dataset.go)); return; }
+    r.words = r.words || []; r.checks = r.checks || { r: 0, w: 0 }; // saves from older versions may lack these
     const dur = Math.max(1, Math.round((r.end - r.start) / 60000));
     const netBB = r.netBB;
     const verdict = r.decisions < 3 ? 'A short session' : r.accuracy >= 0.8 ? (netBB >= 0 ? 'Good decisions, and you won chips' : (r.chips && r.chips.mistakes >= Math.abs(netBB) * 0.3 || (r.grades.blunder || 0) >= 3) ? 'Mostly good decisions, but a few big mistakes cost you' : 'Good decisions, unlucky result') : r.accuracy >= 0.65 ? (netBB >= 0 ? 'Mostly good decisions, and you won chips' : 'Decent decisions, a few costly habits') : (netBB >= 0 ? 'You won, but several decisions were costly' : 'Several decisions cost you chips');
