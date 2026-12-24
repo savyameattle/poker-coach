@@ -13,6 +13,24 @@
     if (nPlayers === 3 && pos === 'BTN') v = 0.48;
     return v;
   }
+  // How often the big blind keeps playing (calls or re-raises) against a single raise, by the raiser's seat.
+  // Simple GTO solver, six players, 100 big blinds, cash (numbers as of Oct 2026): against UTG 26.5%, HJ 29.0%,
+  // CO 33.7%, BTN 46.0%, SB 58.0%. Those face a standard raise (1.5 big blinds more to call, 2 against the small
+  // blind); a bigger raise gives a worse price, so fewer hands are worth it.
+  function bbDefendPct(rPos, nPlayers, toCallBB) {
+    const t = { 'UTG': 0.265, 'UTG+1': 0.27, 'UTG+2': 0.28, 'LJ': 0.28, 'HJ': 0.29, 'CO': 0.337, 'BTN': 0.46, 'SB': 0.58 };
+    const v = nPlayers === 2 ? 0.58 : t[rPos] != null ? t[rPos] : 0.3;
+    const ref = rPos === 'SB' && nPlayers > 2 ? 2 : 1.5;
+    return v * Math.max(0.6, Math.min(1, Math.sqrt(ref / Math.max(0.5, toCallBB || ref))));
+  }
+  // How wide someone re-raises (three-bets), from what's been seen of them: about the top 6.5% by default
+  // (winning regulars three-bet about 5-10% of the time), wider for players who raise a lot.
+  function threeBetWidth(obs) {
+    return obs && obs.hands >= 12 ? Math.min(0.3, Math.max(0.04, obs.pfr) * 0.35) : 0.065;
+  }
+  // After raising first and facing a re-raise: keep playing slightly more hands than they re-raise with.
+  // About the top 7% against a typical re-raiser; more against one who re-raises often.
+  function vs3betCall(w) { return Math.max(0.06, Math.min(0.3, w * 1.15)); }
   const POS_GROUP = { 'UTG': 'early', 'UTG+1': 'early', 'UTG+2': 'early', 'LJ': 'middle', 'HJ': 'middle', 'CO': 'late', 'BTN': 'late', 'SB': 'blinds', 'BB': 'blinds' };
 
   // Describe each seat's preflop line in the current hand: 'open', 'limp', 'call', '3bet', '4bet', 'check', 'blind', 'allin'
@@ -43,7 +61,7 @@
     const open = pfr != null ? Math.min(0.85, pfr * (POS_GROUP[pos] === 'late' ? 1.4 : POS_GROUP[pos] === 'early' ? 0.7 : 1)) : rfiPct(pos, n);
     switch (line) {
       case 'open': return EQ.rangeBetween(0, open);
-      case '3bet': return EQ.rangeBetween(0, known ? Math.min(0.3, pfr * 0.35) : 0.065);
+      case '3bet': return EQ.rangeBetween(0, threeBetWidth(obs));
       case '4bet': return EQ.rangeBetween(0, 0.03);
       case 'allin': return EQ.rangeBetween(0, known ? Math.min(0.5, pfr * 0.5) : 0.12);
       case 'callallin': return EQ.rangeBetween(0, 0.1);
@@ -118,7 +136,7 @@
     return bestSeat === seat;
   }
 
-  PK.Reads = { inPosition, rfiPct, POS_GROUP, preflopLine, preflopRange, postflopHistory, opponents, equityVsField };
+  PK.Reads = { inPosition, rfiPct, bbDefendPct, threeBetWidth, vs3betCall, POS_GROUP, preflopLine, preflopRange, postflopHistory, opponents, equityVsField };
 
   // ---------- seats, in plain words ----------
   // Everything the learner reads names seats in full ("the hijack"), with the short label the table shows in brackets.

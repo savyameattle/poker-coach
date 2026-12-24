@@ -183,7 +183,11 @@
         bbRead = readOf(g, player.seat, bbSeat != null ? +bbSeat : -1);
         if (bbRead) steal = 1 + 0.45 * bbRead.tight - 0.15 * Math.max(0, bbRead.sticky);
       }
-      const base = P.pro ? R.rfiPct(pos, n) * (P.id === 'lag' ? 1.35 : P.id === 'trapper' ? 0.9 : 1) * noise : P.pfr * pf * noise * 1.3;
+      // folded to the small blind: shark and trapper Pros raise some hands and just call with others, as solved play does
+      // (Simple GTO, six players, 100 big blinds: raise 35.8%, call 14.6%); the LAG raises or folds
+      const sbMix = P.pro && pos === 'SB' && P.id !== 'lag' && !limpers && n > 2;
+      const tf = P.id === 'trapper' ? 0.9 : 1;
+      const base = P.pro ? (sbMix ? 0.358 * tf : R.rfiPct(pos, n) * (P.id === 'lag' ? 1.35 : tf)) * noise : P.pfr * pf * noise * 1.3;
       const openT = base * steal * (P.quirk === 'suited' && cls.length === 3 && cls[2] === 's' ? 1.2 : 1), limpT = P.vpip * pf * noise * 1.25;
       if (hp <= openT) {
         if (bbRead && bbRead.tight > 0.3 && hp > base) {
@@ -193,6 +197,7 @@
         const size = (P.openSize + (rnd() - 0.5) * P.sizeVar + limpers) * bb;
         return { type: 'raise', to: Math.round(size), thought: `${name} is strong enough to ${limpers ? `raise ${limpers === 1 ? 'the player who just called' : `the ${limpers} players who just called`}` : 'raise first'} from ${seatName(pos)}.` };
       }
+      if (sbMix && hp <= 0.504 * tf * noise) return { type: 'call', thought: `${name}: from the small blind I just call. Half a big blind more to see the flop is cheap.` };
       if (L.canCheck) return { type: 'check', thought: `${name}: I'm the big blind and nobody raised, so I see the flop for free.` };
       if (hp <= limpT && (P.limps || pos === 'SB') && !P.pro) return { type: 'call', thought: `${name}: I'll just call the big blind and see the flop.` };
       return { type: 'fold', thought: `${name} isn't worth playing from ${seatName(pos)}.` };
@@ -218,6 +223,10 @@
 
     const inPos = R.inPosition(h, player.seat);
     const priceF = clamp(3 / Math.max(1, toCallBB), 0.55, 1.6) * (pos === 'BB' ? 1.35 : 1);
+    if (raises === 1 && P.pro && pos === 'SB' && R.preflopLine(h, player.seat) === 'limp') {
+      if (hp <= 0.43 * noise && stackBB > toCallBB * 3) return { type: 'call', thought: `${name}: I already called, so seeing the flop costs only a little more. I call.` };
+      return { type: 'fold', thought: `${name} was worth a cheap look, but not a raise. Fold.` };
+    }
     if (raises === 1) {
       const raiserPos = h.pos[h.lastAggressor];
       const lateRaiser = ['CO', 'BTN', 'SB'].includes(raiserPos);
@@ -226,7 +235,7 @@
       const light = rd ? rd.raisesLight - 0.6 * Math.max(0, rd.tight) : 0;
       const tb = P.threeBet * 0.7 * (lateRaiser ? 1.45 : 1) * noise * (inPos ? 1.1 : 0.9) * (1 + 0.6 * light);
       // pros call with a share of the hands the raiser likely holds (as the coach teaches); others go by how loose they are
-      const callT = (P.pro ? R.rfiPct(raiserPos, n) * (pos === 'BB' ? 0.75 : inPos ? 0.55 : 0.4) * (P.id === 'lag' ? 1.3 : P.id === 'trapper' ? 1.1 : 1)
+      const callT = (P.pro ? (pos === 'BB' ? R.bbDefendPct(raiserPos, n, toCallBB) * (P.id === 'lag' ? 1.12 : P.id === 'trapper' ? 1.05 : 1) : R.rfiPct(raiserPos, n) * (inPos ? 0.55 : 0.4) * (P.id === 'lag' ? 1.3 : P.id === 'trapper' ? 1.1 : 1))
         : P.vpip * 0.75 * priceF * (lateRaiser ? 1.25 : 0.85)) * noise * (1 + 0.35 * light);
       const baseTb = tb / (1 + 0.6 * light), baseCall = callT / (1 + 0.35 * light);
       if (hp <= tb) {
@@ -242,7 +251,11 @@
       return { type: 'fold', think: hp < baseCall * 1.15 ? 1.4 : 0.8, thought: `${name} is too weak to call a raise from ${seatName(raiserPos)}.${light < -0.25 && hp <= baseCall ? readWhy(rd, 'tightRaiser') : ''}` };
     }
     // facing 3-bet or more
-    const fourT = P.threeBet * 0.32 * noise, callT = (P.pro ? Math.min(P.threeBet, 0.07) : P.threeBet) * 0.95 * priceF * noise;
+    let fourT = P.threeBet * 0.32 * noise, callT = (P.pro ? Math.min(P.threeBet, 0.07) : P.threeBet) * 0.95 * priceF * noise;
+    if (P.pro && raises === 2 && R.preflopLine(h, player.seat) === 'open') {
+      const w = R.threeBetWidth(g.obs && g.obs[h.lastAggressor] ? PK.Stats.rates(g.obs[h.lastAggressor]) : null);
+      callT = R.vs3betCall(w) * noise; fourT = 0.026;
+    }
     if (hp <= fourT) {
       const to = L.currentBet * 2.3;
       return { type: 'raise', to: to > L.maxTo * 0.4 ? L.maxTo : Math.round(to), thought: `${name} is one of my very best hands: re-raising again.` };
